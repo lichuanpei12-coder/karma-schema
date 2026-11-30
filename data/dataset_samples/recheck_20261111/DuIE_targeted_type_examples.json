@@ -1,0 +1,86 @@
+[
+  {
+    "line": 17,
+    "text": "1997年与拍档关咏荷凭借《醉打金枝》在万千星辉颁奖典礼中夺得“最佳惹笑冤家大奖”",
+    "spo": {
+      "predicate": "上映时间",
+      "object_type": {
+        "@value": "Date"
+      },
+      "subject_type": "影视作品",
+      "object": {
+        "@value": "1997年"
+      },
+      "subject": "醉打金枝"
+    },
+    "full_record": {
+      "text": "1997年与拍档关咏荷凭借《醉打金枝》在万千星辉颁奖典礼中夺得“最佳惹笑冤家大奖”",
+      "spo_list": [
+        {
+          "predicate": "上映时间",
+          "object_type": {
+            "@value": "Date"
+          },
+          "subject_type": "影视作品",
+          "object": {
+            "@value": "1997年"
+          },
+          "subject": "醉打金枝"
+        },
+        {
+          "predicate": "主演",
+          "object_type": {
+            "@value": "人物"
+          },
+          "subject_type": "影视作品",
+          "object": {
+            "@value": "关咏荷"
+          },
+          "subject": "醉打金枝"
+        }
+      ]
+    }
+  },
+  {
+    "line": 406,
+    "text": "东莞市众盛硅橡胶制品有限公司是一家专业从事硅橡胶制品开发设计与生产加工的企业，工厂成立于2005年，占地面积约7000平方米，公司拥有员工200多人 公司已通过ISO9001：2008质量管理体系认证和ISO14000环境管理体系认证 我们秉承着“品质第一，客户至上”的坚定信念，已在同行业中树立了良好的口碑",
+    "spo": {
+      "predicate": "占地面积",
+      "object_type": {
+        "@value": "Number"
+      },
+      "subject_type": "机构",
+      "object": {
+        "@value": "7000平方米"
+      },
+      "subject": "东莞市众盛硅橡胶制品有限公司"
+    },
+    "full_record": {
+      "text": "东莞市众盛硅橡胶制品有限公司是一家专业从事硅橡胶制品开发设计与生产加工的企业，工厂成立于2005年，占地面积约7000平方米，公司拥有员工200多人 公司已通过ISO9001：2008质量管理体系认证和ISO14000环境管理体系认证 我们秉承着“品质第一，客户至上”的坚定信念，已在同行业中树立了良好的口碑",
+      "spo_list": [
+        {
+          "predicate": "成立日期",
+          "object_type": {
+            "@value": "Date"
+          },
+          "subject_type": "机构",
+          "object": {
+            "@value": "2005年"
+          },
+          "subject": "东莞市众盛硅橡胶制品有限公司"
+        },
+        {
+          "predicate": "占地面积",
+          "object_type": {
+            "@value": "Number"
+          },
+          "subject_type": "机构",
+          "object": {
+            "@value": "7000平方米"
+          },
+          "subject": "东莞市众盛硅橡胶制品有限公司"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Prompt总览与当前调用路线</title><style>
+:root{color-scheme:light;--ink:#19283b;--muted:#657489;--line:#dce4ee;--blue:#245f9b;--bg:#f3f6fa}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:26px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+a{color:var(--blue);text-underline-offset:3px}header{padding:22px 32px;background:#16324e;color:#fff}
+header .label{font-size:18px;font-weight:700}header p{margin:4px 0 0;font-size:13px;color:#d0e0f0}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1550px;margin:auto;gap:24px;padding:24px}
+aside{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+aside h2{font-size:16px;margin:0 0 12px}aside a{display:block;text-decoration:none;font-size:13px;line-height:1.6;padding:7px 0;border-bottom:1px solid #edf1f6}
+aside a.sub{padding-left:12px;color:#53657b}aside a:hover{color:var(--blue);background:#f4f8fe}
+aside a[hidden]{display:none}aside input{width:100%;padding:8px;border:1px solid #cbd6e3;border-radius:5px;font:inherit;font-size:13px;margin-bottom:10px}
+main{min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:28px 36px}
+h1{font-size:27px;line-height:1.5;margin:0 0 24px}h2{font-size:23px;margin:38px 0 18px;padding-bottom:8px;border-bottom:2px solid #d5e3f2}
+h3{font-size:19px;line-height:1.6;margin:32px 0 18px;background:#edf4fc;border-left:4px solid #377ab4;padding:12px 15px;border-radius:0 6px 6px 0}
+h4{font-size:17px}p{margin:12px 0}li{margin:6px 0}strong{font-weight:700}blockquote{margin:15px 0;padding:10px 18px;border-left:4px solid #ccd9e7;background:#f7f9fc}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #e1e7ee;border-radius:7px;padding:15px 18px;font:14px/1.8 Consolas,"Microsoft YaHei",monospace}
+code{font-family:Consolas,"Microsoft YaHei",monospace;font-size:.91em;background:#edf2f7;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre code{font-size:inherit;background:transparent;padding:0}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.7;table-layout:auto}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-right:1px solid var(--line);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{background:#eaf0f7;font-weight:700}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#f8fafc}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0}.filelinks{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;margin:0 0 24px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid var(--line);padding-top:15px}
+@media(max-width:900px){.layout{display:block;padding:12px}aside{position:static;max-height:300px;margin-bottom:16px}main{padding:22px 18px}header{padding:18px}h1{font-size:23px}h2{font-size:21px}th,td{padding:8px}}
+@media print{body{background:#fff;font-size:11pt}.layout{display:block;padding:0}aside,header,.filelinks,footer{display:none}main{border:0;padding:0}.table-wrap{overflow:visible}pre,table{font-size:9pt}h2,h3{break-after:avoid}tr{break-inside:avoid}a{color:inherit;text-decoration:none}}
+</style></head><body><header><div class="label">Agent Prompt总览与当前调用路线</div><p>源码行号与实际调用分支 · 导出基于 f3741b3</p></header><div class="layout"><aside><h2>目录</h2><input id="toc-filter" type="search" placeholder="搜索轮次、System、User"><a href="Prompt%E6%80%BB%E8%A7%88.html">全部Agent总览</a><a class="" href="#section-1">当前运行的prompt是否唯一</a>
+<a class="" href="#section-2">各Agent文档与当前状态</a>
+<a class="" href="#section-3">当前分组调用的源码证据</a>
+<a class="" href="#section-4">阅读方式</a></aside><main><a href="Prompt%E6%80%BB%E8%A7%88.md">Markdown原文</a><h1 id="section-0">Agent Prompt总览与当前调用路线</h1>
+<p>导出时 Git HEAD：<code>0d3ca4365ef437f249e421fa7f00545408e5003b</code>。文档内容取自导出时的工作区，文件哈希见导出核验 JSON。</p>
+<h2 id="section-1">当前运行的prompt是否唯一</h2>
+<p>每一次模型调用只采用一套确定的System和User；程序按调用入口选择分支，不会把所有分支prompt一起发给模型。实体抽取仍分两轮；关系抽取只负责基线，反馈由 Add → Replace → Remove 三个 Agent 执行。每个阶段独立核查并接收前一步实际输出；中文 Add 按核对问题、拆分已有条目中的独立事实、补全或新增、复核输出四步处理。英文 Add 和 Replace 按核对问题、生成操作、复核输出处理；Remove 按确定问题、确定保留表达并处理、整理输出处理。Remove 重点检查词重合或包含排名靠前的条目对，并覆盖当前集合；全部三元组对均提供两个排名。Remove 在一次回复中完成替换和删除，程序按同一输入编号整组执行。各 Agent 按问题分工，把核实的问题在本次回复中直接处理，输出 add、replace、remove 操作。新事实按单句依据抽取。重建文本与比较当前由pipeline传入sentence_groups，使用分组版本；“非分组User”只是未传该参数时保留的另一条入口。默认 text_scope=sentence，每个分组单独调用重建和对比；feedback_scope=sentence，每句独立完成 Add→Replace→Remove。两个配置均可选 document，恢复整篇调用。去重保留每条三元组的源句归属；逐句反馈不自动回退整篇，来源编号无效时明确报错。所有请求顺序执行；原 Chat Completions 的 429/5xx/网络重试取消次数上限，等待最多30秒；Responses 保持原接口处理。</p>
+<p>实体抽取和审校、关系抽取、拆分、分组重建、分组对比及 Add、Replace、Remove 按各自处理的源文本选择中文或英文提示。重建只用源句判断语言，模型收到的事实输入是三元组。 <a href="prompt_language.py">语言选择源码</a></p>
+<p>Remove 与宽松评估共用字词切分。每个汉字计为一个单位，其余文本按空白和汉字边界切分。 <a href="feedback_remove/RemoveAgent_%E5%AE%8C%E6%95%B4Prompt.html">Remove 完整 Prompt</a></p>
+<p>运行范围、限流重试及回放命令见 <a href="%E9%80%90%E5%8F%A5%E8%BF%90%E8%A1%8C%E4%B8%8EAPI%E9%87%8D%E8%AF%95%E8%AF%B4%E6%98%8E.html">逐句运行与API重试说明</a>。</p>
+<h2 id="section-2">各Agent文档与当前状态</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>完整Prompt文档</th>
+<th>运行状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ingestion</td>
+<td><a href="ingestion/%E6%91%84%E5%85%A5Agent_%E5%AE%8C%E6%95%B4Prompt.html">摄入Agent_完整Prompt</a></td>
+<td>当前process只做文本规范化，_extract_metadata调用已注释，metadata=None；下面完整prompt属于保留但未由当前process调用的元数据入口。</td>
+</tr>
+<tr>
+<td>reader</td>
+<td><a href="reader/%E9%98%85%E8%AF%BBAgent_%E5%AE%8C%E6%95%B4Prompt.html">阅读Agent_完整Prompt</a></td>
+<td>普通文档准备阶段会分批调用相关性评分，每批最多5段；回放已保存基线时可能跳过准备阶段。每段送给评分的文本目前截取前500字符并加省略号。</td>
+</tr>
+<tr>
+<td>summarizer</td>
+<td><a href="summarizer/%E6%91%98%E8%A6%81Agent_%E5%AE%8C%E6%95%B4Prompt.html">摘要Agent_完整Prompt</a></td>
+<td>当前pipeline默认跳过摘要；仅环境变量KARMA_USE_SUMMARIZER为非空值时启用。直接调用摘要方法且输入长度小于15字符时，也不调用模型。</td>
+</tr>
+<tr>
+<td>entity_extraction</td>
+<td><a href="entity_extraction/%E5%AE%9E%E4%BD%93%E6%8A%BD%E5%8F%96Agent_%E5%AE%8C%E6%95%B4Prompt.html">实体抽取Agent_完整Prompt</a></td>
+<td>当前pipeline第一轮执行实体抽取，第二轮执行实体反馈。程序按源文本选择中文或英文提示。同一语言的两轮共用System，分别组装各自的User。</td>
+</tr>
+<tr>
+<td>relationship_extraction</td>
+<td><a href="relationship_extraction/%E5%85%B3%E7%B3%BB%E6%8A%BD%E5%8F%96Agent_%E5%AE%8C%E6%95%B4Prompt.html">关系抽取Agent_完整Prompt</a></td>
+<td>当前执行第一轮基线关系抽取，按实际抽取文本选择中文或英文 System。第二轮关系反馈由 FeedbackPipeline 调用 Add、Replace、Remove。模型输出事实和源句编号，三元组分数由程序填入 0.8。</td>
+</tr>
+<tr>
+<td>triple_splitting</td>
+<td><a href="triple_splitting/%E6%8B%86%E5%88%86Agent_%E5%AE%8C%E6%95%B4Prompt.html">拆分Agent_完整Prompt</a></td>
+<td>默认跳过独立拆分，基线直接进入重建与反馈。通过 --enable-triple-splitting 启用时，拆分 Agent 才在主流程发送下列 System 和 User，输出 add 和 replace。</td>
+</tr>
+<tr>
+<td>text_generation</td>
+<td><a href="text_generation/%E9%87%8D%E5%BB%BA%E6%96%87%E6%9C%ACAgent_%E5%AE%8C%E6%95%B4Prompt.html">重建文本Agent_完整Prompt</a></td>
+<td>当前pipeline默认text_scope=sentence，由generate_sentences逐句调用generate_grouped，每次只传一个分组。text_scope=document时一次传入全部分组；两种模式固定System和User相同，仅输入范围不同。另一条generate_text路径只在不传分组或直接调用时使用，不会同时发送。</td>
+</tr>
+<tr>
+<td>text_comparison</td>
+<td><a href="text_comparison/%E6%96%87%E6%9C%AC%E5%AF%B9%E6%AF%94Agent_%E5%AE%8C%E6%95%B4Prompt.html">文本对比Agent_完整Prompt</a></td>
+<td>当前pipeline默认text_scope=sentence，由compare_sentences逐句调用compare_grouped，每次只传对应源句及重建文本；全文标签也仅包含本句。text_scope=document时一次传入全部分组。两种模式固定提示相同，仅输入范围不同。另一条compare路径只在不传分组或直接调用时使用，不会与当前版本叠加。</td>
+</tr>
+<tr>
+<td>conflict_resolution</td>
+<td><a href="conflict_resolution/%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86Agent_%E5%AE%8C%E6%95%B4Prompt.html">冲突处理Agent_完整Prompt</a></td>
+<td>当前process执行Python矛盾关系和置信度比较规则，不调用模型。源码定义了System字符串，但当前没有实际发送的User或模型请求。</td>
+</tr>
+<tr>
+<td>evaluator</td>
+<td><a href="evaluator/%E8%AF%84%E4%BC%B0Agent_%E5%AE%8C%E6%95%B4Prompt.html">评估Agent_完整Prompt</a></td>
+<td>当前process执行Python加权评分和阈值筛选，不调用模型。源码System字符串不参与运行决策；实际逻辑以finalize_triples和_aggregate_scores为准，不能把字符串里的最低分条件当成已执行检查。</td>
+</tr>
+<tr>
+<td>schema_alignment</td>
+<td><a href="schema_alignment/%E6%A8%A1%E5%BC%8F%E5%AF%B9%E9%BD%90Agent_%E5%AE%8C%E6%95%B4Prompt.html">模式对齐Agent_完整Prompt</a></td>
+<td>当前pipeline中初始化和调用均被注释。即使单独调用该类，现有process也是Python类型/关系映射，没有模型调用；定义的System不代表当前生效。</td>
+</tr>
+<tr>
+<td>feedback_add</td>
+<td><a href="feedback_add/AddAgent_%E5%AE%8C%E6%95%B4Prompt.html">AddAgent_完整Prompt</a></td>
+<td>当前反馈阶段调用：遗漏补充。逐句模式下每句独立执行 Add、Replace、Remove。整篇模式下按该篇处理文本选择语言。系统提示和输出协议在两种语言间共用。</td>
+</tr>
+<tr>
+<td>feedback_replace</td>
+<td><a href="feedback_replace/ReplaceAgent_%E5%AE%8C%E6%95%B4Prompt.html">ReplaceAgent_完整Prompt</a></td>
+<td>当前反馈阶段调用：已有表达修正与拆分。逐句模式下每句独立执行 Add、Replace、Remove。整篇模式下按该篇处理文本选择语言。系统提示和输出协议在两种语言间共用。</td>
+</tr>
+<tr>
+<td>feedback_remove</td>
+<td><a href="feedback_remove/RemoveAgent_%E5%AE%8C%E6%95%B4Prompt.html">RemoveAgent_完整Prompt</a></td>
+<td>当前反馈阶段调用：重复清理。逐句模式下每句独立执行 Add、Replace、Remove。整篇模式下按该篇处理文本选择语言。系统提示和输出协议在两种语言间共用。</td>
+</tr>
+</tbody></table></div>
+<h2 id="section-3">当前分组调用的源码证据</h2>
+<p>karma/core/pipeline.py 第417—419行；文本对比：karma/core/pipeline.py 第432—435行；实体：karma/core/pipeline.py 第456行；基线关系：karma/core/pipeline.py 第488—490行；三步反馈：karma/core/pipeline.py 第495—498行。</p>
+<h2 id="section-4">阅读方式</h2>
+<p>每个文档按轮次/入口连续展示同一请求的System和User，每部分前仅用一行说明内容、相对文件路径和源码行号。固定内容全部展开，仅运行数据保留变量表达式。各Agent目录的Prompt完整模板.json保存不含阅读标注的角色结构。</p>
+</main></div><script>document.getElementById('toc-filter').addEventListener('input',function(){const q=this.value.toLowerCase();document.querySelectorAll('aside a[href^="#"]').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q));});</script></body></html>

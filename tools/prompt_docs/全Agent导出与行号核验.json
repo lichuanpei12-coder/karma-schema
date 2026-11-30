@@ -1,0 +1,2221 @@
+{
+  "git_head": "eb48fc4566b8cebc62fe9670ad342166a2b4a3ad",
+  "documents": [
+    "karma/agents/Prompt总览.md",
+    "karma/agents/ingestion/摄入Agent_完整Prompt.md",
+    "karma/agents/reader/阅读Agent_完整Prompt.md",
+    "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+    "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+    "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+    "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+    "karma/agents/text_generation/重建文本Agent_完整Prompt.md",
+    "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+    "karma/agents/conflict_resolution/冲突处理Agent_完整Prompt.md",
+    "karma/agents/evaluator/评估Agent_完整Prompt.md",
+    "karma/agents/schema_alignment/模式对齐Agent_完整Prompt.md",
+    "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+    "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+    "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md"
+  ],
+  "parts": [
+    {
+      "document": "karma/agents/ingestion/摄入Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/ingestion/agent.py",
+          38,
+          73
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/ingestion/摄入Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/ingestion/agent.py",
+          112,
+          134
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/reader/阅读Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/reader/agent.py",
+          36,
+          79
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/reader/阅读Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/reader/agent.py",
+          339,
+          354
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/summarizer/agent.py",
+          35,
+          77
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/summarizer/agent.py",
+          128,
+          129
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "输入",
+      "source_spans": [
+        [
+          "karma/agents/summarizer/agent.py",
+          131,
+          132
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "压缩规则",
+      "source_spans": [
+        [
+          "karma/agents/summarizer/agent.py",
+          134,
+          139
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "忠实性规则：",
+      "source_spans": [
+        [
+          "karma/agents/summarizer/agent.py",
+          141,
+          147
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 5,
+      "title": "流畅性规则：",
+      "source_spans": [
+        [
+          "karma/agents/summarizer/agent.py",
+          149,
+          153
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 6,
+      "title": "专利压缩的特定规则：",
+      "source_spans": [
+        [
+          "karma/agents/summarizer/agent.py",
+          155,
+          167
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 7,
+      "title": "输出格式",
+      "source_spans": [
+        [
+          "karma/agents/summarizer/agent.py",
+          169,
+          170
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/summarizer/摘要Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 8,
+      "title": "输入文本",
+      "source_spans": [
+        [
+          "karma/agents/summarizer/agent.py",
+          172,
+          175
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          76,
+          78
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          20,
+          33
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          38,
+          41
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          81,
+          83
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          120,
+          121
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "源文本",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          123,
+          126
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "输出",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          94,
+          98
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "示例",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          100,
+          106
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          76,
+          78
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          20,
+          33
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          45,
+          48
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          81,
+          83
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          120,
+          121
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "源文本",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          123,
+          126
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "输出",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          94,
+          98
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "示例",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          100,
+          106
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          76,
+          78
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          20,
+          33
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          38,
+          41
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          81,
+          83
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          151,
+          153
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "源文本",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          155,
+          158
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "当前候选实体",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          160,
+          163
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "当前三元组",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          165,
+          169
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 5,
+      "title": "文本差异",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          65,
+          66
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          171,
+          171
+        ],
+        [
+          "karma/core/sentence_groups.py",
+          89,
+          93
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 6,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          174,
+          178
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 7,
+      "title": "第二轮审校示例",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          180,
+          187
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 8,
+      "title": "输出",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          94,
+          98
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 9,
+      "title": "示例",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          100,
+          106
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          181,
+          181
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          76,
+          78
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          20,
+          33
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          45,
+          48
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          81,
+          83
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          151,
+          153
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "源文本",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          155,
+          158
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "当前候选实体",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          160,
+          163
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "当前三元组",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          165,
+          169
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 5,
+      "title": "文本差异",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          65,
+          66
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          171,
+          171
+        ],
+        [
+          "karma/core/sentence_groups.py",
+          89,
+          93
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 6,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          174,
+          178
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 7,
+      "title": "第二轮审校示例",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          180,
+          187
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 8,
+      "title": "输出",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          94,
+          98
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 9,
+      "title": "示例",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          100,
+          106
+        ],
+        [
+          "karma/agents/entity_extraction/agent.py",
+          181,
+          181
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/entity_extraction/实体抽取Agent_完整Prompt.md",
+      "label": "兼容差异块",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/entity_extraction/agent.py",
+          60,
+          66
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          69,
+          70
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          28,
+          47
+        ],
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          71,
+          71
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 3,
+      "title": "输出",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          75,
+          78
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 4,
+      "title": "示例",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          131,
+          145
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          174,
+          175
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "源文本",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          177,
+          180
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "源句编号",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          182,
+          187
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "候选实体",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          189,
+          193
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 5,
+      "title": "输出",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          195,
+          196
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          69,
+          70
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          51,
+          66
+        ],
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          71,
+          71
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 3,
+      "title": "输出",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          76,
+          78
+        ],
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          195,
+          195
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 4,
+      "title": "示例",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          82,
+          95
+        ],
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          100,
+          104
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          174,
+          175
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "源文本",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          177,
+          180
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "源句编号",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          182,
+          187
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "候选实体",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          189,
+          193
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/relationship_extraction/关系抽取Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 5,
+      "title": "输出",
+      "source_spans": [
+        [
+          "karma/agents/relationship_extraction/agent.py",
+          195,
+          196
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          255,
+          258
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          178,
+          180
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          19,
+          22
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          182,
+          220
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "常见关系结构短例",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          14,
+          16
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          24,
+          49
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "操作",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          224,
+          230
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 5,
+      "title": "事实",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          50,
+          55
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          232,
+          236
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 6,
+      "title": "源文本",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          239,
+          242
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 7,
+      "title": "当前三元组",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          244,
+          247
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 8,
+      "title": "复杂复合示例与输出格式",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          56,
+          82
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          86,
+          92
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          97,
+          98
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          250,
+          252
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          255,
+          258
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          178,
+          180
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          106,
+          109
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          182,
+          220
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "常见关系结构短例",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          14,
+          16
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          111,
+          119
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "操作",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          224,
+          230
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 5,
+      "title": "事实",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          120,
+          123
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          232,
+          236
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 6,
+      "title": "源文本",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          239,
+          242
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 7,
+      "title": "当前三元组",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          244,
+          247
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/triple_splitting/拆分Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 8,
+      "title": "复合示例与输出格式",
+      "source_spans": [
+        [
+          "karma/agents/triple_splitting/agent.py",
+          124,
+          141
+        ],
+        [
+          "karma/agents/triple_splitting/agent.py",
+          250,
+          252
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_generation/重建文本Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_generation/agent.py",
+          196,
+          196
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_generation/重建文本Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_generation/agent.py",
+          169,
+          170
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_generation/重建文本Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/text_generation/agent.py",
+          18,
+          18
+        ],
+        [
+          "karma/agents/text_generation/agent.py",
+          171,
+          192
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_generation/重建文本Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_generation/agent.py",
+          196,
+          196
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_generation/重建文本Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_generation/agent.py",
+          169,
+          170
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_generation/重建文本Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/text_generation/agent.py",
+          19,
+          20
+        ],
+        [
+          "karma/agents/text_generation/agent.py",
+          171,
+          192
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_generation/重建文本Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_generation/agent.py",
+          43,
+          117
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_generation/重建文本Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_generation/agent.py",
+          305,
+          336
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          214,
+          214
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          179,
+          180
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "阶段一：核对两侧事实",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          181,
+          184
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "阶段二：判断具体变化",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          19,
+          23
+        ],
+        [
+          "karma/agents/text_comparison/agent.py",
+          186,
+          193
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "阶段三：复核并输出",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          195,
+          203
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 5,
+      "title": "差异说明示例",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          24,
+          35
+        ],
+        [
+          "karma/agents/text_comparison/agent.py",
+          39,
+          44
+        ],
+        [
+          "karma/agents/text_comparison/agent.py",
+          207,
+          207
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          214,
+          214
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          179,
+          180
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 2,
+      "title": "阶段一：核对两侧事实",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          181,
+          184
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 3,
+      "title": "阶段二：判断具体变化",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          52,
+          56
+        ],
+        [
+          "karma/agents/text_comparison/agent.py",
+          186,
+          193
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 4,
+      "title": "阶段三：复核并输出",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          195,
+          203
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 5,
+      "title": "差异说明示例",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          57,
+          68
+        ],
+        [
+          "karma/agents/text_comparison/agent.py",
+          72,
+          74
+        ],
+        [
+          "karma/agents/text_comparison/agent.py",
+          207,
+          207
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          100,
+          125
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/text_comparison/文本对比Agent_完整Prompt.md",
+      "label": "User Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/text_comparison/agent.py",
+          338,
+          338
+        ],
+        [
+          "karma/agents/text_comparison/agent.py",
+          342,
+          383
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/conflict_resolution/冲突处理Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/conflict_resolution/agent.py",
+          15,
+          56
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/evaluator/评估Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/evaluator/agent.py",
+          23,
+          75
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/schema_alignment/模式对齐Agent_完整Prompt.md",
+      "label": "System Prompt",
+      "part": 1,
+      "title": "任务说明",
+      "source_spans": [
+        [
+          "karma/agents/schema_alignment/agent.py",
+          15,
+          53
+        ]
+      ],
+      "assembly_range": false
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "System 消息",
+      "source_spans": [
+        [
+          "karma/agents/feedback_add/agent.py",
+          4,
+          7
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/feedback_add/agent.py",
+          9,
+          22
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 表达要求",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          7,
+          13
+        ],
+        [
+          "karma/agents/feedback_common.py",
+          23,
+          29
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 本阶段输出",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          31,
+          37
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 示例",
+      "source_spans": [
+        [
+          "karma/agents/feedback_add/agent.py",
+          46,
+          59
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 本次数据",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          59,
+          62
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "System 消息",
+      "source_spans": [
+        [
+          "karma/agents/feedback_add/agent.py",
+          4,
+          7
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/feedback_add/agent.py",
+          24,
+          44
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 表达要求",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          15,
+          21
+        ],
+        [
+          "karma/agents/feedback_common.py",
+          23,
+          29
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 本阶段输出",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          31,
+          37
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 示例",
+      "source_spans": [
+        [
+          "karma/agents/feedback_add/agent.py",
+          61,
+          80
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_add/AddAgent_完整Prompt.md",
+      "label": "User 消息 · 本次数据",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          59,
+          62
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "System 消息",
+      "source_spans": [
+        [
+          "karma/agents/feedback_replace/agent.py",
+          4,
+          7
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/feedback_replace/agent.py",
+          9,
+          29
+        ],
+        [
+          "karma/agents/feedback_replace/agent.py",
+          31,
+          37
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 表达要求",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          7,
+          13
+        ],
+        [
+          "karma/agents/feedback_common.py",
+          23,
+          29
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 本阶段输出",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          31,
+          37
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 示例",
+      "source_spans": [
+        [
+          "karma/agents/feedback_replace/agent.py",
+          51,
+          68
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 本次数据",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          59,
+          62
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "System 消息",
+      "source_spans": [
+        [
+          "karma/agents/feedback_replace/agent.py",
+          4,
+          7
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/feedback_replace/agent.py",
+          9,
+          29
+        ],
+        [
+          "karma/agents/feedback_replace/agent.py",
+          39,
+          49
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 表达要求",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          15,
+          21
+        ],
+        [
+          "karma/agents/feedback_common.py",
+          23,
+          29
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 本阶段输出",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          31,
+          37
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 示例",
+      "source_spans": [
+        [
+          "karma/agents/feedback_replace/agent.py",
+          70,
+          89
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
+      "label": "User 消息 · 本次数据",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          59,
+          62
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "System 消息",
+      "source_spans": [
+        [
+          "karma/agents/feedback_remove/agent.py",
+          4,
+          6
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/feedback_remove/agent.py",
+          8,
+          25
+        ],
+        [
+          "karma/agents/feedback_remove/agent.py",
+          27,
+          27
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 表达要求",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          7,
+          13
+        ],
+        [
+          "karma/agents/feedback_common.py",
+          23,
+          29
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 本阶段输出",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          31,
+          37
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 示例",
+      "source_spans": [
+        [
+          "karma/agents/feedback_remove/agent.py",
+          32,
+          45
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 本次数据",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          59,
+          62
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "System 消息",
+      "source_spans": [
+        [
+          "karma/agents/feedback_remove/agent.py",
+          4,
+          6
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 执行步骤",
+      "source_spans": [
+        [
+          "karma/agents/feedback_remove/agent.py",
+          8,
+          25
+        ],
+        [
+          "karma/agents/feedback_remove/agent.py",
+          28,
+          30
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 表达要求",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          15,
+          21
+        ],
+        [
+          "karma/agents/feedback_common.py",
+          23,
+          29
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 本阶段输出",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          31,
+          37
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 示例",
+      "source_spans": [
+        [
+          "karma/agents/feedback_remove/agent.py",
+          48,
+          59
+        ]
+      ]
+    },
+    {
+      "document": "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+      "label": "User 消息 · 本次数据",
+      "source_spans": [
+        [
+          "karma/agents/feedback_common.py",
+          59,
+          62
+        ]
+      ]
+    }
+  ],
+  "source_files": {
+    "karma/agents/conflict_resolution/agent.py": "bda5d1a67b6b7470b62f69c3c92f81c48bf85ea87ca397f97e73171b27f129f3",
+    "karma/agents/entity_extraction/agent.py": "ffcce37f9241de0e1731c6e4a635809925e9f0324fb27c2c8524d3b00e8fcbf6",
+    "karma/agents/evaluator/agent.py": "a53ac58714879b59425efaa36648faf2a7890539522cefe8690fcb70098d8916",
+    "karma/agents/feedback_add/agent.py": "0864af6536626eaab2c0cf22d45397ee16065e6e9f45ee46e53130497280ccd7",
+    "karma/agents/feedback_remove/agent.py": "daaa43a469db6624c7d43d035a16038f61a5c9a8d0ef9964d6f95daa58ad7adf",
+    "karma/agents/feedback_replace/agent.py": "b898b9a68e057c45f38e9145f9ca035a7c2e6656b27323ad8e23f2d3c3bb3811",
+    "karma/agents/ingestion/agent.py": "6d9824495b2fe29bbf3f2b889794d0df766a0c85028698fcf92b7da2a6c699e0",
+    "karma/agents/reader/agent.py": "4f484a75f9a6ef1303a3f9184008ac507da4a94724271e184b881016dca81513",
+    "karma/agents/relationship_extraction/agent.py": "1a262a7613cbfde5c6514f0afb2bde932f07a2afa5ce7a173415dfba7aedd0aa",
+    "karma/agents/schema_alignment/agent.py": "663df494e41ae54189211e9b3173f9a9a91fbfc10ed91a2adb14dbafdf956a4d",
+    "karma/agents/summarizer/agent.py": "ef38d04dab8380c0d65a2fb1e000c955d50440b04a6edc114a2816940b6c2bac",
+    "karma/agents/text_comparison/agent.py": "47c00d41aaee776de8a341eda082d0f1fc2249645961e544d61b6aac9fb8fa7a",
+    "karma/agents/text_generation/agent.py": "c3691e6dd0e260f283f066feae9f79c4a5e5ce1943f9b979d1a8c8cdf24058d3",
+    "karma/agents/triple_splitting/agent.py": "4f7c96001cbb0ffb2273f73a9811e908a9317061ae7586033e5bd70eb0979b28",
+    "karma/core/sentence_groups.py": "468936167fc0ee1629fe0dd3794ae8f4cdddf74ee3fd86406a1756e12d4d130a",
+    "karma/core/pipeline.py": "7304d5bd1b159c4ddab08a095c28d56103efef14c443642dd6d41d794ffe9a4f",
+    "karma/agents/feedback_common.py": "c90bb970de7d3a710a752da02a6d48dddafaff04ff55567c354a714def77dfeb",
+    "karma/agents/prompt_language.py": "965ef29592bdb5ecf52f84fad847e9010167f22f443dab5166bb7bc96da3b2e9",
+    "karma/core/sentence_feedback_pipeline.py": "1c6c6905c421833df2a04d0a7717f1967c9757476e476c6c02dc0999c66fd4cb",
+    "karma/core/feedback_pipeline.py": "b673e64944b76369559eabe062a525ef45437483aeb8ad7d7b465116204b7216",
+    "karma/core/base_agent.py": "76131c07bb2dcadb11c6910fab92ab97bb20f45ed80b228554975cd8a29bffc6",
+    "karma/core/triple_overlap.py": "57dac69aaffcd61d01957220f5611e647af5326bb9ca7fb30c94d626705a7fbc",
+    "karma/agents/feedback_operations.py": "41aa8ec9bdaa49b27bfc7e25c5d241bef1a59528f9ecc72d9eeef307efde52d7",
+    "lexical_tokens.py": "0605b50fff2498d610f21a10996ff18d2461c1717fb0e4d1be546e4b7113d95c"
+  },
+  "message_examples": [
+    "karma/agents/ingestion/Prompt完整模板.json",
+    "karma/agents/reader/Prompt完整模板.json",
+    "karma/agents/summarizer/Prompt完整模板.json",
+    "karma/agents/entity_extraction/Prompt完整模板.json",
+    "karma/agents/relationship_extraction/Prompt完整模板.json",
+    "karma/agents/triple_splitting/Prompt完整模板.json",
+    "karma/agents/text_generation/Prompt完整模板.json",
+    "karma/agents/text_comparison/Prompt完整模板.json",
+    "karma/agents/conflict_resolution/Prompt完整模板.json",
+    "karma/agents/evaluator/Prompt完整模板.json",
+    "karma/agents/schema_alignment/Prompt完整模板.json",
+    "karma/agents/feedback_add/Prompt完整模板.json",
+    "karma/agents/feedback_replace/Prompt完整模板.json",
+    "karma/agents/feedback_remove/Prompt完整模板.json"
+  ]
+}

@@ -6,6 +6,8 @@
 
 配置现有模型 API 后，在仓库根目录执行。下面用开发侧的一篇示例分别生成基线和运行修订。每次运行选择新的空输出目录。
 
+本机已验证的 ModelArts 模型为 `deepseek-v4.1-flash-1017`，可在下面前两条命令中追加 `--model deepseek-v4.1-flash-1017`。此次试跑对 `api.modelarts-maas.com` 使用直连。若使用同一网络环境，可在当前 PowerShell 会话执行 `$env:NO_PROXY = "$env:NO_PROXY,api.modelarts-maas.com"`。开发样本 `instructie-zh-0` 的 9 个阶段调用成功，基线与最终结果均为 TP=1、FP=1、FN=2。模型将嵌套地名抽成一个客体，人工标注给出两层“位于”。这项记录用于核验运行与评分链路，全量效果需单独测量。
+
 ```shell
 python main.py --task instructie --stage baseline --subset dev --doc-ids instructie-zh-0 --output-dir output/ie-base
 python main.py --task instructie --stage revise --baseline output/ie-base/baseline.json --output-dir output/ie-revision

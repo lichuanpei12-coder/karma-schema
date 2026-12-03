@@ -1,4 +1,6 @@
 import json
+from contextlib import redirect_stdout
+from io import StringIO
 import tempfile
 import unittest
 from pathlib import Path
@@ -98,6 +100,26 @@ class ParagraphTaskTest(unittest.TestCase):
         self.assertEqual(info["documents"][0]["failed_stage"], "entities")
         with self.assertRaisesRegex(ValueError, "complete"):
             evaluate_instructie.score(self.root/"bad/_run_manifest.json", None)
+
+    def test_call_timing_in_console_and_audit(self):
+        console = StringIO()
+        replies = [("[]", 75, 4, 1.25), ("broken", 82, 2, 0.5)]
+        with redirect_stdout(console), patch.object(self.agent, "_make_llm_call", side_effect=replies):
+            info = run(self.agent, source=self.source, output=self.root/"parse", limit=1)
+        self.assertFalse(info["complete"])
+        calls = read_json(self.root/"parse/documents/0.json")["audit"]["calls"]
+        self.assertEqual([(c["status"], c["elapsed"]) for c in calls], [("ok", 1.25), ("invalid_response", 0.5)])
+        self.assertEqual((calls[0]["prompt_tokens"], calls[0]["completion_tokens"]), (75, 4))
+        self.assertIn("[InstructIE a #1 entities] 开始调用 LLM", console.getvalue())
+        self.assertIn("耗时 1.25s，输入 75 / 输出 4", console.getvalue())
+        self.assertIn("响应解析失败，调用耗时 0.50s", console.getvalue())
+        with redirect_stdout(console), patch.object(self.agent, "_make_llm_call", side_effect=RuntimeError("offline")), patch(
+                "karma.agents.instructie.agent.time.perf_counter", side_effect=[10, 12.5]):
+            info = run(self.agent, source=self.source, output=self.root/"provider", limit=1)
+        self.assertFalse(info["complete"])
+        failed = read_json(self.root/"provider/documents/0.json")["audit"]["calls"][0]
+        self.assertEqual((failed["status"], failed["elapsed"]), ("request_failed", 2.5))
+        self.assertIn("请求失败，耗时 2.50s", console.getvalue())
 
     def test_empty_baseline_can_gain_a_fact_without_sentence_ids(self):
         def respond(user, *, system_prompt, **options):

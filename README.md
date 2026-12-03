@@ -16,6 +16,8 @@ python evaluate_instructie.py --manifest output/ie-revision/_run_manifest.json
 
 整轮执行可使用 `--stage full`。以 `--subset dev` 或 `--subset holdout` 选择对应样本；省略子集和 ID 时处理全部输入。修订从基线恢复整段原文、候选、规则和三元组。每篇结果及请求记录在运行目录的 `documents/`；`scores.json` 包含各阶段、各主题的文档级精确匹配 micro-P/R/F1，以及哪些编辑挽回或损失了正确事实。接口错误会在运行清单标出对应文档和阶段。只有完整成功的运行可评分。[完整 Prompt](karma/agents/instructie/InstructIE_完整Prompt.md)
 
+InstructIE 每次请求都会在控制台显示文档 ID、该篇内的调用序号和阶段名。请求返回时显示调用耗时及输入、输出 token 数，失败时也显示已用时间。每篇的 `audit.calls` 同步保存 `elapsed`（秒）；它包括请求重试期间的等待。
+
 ## 默认开放抽取模式
 
 本仓库以 KARMA 的开放抽取版本为起点。省略任务参数或指定 `--task open` 时使用原有流程。保留文件、旧版来源及逐文件省略项见[迁移清单](docs/迁移清单.md)。

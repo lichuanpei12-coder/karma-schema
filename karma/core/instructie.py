@@ -183,6 +183,7 @@ def run(agent, *, source, output, stage="full", baseline=None, schema_path=None,
         row = {"doc_id": doc["doc_id"], "cate": doc["cate"], "file": file}
         result = {"doc_id": doc["doc_id"], "cate": doc["cate"], "text": doc["text"], "stages": {}, "audit": {}}
         agent.calls = []
+        agent.doc_id = doc["doc_id"]
         try:
             rules = topics[doc["cate"]]
             if stage != "revise":

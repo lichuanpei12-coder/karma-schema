@@ -1,5 +1,6 @@
 """Prompts for the paragraph task. The ordered fields determine the actual User message."""
 import json
+import time
 
 from karma.agents.extraction_support import parse_json_container
 from karma.core.base_agent import BaseAgent
@@ -31,11 +32,30 @@ class InstructIEAgent(BaseAgent):
         system, user = messages(stage, rules, data)
         record = {"stage": stage, "system": system, "user": user}
         self.calls.append(record)
-        response, *_ = self._make_llm_call(user, system_prompt=system, temperature=0.0)
+        label = f"[InstructIE {self.doc_id} #{len(self.calls)} {stage}]"
+        print(f"{label} 开始调用 LLM", flush=True)
+        start = time.perf_counter()
+        try:
+            response, input_tokens, output_tokens, elapsed = self._make_llm_call(user, system_prompt=system, temperature=0.0)
+        except Exception:
+            elapsed = time.perf_counter() - start
+            record.update(status="request_failed", elapsed=elapsed)
+            print(f"{label} 请求失败，耗时 {elapsed:.2f}s", flush=True)
+            raise
+        record.update(elapsed=elapsed, prompt_tokens=input_tokens, completion_tokens=output_tokens)
         record["response"] = response
         root = list if stage in ("entities", "review_entities", "revise_entities", "extract") else dict
-        return parse_json_container(response, root)
+        try:
+            result = parse_json_container(response, root)
+        except ValueError:
+            record["status"] = "invalid_response"
+            print(f"{label} 响应解析失败，调用耗时 {elapsed:.2f}s", flush=True)
+            raise
+        record["status"] = "ok"
+        print(f"{label} 调用完成，耗时 {elapsed:.2f}s，输入 {input_tokens} / 输出 {output_tokens} tokens", flush=True)
+        return result
 
     def __init__(self, client, model_name):
         super().__init__(client, model_name)
         self.calls = []
+        self.doc_id = "-"

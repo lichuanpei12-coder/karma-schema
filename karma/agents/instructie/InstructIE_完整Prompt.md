@@ -4,14 +4,14 @@
 
 ## entities
 
-System 来自 [agent.py 第 8 行](agent.py#L8) 和 [第 10 行](agent.py#L10)。
+System 来自 [agent.py 第 9 行](agent.py#L9) 和 [第 11 行](agent.py#L11)。
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
 寻找能担任规则两端的候选，包括名称、日期、数量、度量和文本。保留原文措辞，可结合全文消解指代。返回字符串数组。
 ```
 
-User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 10 行](agent.py#L10)。
+User 按 [agent.py 第 23 行](agent.py#L23) 组装，字段顺序见[第 11 行](agent.py#L11)。
 
 ```text
 主题规则
@@ -23,14 +23,14 @@ User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 10 行
 
 ## review_entities
 
-System 来自 [agent.py 第 8 行](agent.py#L8) 和 [第 11 行](agent.py#L11)。
+System 来自 [agent.py 第 9 行](agent.py#L9) 和 [第 12 行](agent.py#L12)。
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
 对照原文和主题规则复核候选，补漏并删除无依据条目。返回完整的候选字符串数组。
 ```
 
-User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 11 行](agent.py#L11)。
+User 按 [agent.py 第 23 行](agent.py#L23) 组装，字段顺序见[第 12 行](agent.py#L12)。
 
 ```text
 主题规则
@@ -45,14 +45,14 @@ User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 11 行
 
 ## extract
 
-System 来自 [agent.py 第 8 行](agent.py#L8) 和 [第 12 行](agent.py#L12)。
+System 来自 [agent.py 第 9 行](agent.py#L9) 和 [第 13 行](agent.py#L13)。
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
 从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留端点指称、单位和方向，不补常识。返回 [{"head":"主体","relation":"关系名","tail":"客体"}]，无答案返回 []。
 ```
 
-User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 12 行](agent.py#L12)。
+User 按 [agent.py 第 23 行](agent.py#L23) 组装，字段顺序见[第 13 行](agent.py#L13)。
 
 ```text
 主题规则
@@ -67,14 +67,14 @@ User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 12 行
 
 ## reconstruct
 
-System 来自 [agent.py 第 8 行](agent.py#L8) 和 [第 13 行](agent.py#L13)。
+System 来自 [agent.py 第 9 行](agent.py#L9) 和 [第 14 行](agent.py#L14)。
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
 只表达给定三元组的内容，保留配对和方向，合成一段通顺中文。返回 {"text":"重建文本"}。
 ```
 
-User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 13 行](agent.py#L13)。
+User 按 [agent.py 第 23 行](agent.py#L23) 组装，字段顺序见[第 14 行](agent.py#L14)。
 
 ```text
 主题规则
@@ -86,14 +86,14 @@ User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 13 行
 
 ## compare
 
-System 来自 [agent.py 第 8 行](agent.py#L8) 和 [第 14 行](agent.py#L14)。
+System 来自 [agent.py 第 9 行](agent.py#L9) 和 [第 15 行](agent.py#L15)。
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
 按主题规则比较原文、重建文本和实际三元组。区分漏抽、无依据或配对错误、仅重建出错、范围外。忽略同义改写。每条说明给出涉及的配对和原文证据。返回 {"漏抽":[],"错误配对":[],"重建错误":[],"范围外":[]}，各数组元素为字符串。
 ```
 
-User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 14 行](agent.py#L14)。
+User 按 [agent.py 第 23 行](agent.py#L23) 组装，字段顺序见[第 15 行](agent.py#L15)。
 
 ```text
 主题规则
@@ -111,14 +111,14 @@ User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 14 行
 
 ## revise_entities
 
-System 来自 [agent.py 第 8 行](agent.py#L8) 和 [第 15 行](agent.py#L15)。
+System 来自 [agent.py 第 9 行](agent.py#L9) 和 [第 16 行](agent.py#L16)。
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
 结合整段、候选、当前三元组与差异复核漏掉或误认的候选。返回完整的候选字符串数组。
 ```
 
-User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 15 行](agent.py#L15)。
+User 按 [agent.py 第 23 行](agent.py#L23) 组装，字段顺序见[第 16 行](agent.py#L16)。
 
 ```text
 主题规则
@@ -139,14 +139,14 @@ User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 15 行
 
 ## add
 
-System 来自 [agent.py 第 8 行](agent.py#L8) 和 [第 16 行](agent.py#L16)。
+System 来自 [agent.py 第 9 行](agent.py#L9) 和 [第 17 行](agent.py#L17)。
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
 补充原文支持且集合中缺失的独立配对。不得因重建漏说而重复添加；已有条目的纠错交给替换步骤。返回 {"add":[{"head":"主体","relation":"规则中的关系名","tail":"客体","reason":"原文依据"}]}。无操作给空数组。
 ```
 
-User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 16 行](agent.py#L16)。
+User 按 [agent.py 第 23 行](agent.py#L23) 组装，字段顺序见[第 17 行](agent.py#L17)。
 
 ```text
 主题规则
@@ -167,14 +167,14 @@ User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 16 行
 
 ## replace
 
-System 来自 [agent.py 第 8 行](agent.py#L8) 和 [第 17 行](agent.py#L17)。
+System 来自 [agent.py 第 9 行](agent.py#L9) 和 [第 18 行](agent.py#L18)。
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
 依本次编号修正错误主体、关系、客体或方向。保留其他合法配对。返回 {"replace":[{"index":0,"new_triples":[{"head":"主体","relation":"规则中的关系名","tail":"客体"}],"reason":"原文依据"}]}。无操作给空数组。
 ```
 
-User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 17 行](agent.py#L17)。
+User 按 [agent.py 第 23 行](agent.py#L23) 组装，字段顺序见[第 18 行](agent.py#L18)。
 
 ```text
 主题规则
@@ -195,14 +195,14 @@ User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 17 行
 
 ## remove
 
-System 来自 [agent.py 第 8 行](agent.py#L8) 和 [第 18 行](agent.py#L18)。
+System 来自 [agent.py 第 9 行](agent.py#L9) 和 [第 19 行](agent.py#L19)。
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
 按本次编号删除无依据、错误或重复配对。相同关系可有多个客体；不得仅因词面重合而删除。返回 {"remove":[{"index":0,"keep_index":null,"reason":"删除依据"}]}。去重时 keep_index 填保留项的当前编号，独立删除填 null。无操作给空数组。
 ```
 
-User 按 [agent.py 第 22 行](agent.py#L22) 组装，字段顺序见[第 18 行](agent.py#L18)。
+User 按 [agent.py 第 23 行](agent.py#L23) 组装，字段顺序见[第 19 行](agent.py#L19)。
 
 ```text
 主题规则

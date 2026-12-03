@@ -1,0 +1,1167 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InstructIE 与 HacRED · 完整示例</title><style>
+:root{color-scheme:light;--ink:#182e35;--sub:#49606a;--teal:#00695f;--line:#cfddda;--bg:#f5f7f5;font:16px/1.65 "Source Sans 3","Microsoft YaHei UI","Microsoft YaHei",sans-serif}*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:var(--bg);color:var(--ink)}a{color:var(--teal);text-underline-offset:3px;overflow-wrap:anywhere}aside{position:fixed;inset:0 auto 0 0;width:260px;overflow-y:auto;background:#16363b;color:white;padding:25px 17px}aside strong{font-size:1.18rem}aside small{display:block;color:#bbd6cf;margin:18px 6px 5px}aside a{display:block;padding:5px 10px;border-left:3px solid transparent;font-size:.88rem;color:#eff5f2;text-decoration:none}aside a:hover,aside a.active{background:#275156;border-color:#9bdbbf}main{margin-left:260px;padding:32px clamp(18px,3vw,52px) 65px;max-width:1690px}header{margin-bottom:24px}h1{font-size:clamp(26px,3vw,42px);line-height:1.25;margin:6px 0 12px}h2{font-size:1.7rem;line-height:1.3;margin:0 0 8px}h3{font-size:1.08rem;margin:0}h4{font-size:.85rem;margin:0 0 8px;color:var(--sub)}p{margin:6px 0 12px}section{padding:24px 0 12px;border-top:2px solid #91b4aa;scroll-margin-top:10px}.meta{color:var(--sub);font-size:.85rem;overflow-wrap:anywhere}.links{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 14px}.sample{padding:17px 18px;background:white;border:1px solid var(--line);border-radius:9px;margin:13px 0 18px;min-width:0}.sample-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.jump{font-size:.82rem}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin:13px 0}.original,.extra,td,pre{white-space:pre-wrap;overflow-wrap:anywhere}.original{margin:0;padding:12px 14px;background:#f2f6f3;border-left:3px solid #8fb9aa;font-size:.96rem}.missing{color:#85511e;background:#fbf2e6}.extra{color:var(--sub);font-size:.88rem}table{border-collapse:collapse;font-size:.86rem;width:100%}td,th{text-align:left;vertical-align:top;padding:5px 7px;border-bottom:1px solid #dce5e1}th{background:#eaf2ef;color:#315453}details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;color:var(--teal);font-size:.88rem}pre{padding:14px;background:#f3f6f5;font:13px/1.6 Consolas,"Microsoft YaHei",monospace;tab-size:3}.navmobile{display:none}.note{color:var(--sub);max-width:1000px}.skip{position:absolute;left:-3000px}.skip:focus{left:0;z-index:9;background:white;padding:10px}.heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.heading a{font-size:.8rem}
+@media(max-width:1050px){aside{width:215px}main{margin-left:215px;padding:20px}.grid{grid-template-columns:1fr}}
+@media(max-width:720px){aside{position:sticky;top:0;z-index:3;width:auto;max-height:68vh;padding:7px 14px;box-shadow:0 2px 8px #0002}.navmobile{display:block;background:none;color:white;border:0;font:inherit;padding:3px 0;cursor:pointer}aside strong{display:none}aside nav{display:none}aside.open nav{display:block}main{margin-left:0;padding:16px 12px}section,article,header{scroll-margin-top:50px}.sample{padding:12px}.heading{align-items:start}td,th{padding:4px}.grid{gap:9px}.sample-head{display:block}}
+@media print{aside,.jump,.links,.heading a,.skip{display:none}main{margin:0;padding:0}.grid{display:block}.sample{border:0;padding:5px}h2,h3,h4{break-after:avoid}}
+
+.gold-review{--gc:#81272b;--gb:#ffefed;--gl:#ba4849}.gold-scope{--gc:#23526c;--gb:#edf5fa;--gl:#47748d}
+.gold-label,.gold-notice,.gold-legend{color:var(--gc);background:var(--gb)}
+.gold-label{display:inline-block;margin:2px 4px;padding:1px 6px;border:1px solid var(--gl);border-radius:4px;font-size:.79rem;line-height:1.6;font-weight:700;vertical-align:middle}
+aside .gold-label{font-size:.71rem;margin-left:6px}
+.gold-notice,.gold-legend{padding:9px 13px;border-left:4px solid var(--gl);margin:10px 0;font-size:.92rem}
+.gold-notice strong{display:block}.gold-notice a,.gold-legend a{color:inherit}.gold-legend a{white-space:nowrap}
+@media print{.gold-notice,.gold-legend,.gold-label{color:#222;border-color:#555}}
+mark.entity-focus{background:#ffe078;color:#302511;font-weight:700;border-radius:3px;padding:0 .22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}.entity-guide{background:#fff6ca;color:#443410;border-left:4px solid #c19814;padding:10px 13px;margin:10px 0}.entity-guide a{color:inherit}.entity-focus,.entity-guide{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body><a class="skip" href="#main">跳到正文</a><aside><strong>数据集目录</strong><button class="navmobile" aria-controls="navigation" aria-expanded="false">☰ 数据集目录</button><nav id="navigation" aria-label="侧边目录"><a href="#overview">阅读说明</a><small><a href="#i">InstructIE · 中文测试集</a></small><a href="#i-0">1 · 韦瓦克机场</a><a href="#i-100">2 · 石榴园站</a><a href="#i-510">3 · ZARD 单曲</a><small><a href="#h">HacRED · 中文测试集</a></small><a href="#h-14276">1 · 松尾铃木与剧团</a><a href="#h-15818">2 · 歌手与两首歌曲</a><a href="#h-2524">3 · 《斗破苍穹》人物</a></nav></aside><main id="main"><header id="overview"><h1>InstructIE 与 HacRED 完整示例</h1><p class="note">每个数据集选取 3 条中文测试记录。左栏为完整原文，右栏为该记录的全部 Gold 三元组。展开卡片可核对规则、字段与原始标注。</p></header><section id="i"><div class="heading"><h2>InstructIE · 中文测试集</h2><a href="#overview">返回页首 ↑</a></div><p>每条样本提供主题。读取主题对应的规则，再从原文找出符合要求的三元组。右栏照录测试文件的人工参考答案。</p><div class="links"><a href="https://huggingface.co/datasets/zjunlp/InstructIE">作者资料</a><a href="https://huggingface.co/datasets/zjunlp/InstructIE/blob/main/schema_zh.json">官方 schema</a><a href="https://huggingface.co/datasets/zjunlp/InstructIE/blob/main/test_zh.json">原始测试集</a></div><article class="sample" id="i-0"><div class="sample-head"><h3>示例 1 · 韦瓦克机场</h3><a href="https://huggingface.co/datasets/zjunlp/InstructIE/blob/main/test_zh.json">打开来源</a></div><div class="meta">test_zh.json · 第 1 行 · id = 0 · 主题 建筑 · schema 分组 建筑结构</div><div class="grid"><div><h4>原文</h4><div class="original">韦瓦克机场又叫博勒姆机场，是一座位于巴布亚新几内亚韦瓦克的机场。IATA代码：WWK；ICAO代码：AYWK。</div></div><div><h4>全部 Gold 关系 · 3 条</h4><table><thead><tr><th scope="col">主体</th><th scope="col">关系</th><th scope="col">客体</th></tr></thead><tbody><tr><td>韦瓦克机场</td><td>位于</td><td>韦瓦克</td></tr><tr><td>韦瓦克</td><td>位于</td><td>巴布亚新几内亚</td></tr><tr><td>韦瓦克机场</td><td>别名</td><td>博勒姆机场</td></tr></tbody></table></div></div><p class="extra"><b>规则与原文依据　</b>“又叫”对应“别名”。地理地区也可以作为“位于”的主体，因此同一段有两层地理关系。建筑结构的关系列表没有机场代码。</p><details><summary>查看本主题的完整 schema（10 种关系）</summary><table><thead><tr><th scope="col">主体类型</th><th scope="col">标准关系</th><th scope="col">客体类型</th></tr></thead><tbody><tr><td>建筑结构/地理地区</td><td>位于</td><td>地理地区</td></tr><tr><td>建筑结构</td><td>别名</td><td>建筑结构</td></tr><tr><td>建筑结构</td><td>创建时间</td><td>时间</td></tr><tr><td>建筑结构</td><td>宽度</td><td>度量</td></tr><tr><td>建筑结构</td><td>长度</td><td>度量</td></tr><tr><td>建筑结构</td><td>创建者</td><td>人物/组织</td></tr><tr><td>建筑结构</td><td>高度</td><td>度量</td></tr><tr><td>建筑结构</td><td>面积</td><td>度量</td></tr><tr><td>建筑结构</td><td>成就</td><td>专业</td></tr><tr><td>建筑结构</td><td>名称由来</td><td>文本</td></tr></tbody></table></details><details><summary>展开原始标注与全部字段</summary><pre>{
+  &quot;id&quot;: 0,
+  &quot;cate&quot;: &quot;建筑&quot;,
+  &quot;input&quot;: &quot;韦瓦克机场又叫博勒姆机场，是一座位于巴布亚新几内亚韦瓦克的机场。IATA代码：WWK；ICAO代码：AYWK。&quot;,
+  &quot;relation&quot;: [
+    {
+      &quot;head&quot;: &quot;韦瓦克机场&quot;,
+      &quot;relation&quot;: &quot;位于&quot;,
+      &quot;tail&quot;: &quot;韦瓦克&quot;
+    },
+    {
+      &quot;head&quot;: &quot;韦瓦克&quot;,
+      &quot;relation&quot;: &quot;位于&quot;,
+      &quot;tail&quot;: &quot;巴布亚新几内亚&quot;
+    },
+    {
+      &quot;head&quot;: &quot;韦瓦克机场&quot;,
+      &quot;relation&quot;: &quot;别名&quot;,
+      &quot;tail&quot;: &quot;博勒姆机场&quot;
+    }
+  ]
+}</pre></details></article><article class="sample" id="i-100"><div class="sample-head"><h3>示例 2 · 石榴园站</h3><a href="https://huggingface.co/datasets/zjunlp/InstructIE/blob/main/test_zh.json">打开来源</a></div><div class="meta">test_zh.json · 第 101 行 · id = 100 · 主题 运输 · schema 分组 运输</div><div class="grid"><div><h4>原文</h4><div class="original">石榴园站是一个京沪线上的铁路车站，位于江苏省句容市宝华乡，建于1973年，目前为四等站，邮政编码为210034。目前客运：办理旅客乘降；不办理行李、包裹托运；不办理货运营业。</div></div><div><h4>全部 Gold 关系 · 5 条</h4><table><thead><tr><th scope="col">主体</th><th scope="col">关系</th><th scope="col">客体</th></tr></thead><tbody><tr><td>石榴园站</td><td>位于</td><td>宝华乡</td></tr><tr><td>句容市</td><td>位于</td><td>江苏省</td></tr><tr><td>宝华乡</td><td>位于</td><td>句容市</td></tr><tr><td>石榴园站</td><td>创建时间</td><td>1973年</td></tr><tr><td>石榴园站</td><td>线路</td><td>京沪线</td></tr></tbody></table></div></div><p class="extra"><b>规则与原文依据　</b>公开运输 schema 的标签是“成立或创建时间”，这条 Gold 写“创建时间”。“四等站”在原文有依据，schema 也有“车站等级”，但本条 Gold 未列出。右表按发布记录展示。</p><details><summary>查看本主题的完整 schema（10 种关系）</summary><table><thead><tr><th scope="col">主体类型</th><th scope="col">标准关系</th><th scope="col">客体类型</th></tr></thead><tbody><tr><td>运输/地理地区</td><td>位于</td><td>地理地区</td></tr><tr><td>运输</td><td>成立或创建时间</td><td>时间</td></tr><tr><td>运输</td><td>线路</td><td>运输</td></tr><tr><td>运输</td><td>开通时间</td><td>时间</td></tr><tr><td>运输</td><td>途经</td><td>地理地区</td></tr><tr><td>运输</td><td>面积</td><td>度量</td></tr><tr><td>运输</td><td>别名</td><td>运输</td></tr><tr><td>运输</td><td>长度</td><td>度量</td></tr><tr><td>运输</td><td>宽度</td><td>度量</td></tr><tr><td>运输</td><td>车站等级</td><td>度量</td></tr></tbody></table></details><details><summary>展开原始标注与全部字段</summary><pre>{
+  &quot;id&quot;: 100,
+  &quot;cate&quot;: &quot;运输&quot;,
+  &quot;input&quot;: &quot;石榴园站是一个京沪线上的铁路车站，位于江苏省句容市宝华乡，建于1973年，目前为四等站，邮政编码为210034。目前客运：办理旅客乘降；不办理行李、包裹托运；不办理货运营业。&quot;,
+  &quot;relation&quot;: [
+    {
+      &quot;head&quot;: &quot;石榴园站&quot;,
+      &quot;relation&quot;: &quot;位于&quot;,
+      &quot;tail&quot;: &quot;宝华乡&quot;
+    },
+    {
+      &quot;head&quot;: &quot;句容市&quot;,
+      &quot;relation&quot;: &quot;位于&quot;,
+      &quot;tail&quot;: &quot;江苏省&quot;
+    },
+    {
+      &quot;head&quot;: &quot;宝华乡&quot;,
+      &quot;relation&quot;: &quot;位于&quot;,
+      &quot;tail&quot;: &quot;句容市&quot;
+    },
+    {
+      &quot;head&quot;: &quot;石榴园站&quot;,
+      &quot;relation&quot;: &quot;创建时间&quot;,
+      &quot;tail&quot;: &quot;1973年&quot;
+    },
+    {
+      &quot;head&quot;: &quot;石榴园站&quot;,
+      &quot;relation&quot;: &quot;线路&quot;,
+      &quot;tail&quot;: &quot;京沪线&quot;
+    }
+  ]
+}</pre></details></article><article class="sample" id="i-510"><div class="sample-head"><h3>示例 3 · ZARD 单曲</h3><a href="https://huggingface.co/datasets/zjunlp/InstructIE/blob/main/test_zh.json">打开来源</a></div><div class="meta">test_zh.json · 第 511 行 · id = 510 · 主题 作品 · schema 分组 作品</div><div class="grid"><div><h4>原文</h4><div class="original">《Don&#x27;t you see!》（日语：Don&#x27;t you see!），是日本摇滚乐团ZARD的第19张单曲，1997年1月6日发行。</div></div><div><h4>全部 Gold 关系 · 3 条</h4><table><thead><tr><th scope="col">主体</th><th scope="col">关系</th><th scope="col">客体</th></tr></thead><tbody><tr><td>Don&#x27;t you see!</td><td>产地</td><td>日本</td></tr><tr><td>Don&#x27;t you see!</td><td>出版时间</td><td>1997年1月6日</td></tr><tr><td>Don&#x27;t you see!</td><td>表演者</td><td>ZARD</td></tr></tbody></table></div></div><p class="extra"><b>规则与原文依据　</b>作品主题允许“出版时间”和“表演者”。Gold 将发行日映射为“出版时间”，也收录了“产地｜日本”；原句直接修饰为“日本”的是乐团，核查产地时需区分这两种依据。</p><details><summary>查看本主题的完整 schema（20 种关系）</summary><table><thead><tr><th scope="col">主体类型</th><th scope="col">标准关系</th><th scope="col">客体类型</th></tr></thead><tbody><tr><td>产品</td><td>作者</td><td>人物</td></tr><tr><td>产品</td><td>出版时间</td><td>时间</td></tr><tr><td>产品</td><td>别名</td><td>产品</td></tr><tr><td>产品</td><td>产地</td><td>地理地区</td></tr><tr><td>产品</td><td>改编自</td><td>产品</td></tr><tr><td>产品</td><td>演员</td><td>人物/组织</td></tr><tr><td>产品</td><td>出版商</td><td>组织</td></tr><tr><td>产品</td><td>成就</td><td>专业</td></tr><tr><td>产品</td><td>表演者</td><td>人物/组织</td></tr><tr><td>产品</td><td>导演</td><td>人物/组织</td></tr><tr><td>产品</td><td>制片人</td><td>人物/组织</td></tr><tr><td>产品</td><td>编剧</td><td>人物/组织</td></tr><tr><td>产品</td><td>曲目</td><td>产品</td></tr><tr><td>产品</td><td>作曲者</td><td>人物/组织</td></tr><tr><td>产品</td><td>开发者</td><td>人物/组织</td></tr><tr><td>产品</td><td>作词者</td><td>人物/组织</td></tr><tr><td>产品</td><td>制作商</td><td>组织</td></tr><tr><td>产品</td><td>票房</td><td>度量</td></tr><tr><td>产品</td><td>时长</td><td>度量</td></tr><tr><td>产品</td><td>平台</td><td>组织</td></tr></tbody></table></details><details><summary>展开原始标注与全部字段</summary><pre>{
+  &quot;id&quot;: 510,
+  &quot;cate&quot;: &quot;作品&quot;,
+  &quot;input&quot;: &quot;《Don&#x27;t you see!》（日语：Don&#x27;t you see!），是日本摇滚乐团ZARD的第19张单曲，1997年1月6日发行。&quot;,
+  &quot;relation&quot;: [
+    {
+      &quot;head&quot;: &quot;Don&#x27;t you see!&quot;,
+      &quot;relation&quot;: &quot;产地&quot;,
+      &quot;tail&quot;: &quot;日本&quot;
+    },
+    {
+      &quot;head&quot;: &quot;Don&#x27;t you see!&quot;,
+      &quot;relation&quot;: &quot;出版时间&quot;,
+      &quot;tail&quot;: &quot;1997年1月6日&quot;
+    },
+    {
+      &quot;head&quot;: &quot;Don&#x27;t you see!&quot;,
+      &quot;relation&quot;: &quot;表演者&quot;,
+      &quot;tail&quot;: &quot;ZARD&quot;
+    }
+  ]
+}</pre></details></article></section><section id="h"><div class="heading"><h2>HacRED · 中文测试集</h2><a href="#overview">返回页首 ↑</a></div><p>各篇文档共用 26 种目标关系。按端到端抽取设置，模型读取原文与 schema，实体表和关系表用于核对输出。</p><div class="links"><a href="https://github.com/qiaojiim/HacRED">作者资料</a><a href="https://drive.google.com/file/d/1cJ0dS8vSYuQs0dZkCYFMn0QGhFRapLK2/view">官方 schema</a><a href="https://drive.google.com/file/d/1QyMytvj1VJxp4rIh9Yh6dpZjEdM_VUOa/view">原始测试集</a></div><details><summary>查看全部 26 条关系及主客体类型</summary><table><thead><tr><th scope="col">主体类型</th><th scope="col">标准关系</th><th scope="col">客体类型</th></tr></thead><tbody><tr><td>影视作品</td><td>主演</td><td>人物</td></tr><tr><td>音乐作品</td><td>演唱者</td><td>音乐团体 / 人物</td></tr><tr><td>文学作品</td><td>作者</td><td>人物</td></tr><tr><td>人物</td><td>所属机构</td><td>企业/机构/组织</td></tr><tr><td>人物</td><td>毕业院校</td><td>企业/机构/组织</td></tr><tr><td>文学作品 / 影视作品</td><td>主要人物</td><td>人物</td></tr><tr><td>影视作品</td><td>导演</td><td>人物</td></tr><tr><td>音乐作品 / 文学作品</td><td>出版/发行时间</td><td>时间</td></tr><tr><td>文学作品 / 影视作品</td><td>出版机构</td><td>企业/机构/组织</td></tr><tr><td>影视作品</td><td>嘉宾</td><td>人物</td></tr><tr><td>音乐作品</td><td>音乐创作者</td><td>音乐团体 / 人物</td></tr><tr><td>人物</td><td>饰演者</td><td>人物</td></tr><tr><td>影视作品</td><td>主持人</td><td>人物</td></tr><tr><td>影视作品</td><td>首播时间</td><td>时间</td></tr><tr><td>企业/机构/组织</td><td>创始人</td><td>人物</td></tr><tr><td>影视作品</td><td>编剧</td><td>人物</td></tr><tr><td>企业/机构/组织 / 音乐团体</td><td>成立时间</td><td>时间</td></tr><tr><td>人物</td><td>所处时代</td><td>朝代</td></tr><tr><td>人物</td><td>妻子</td><td>人物</td></tr><tr><td>人物</td><td>父亲</td><td>人物</td></tr><tr><td>影视作品</td><td>制片人</td><td>人物</td></tr><tr><td>影视作品</td><td>改编自</td><td>文学作品</td></tr><tr><td>人物</td><td>儿子</td><td>人物</td></tr><tr><td>人物</td><td>女儿</td><td>人物</td></tr><tr><td>人物</td><td>母亲</td><td>人物</td></tr><tr><td>企业/机构/组织</td><td>法人</td><td>人物</td></tr></tbody></table></details><article class="sample" id="h-14276"><div class="sample-head"><h3>示例 1 · 松尾铃木与剧团</h3><a href="https://drive.google.com/file/d/1QyMytvj1VJxp4rIh9Yh6dpZjEdM_VUOa/view">打开来源</a></div><div class="meta">test.json · 第 13 行 · id = 14276 · 字符级标注</div><div class="grid"><div><h4>原文</h4><div class="original">松尾铃木，1962年生于日本福冈，日本舞台剧导演、剧作家、演员、专栏作家、小说家和散文家。 松尾铃木于1988年创立大人计划剧团，演出作品包括《杀手阿一》、《乒乓》。</div></div><div><h4>全部 Gold 关系 · 4 条</h4><table><thead><tr><th scope="col">主体</th><th scope="col">关系</th><th scope="col">客体</th><th scope="col">实体编号 h → t</th></tr></thead><tbody><tr><td>杀手阿一</td><td>主演</td><td>松尾铃木</td><td>4 → 1</td></tr><tr><td>大人计划剧团</td><td>创始人</td><td>松尾铃木</td><td>3 → 1</td></tr><tr><td>乒乓</td><td>主演</td><td>松尾铃木</td><td>5 → 1</td></tr><tr><td>大人计划剧团</td><td>成立时间</td><td>1988年</td><td>3 → 0</td></tr></tbody></table></div></div><p class="extra"><b>规则与原文依据　</b>“松尾铃木创立大人计划剧团”按 schema 写为“剧团｜创始人｜人物”。1988 年对应创立，1962 年对应出生。两部演出作品各有一条“主演”。</p><details><summary>查看实体编号、类型及原文提及</summary><table><thead><tr><th scope="col">实体编号</th><th scope="col">类型</th><th scope="col">各次提及（S1 为第一句）</th></tr></thead><tbody><tr><td>0</td><td>时间</td><td>S2 1988年</td></tr><tr><td>1</td><td>人物</td><td>S1 松尾铃木；S2 松尾铃木</td></tr><tr><td>2</td><td>时间</td><td>S1 1962年</td></tr><tr><td>3</td><td>企业/机构/组织</td><td>S2 大人计划剧团</td></tr><tr><td>4</td><td>影视作品</td><td>S2 杀手阿一</td></tr><tr><td>5</td><td>影视作品</td><td>S2 乒乓</td></tr></tbody></table></details><details><summary>展开原始标注与全部字段</summary><pre>{
+  &quot;labels_char&quot;: [
+    {
+      &quot;r&quot;: &quot;主演&quot;,
+      &quot;h&quot;: 4,
+      &quot;t&quot;: 1
+    },
+    {
+      &quot;r&quot;: &quot;创始人&quot;,
+      &quot;h&quot;: 3,
+      &quot;t&quot;: 1
+    },
+    {
+      &quot;r&quot;: &quot;主演&quot;,
+      &quot;h&quot;: 5,
+      &quot;t&quot;: 1
+    },
+    {
+      &quot;r&quot;: &quot;成立时间&quot;,
+      &quot;h&quot;: 3,
+      &quot;t&quot;: 0
+    }
+  ],
+  &quot;labels_word&quot;: [
+    {
+      &quot;r&quot;: &quot;创始人&quot;,
+      &quot;h&quot;: 2,
+      &quot;t&quot;: 0
+    },
+    {
+      &quot;r&quot;: &quot;成立时间&quot;,
+      &quot;h&quot;: 2,
+      &quot;t&quot;: 3
+    },
+    {
+      &quot;r&quot;: &quot;主演&quot;,
+      &quot;h&quot;: 5,
+      &quot;t&quot;: 0
+    },
+    {
+      &quot;r&quot;: &quot;主演&quot;,
+      &quot;h&quot;: 4,
+      &quot;t&quot;: 0
+    }
+  ],
+  &quot;vertex_char&quot;: [
+    [
+      {
+        &quot;name&quot;: &quot;1988年&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;时间&quot;,
+        &quot;pos&quot;: [
+          5,
+          7
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;松尾铃木&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          4
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;松尾铃木&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          4
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;1962年&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;时间&quot;,
+        &quot;pos&quot;: [
+          5,
+          7
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;大人计划剧团&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;企业/机构/组织&quot;,
+        &quot;pos&quot;: [
+          9,
+          15
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;杀手阿一&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;影视作品&quot;,
+        &quot;pos&quot;: [
+          23,
+          27
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;乒乓&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;影视作品&quot;,
+        &quot;pos&quot;: [
+          30,
+          32
+        ]
+      }
+    ]
+  ],
+  &quot;vertex_word&quot;: [
+    [
+      {
+        &quot;name&quot;: &quot;松尾铃木&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          2
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;松尾铃木&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          2
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;1962年&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;时间&quot;,
+        &quot;pos&quot;: [
+          3,
+          5
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;大人计划剧团&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;企业/机构/组织&quot;,
+        &quot;pos&quot;: [
+          6,
+          9
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;1988年&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;时间&quot;,
+        &quot;pos&quot;: [
+          3,
+          5
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;乒乓&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;影视作品&quot;,
+        &quot;pos&quot;: [
+          19,
+          20
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;杀手阿一&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;影视作品&quot;,
+        &quot;pos&quot;: [
+          14,
+          16
+        ]
+      }
+    ]
+  ],
+  &quot;sents_char&quot;: [
+    [
+      &quot;松&quot;,
+      &quot;尾&quot;,
+      &quot;铃&quot;,
+      &quot;木&quot;,
+      &quot;，&quot;,
+      &quot;1962&quot;,
+      &quot;年&quot;,
+      &quot;生&quot;,
+      &quot;于&quot;,
+      &quot;日&quot;,
+      &quot;本&quot;,
+      &quot;福&quot;,
+      &quot;冈&quot;,
+      &quot;，&quot;,
+      &quot;日&quot;,
+      &quot;本&quot;,
+      &quot;舞&quot;,
+      &quot;台&quot;,
+      &quot;剧&quot;,
+      &quot;导&quot;,
+      &quot;演&quot;,
+      &quot;、&quot;,
+      &quot;剧&quot;,
+      &quot;作&quot;,
+      &quot;家&quot;,
+      &quot;、&quot;,
+      &quot;演&quot;,
+      &quot;员&quot;,
+      &quot;、&quot;,
+      &quot;专&quot;,
+      &quot;栏&quot;,
+      &quot;作&quot;,
+      &quot;家&quot;,
+      &quot;、&quot;,
+      &quot;小&quot;,
+      &quot;说&quot;,
+      &quot;家&quot;,
+      &quot;和&quot;,
+      &quot;散&quot;,
+      &quot;文&quot;,
+      &quot;家&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;松&quot;,
+      &quot;尾&quot;,
+      &quot;铃&quot;,
+      &quot;木&quot;,
+      &quot;于&quot;,
+      &quot;1988&quot;,
+      &quot;年&quot;,
+      &quot;创&quot;,
+      &quot;立&quot;,
+      &quot;大&quot;,
+      &quot;人&quot;,
+      &quot;计&quot;,
+      &quot;划&quot;,
+      &quot;剧&quot;,
+      &quot;团&quot;,
+      &quot;，&quot;,
+      &quot;演&quot;,
+      &quot;出&quot;,
+      &quot;作&quot;,
+      &quot;品&quot;,
+      &quot;包&quot;,
+      &quot;括&quot;,
+      &quot;《&quot;,
+      &quot;杀&quot;,
+      &quot;手&quot;,
+      &quot;阿&quot;,
+      &quot;一&quot;,
+      &quot;》&quot;,
+      &quot;、&quot;,
+      &quot;《&quot;,
+      &quot;乒&quot;,
+      &quot;乓&quot;,
+      &quot;》&quot;,
+      &quot;。&quot;
+    ]
+  ],
+  &quot;sents_word&quot;: [
+    [
+      &quot;松尾&quot;,
+      &quot;铃木&quot;,
+      &quot;，&quot;,
+      &quot;1962&quot;,
+      &quot;年&quot;,
+      &quot;生于&quot;,
+      &quot;日本&quot;,
+      &quot;福冈&quot;,
+      &quot;，&quot;,
+      &quot;日本&quot;,
+      &quot;舞台剧&quot;,
+      &quot;导演&quot;,
+      &quot;、&quot;,
+      &quot;剧作家&quot;,
+      &quot;、&quot;,
+      &quot;演员&quot;,
+      &quot;、&quot;,
+      &quot;专栏作家&quot;,
+      &quot;、&quot;,
+      &quot;小说家&quot;,
+      &quot;和&quot;,
+      &quot;散文家&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;松尾&quot;,
+      &quot;铃木&quot;,
+      &quot;于&quot;,
+      &quot;1988&quot;,
+      &quot;年&quot;,
+      &quot;创立&quot;,
+      &quot;大人&quot;,
+      &quot;计划&quot;,
+      &quot;剧团&quot;,
+      &quot;，&quot;,
+      &quot;演出&quot;,
+      &quot;作品&quot;,
+      &quot;包括&quot;,
+      &quot;《&quot;,
+      &quot;杀手&quot;,
+      &quot;阿一&quot;,
+      &quot;》&quot;,
+      &quot;、&quot;,
+      &quot;《&quot;,
+      &quot;乒乓&quot;,
+      &quot;》&quot;,
+      &quot;。&quot;
+    ]
+  ],
+  &quot;id&quot;: 14276,
+  &quot;text&quot;: &quot;松尾铃木，1962年生于日本福冈，日本舞台剧导演、剧作家、演员、专栏作家、小说家和散文家。 松尾铃木于1988年创立大人计划剧团，演出作品包括《杀手阿一》、《乒乓》。&quot;
+}</pre></details></article><article class="sample" id="h-15818"><div class="sample-head"><h3>示例 2 · 歌手与两首歌曲</h3><a href="https://drive.google.com/file/d/1QyMytvj1VJxp4rIh9Yh6dpZjEdM_VUOa/view">打开来源</a></div><div class="meta">test.json · 第 33 行 · id = 15818 · 字符级标注</div><div class="grid"><div><h4>原文</h4><div class="original">黛安娜·古尔茨卡娅为俄罗斯盲女歌星。她的歌曲《灰姑娘》、《这都是爱》等被视为怀旧经典。央视音乐频道曾播放她的歌曲《灰姑娘》。《灰姑娘》旋律悠扬，黛安娜嗓音清澈，的确为一首让人听一遍就会爱上的歌曲。</div></div><div><h4>全部 Gold 关系 · 2 条</h4><table><thead><tr><th scope="col">主体</th><th scope="col">关系</th><th scope="col">客体</th><th scope="col">实体编号 h → t</th></tr></thead><tbody><tr><td>灰姑娘</td><td>演唱者</td><td>黛安娜·古尔茨卡娅</td><td>1 → 0</td></tr><tr><td>这都是爱</td><td>演唱者</td><td>黛安娜·古尔茨卡娅</td><td>2 → 0</td></tr></tbody></table></div></div><p class="extra"><b>规则与原文依据　</b>“灰姑娘”在三个句子中出现，字符级实体表把三次提及归入编号 1。“她的歌曲”需要联系前句的歌手。两首歌曲在 Gold 中各占一条。</p><details><summary>查看实体编号、类型及原文提及</summary><table><thead><tr><th scope="col">实体编号</th><th scope="col">类型</th><th scope="col">各次提及（S1 为第一句）</th></tr></thead><tbody><tr><td>0</td><td>人物</td><td>S1 黛安娜·古尔茨卡娅</td></tr><tr><td>1</td><td>音乐作品</td><td>S2 灰姑娘；S3 灰姑娘；S4 灰姑娘</td></tr><tr><td>2</td><td>音乐作品</td><td>S2 这都是爱</td></tr></tbody></table></details><details><summary>展开原始标注与全部字段</summary><pre>{
+  &quot;labels_char&quot;: [
+    {
+      &quot;r&quot;: &quot;演唱者&quot;,
+      &quot;h&quot;: 1,
+      &quot;t&quot;: 0
+    },
+    {
+      &quot;r&quot;: &quot;演唱者&quot;,
+      &quot;h&quot;: 2,
+      &quot;t&quot;: 0
+    }
+  ],
+  &quot;labels_word&quot;: [
+    {
+      &quot;r&quot;: &quot;演唱者&quot;,
+      &quot;h&quot;: 0,
+      &quot;t&quot;: 2
+    },
+    {
+      &quot;r&quot;: &quot;演唱者&quot;,
+      &quot;h&quot;: 1,
+      &quot;t&quot;: 2
+    }
+  ],
+  &quot;vertex_char&quot;: [
+    [
+      {
+        &quot;name&quot;: &quot;黛安娜·古尔茨卡娅&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          9
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;灰姑娘&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;音乐作品&quot;,
+        &quot;pos&quot;: [
+          5,
+          8
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;灰姑娘&quot;,
+        &quot;sent_id&quot;: 2,
+        &quot;type&quot;: &quot;音乐作品&quot;,
+        &quot;pos&quot;: [
+          14,
+          17
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;灰姑娘&quot;,
+        &quot;sent_id&quot;: 3,
+        &quot;type&quot;: &quot;音乐作品&quot;,
+        &quot;pos&quot;: [
+          1,
+          4
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;这都是爱&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;音乐作品&quot;,
+        &quot;pos&quot;: [
+          11,
+          15
+        ]
+      }
+    ]
+  ],
+  &quot;vertex_word&quot;: [
+    [
+      {
+        &quot;name&quot;: &quot;灰姑娘&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;音乐作品&quot;,
+        &quot;pos&quot;: [
+          4,
+          5
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;灰姑娘&quot;,
+        &quot;sent_id&quot;: 2,
+        &quot;type&quot;: &quot;音乐作品&quot;,
+        &quot;pos&quot;: [
+          8,
+          9
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;灰姑娘&quot;,
+        &quot;sent_id&quot;: 3,
+        &quot;type&quot;: &quot;音乐作品&quot;,
+        &quot;pos&quot;: [
+          1,
+          2
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;这都是爱&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;音乐作品&quot;,
+        &quot;pos&quot;: [
+          8,
+          12
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;黛安娜·古尔茨卡娅&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          5
+        ]
+      }
+    ]
+  ],
+  &quot;sents_char&quot;: [
+    [
+      &quot;黛&quot;,
+      &quot;安&quot;,
+      &quot;娜&quot;,
+      &quot;·&quot;,
+      &quot;古&quot;,
+      &quot;尔&quot;,
+      &quot;茨&quot;,
+      &quot;卡&quot;,
+      &quot;娅&quot;,
+      &quot;为&quot;,
+      &quot;俄&quot;,
+      &quot;罗&quot;,
+      &quot;斯&quot;,
+      &quot;盲&quot;,
+      &quot;女&quot;,
+      &quot;歌&quot;,
+      &quot;星&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;她&quot;,
+      &quot;的&quot;,
+      &quot;歌&quot;,
+      &quot;曲&quot;,
+      &quot;《&quot;,
+      &quot;灰&quot;,
+      &quot;姑&quot;,
+      &quot;娘&quot;,
+      &quot;》&quot;,
+      &quot;、&quot;,
+      &quot;《&quot;,
+      &quot;这&quot;,
+      &quot;都&quot;,
+      &quot;是&quot;,
+      &quot;爱&quot;,
+      &quot;》&quot;,
+      &quot;等&quot;,
+      &quot;被&quot;,
+      &quot;视&quot;,
+      &quot;为&quot;,
+      &quot;怀&quot;,
+      &quot;旧&quot;,
+      &quot;经&quot;,
+      &quot;典&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;央&quot;,
+      &quot;视&quot;,
+      &quot;音&quot;,
+      &quot;乐&quot;,
+      &quot;频&quot;,
+      &quot;道&quot;,
+      &quot;曾&quot;,
+      &quot;播&quot;,
+      &quot;放&quot;,
+      &quot;她&quot;,
+      &quot;的&quot;,
+      &quot;歌&quot;,
+      &quot;曲&quot;,
+      &quot;《&quot;,
+      &quot;灰&quot;,
+      &quot;姑&quot;,
+      &quot;娘&quot;,
+      &quot;》&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;《&quot;,
+      &quot;灰&quot;,
+      &quot;姑&quot;,
+      &quot;娘&quot;,
+      &quot;》&quot;,
+      &quot;旋&quot;,
+      &quot;律&quot;,
+      &quot;悠&quot;,
+      &quot;扬&quot;,
+      &quot;，&quot;,
+      &quot;黛&quot;,
+      &quot;安&quot;,
+      &quot;娜&quot;,
+      &quot;嗓&quot;,
+      &quot;音&quot;,
+      &quot;清&quot;,
+      &quot;澈&quot;,
+      &quot;，&quot;,
+      &quot;的&quot;,
+      &quot;确&quot;,
+      &quot;为&quot;,
+      &quot;一&quot;,
+      &quot;首&quot;,
+      &quot;让&quot;,
+      &quot;人&quot;,
+      &quot;听&quot;,
+      &quot;一&quot;,
+      &quot;遍&quot;,
+      &quot;就&quot;,
+      &quot;会&quot;,
+      &quot;爱&quot;,
+      &quot;上&quot;,
+      &quot;的&quot;,
+      &quot;歌&quot;,
+      &quot;曲&quot;,
+      &quot;。&quot;
+    ]
+  ],
+  &quot;sents_word&quot;: [
+    [
+      &quot;黛安娜&quot;,
+      &quot;·&quot;,
+      &quot;古&quot;,
+      &quot;尔茨&quot;,
+      &quot;卡娅&quot;,
+      &quot;为&quot;,
+      &quot;俄罗斯&quot;,
+      &quot;盲&quot;,
+      &quot;女歌星&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;她&quot;,
+      &quot;的&quot;,
+      &quot;歌曲&quot;,
+      &quot;《&quot;,
+      &quot;灰姑娘&quot;,
+      &quot;》&quot;,
+      &quot;、&quot;,
+      &quot;《&quot;,
+      &quot;这&quot;,
+      &quot;都&quot;,
+      &quot;是&quot;,
+      &quot;爱&quot;,
+      &quot;》&quot;,
+      &quot;等&quot;,
+      &quot;被&quot;,
+      &quot;视为&quot;,
+      &quot;怀旧&quot;,
+      &quot;经典&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;央视&quot;,
+      &quot;音乐频道&quot;,
+      &quot;曾&quot;,
+      &quot;播放&quot;,
+      &quot;她&quot;,
+      &quot;的&quot;,
+      &quot;歌曲&quot;,
+      &quot;《&quot;,
+      &quot;灰姑娘&quot;,
+      &quot;》&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;《&quot;,
+      &quot;灰姑娘&quot;,
+      &quot;》&quot;,
+      &quot;旋律&quot;,
+      &quot;悠扬&quot;,
+      &quot;，&quot;,
+      &quot;黛安娜&quot;,
+      &quot;嗓音&quot;,
+      &quot;清澈&quot;,
+      &quot;，&quot;,
+      &quot;的确&quot;,
+      &quot;为&quot;,
+      &quot;一首&quot;,
+      &quot;让&quot;,
+      &quot;人&quot;,
+      &quot;听&quot;,
+      &quot;一遍&quot;,
+      &quot;就&quot;,
+      &quot;会&quot;,
+      &quot;爱&quot;,
+      &quot;上&quot;,
+      &quot;的&quot;,
+      &quot;歌曲&quot;,
+      &quot;。&quot;
+    ]
+  ],
+  &quot;id&quot;: 15818,
+  &quot;text&quot;: &quot;黛安娜·古尔茨卡娅为俄罗斯盲女歌星。她的歌曲《灰姑娘》、《这都是爱》等被视为怀旧经典。央视音乐频道曾播放她的歌曲《灰姑娘》。《灰姑娘》旋律悠扬，黛安娜嗓音清澈，的确为一首让人听一遍就会爱上的歌曲。&quot;
+}</pre></details></article><article class="sample" id="h-2524"><div class="sample-head"><h3>示例 3 · 《斗破苍穹》人物</h3><a href="https://drive.google.com/file/d/1QyMytvj1VJxp4rIh9Yh6dpZjEdM_VUOa/view">打开来源</a></div><div class="meta">test.json · 第 35 行 · id = 2524 · 字符级标注</div><div class="grid"><div><h4>原文</h4><div class="original">萧战，是由起点专栏作家“天蚕土豆”创作的网络小说《斗破苍穹》人物，主人公萧炎的父亲。萧战是萧炎之父，曾为大斗师实力，后为斗皇（魂族怕其死于非命，所以用大量的丹药让他提升到斗皇）。非常宠爱萧炎，萧炎被认为是废物的那一段时间给萧炎很大鼓励。</div></div><div><h4>全部 Gold 关系 · 3 条</h4><table><thead><tr><th scope="col">主体</th><th scope="col">关系</th><th scope="col">客体</th><th scope="col">实体编号 h → t</th></tr></thead><tbody><tr><td>斗破苍穹</td><td>作者</td><td>天蚕土豆</td><td>2 → 3</td></tr><tr><td>斗破苍穹</td><td>主要人物</td><td>萧炎</td><td>2 → 1</td></tr><tr><td>斗破苍穹</td><td>主要人物</td><td>萧战</td><td>2 → 0</td></tr></tbody></table></div></div><p class="extra"><b>规则与原文依据　</b>两个人物都属于《斗破苍穹》，因此有两条“主要人物”。原文还明确写到父子关系，schema 也列有“父亲”和“儿子”，但这条记录的 Gold 只包含右表三条。</p><details><summary>查看实体编号、类型及原文提及</summary><table><thead><tr><th scope="col">实体编号</th><th scope="col">类型</th><th scope="col">各次提及（S1 为第一句）</th></tr></thead><tbody><tr><td>0</td><td>人物</td><td>S1 萧战；S2 萧战</td></tr><tr><td>1</td><td>人物</td><td>S1 萧炎；S2 萧炎；S3 萧炎；S3 萧炎；S3 萧炎</td></tr><tr><td>2</td><td>文学作品</td><td>S1 斗破苍穹</td></tr><tr><td>3</td><td>人物</td><td>S1 天蚕土豆</td></tr></tbody></table></details><details><summary>展开原始标注与全部字段</summary><pre>{
+  &quot;labels_char&quot;: [
+    {
+      &quot;r&quot;: &quot;作者&quot;,
+      &quot;h&quot;: 2,
+      &quot;t&quot;: 3
+    },
+    {
+      &quot;r&quot;: &quot;主要人物&quot;,
+      &quot;h&quot;: 2,
+      &quot;t&quot;: 1
+    },
+    {
+      &quot;r&quot;: &quot;主要人物&quot;,
+      &quot;h&quot;: 2,
+      &quot;t&quot;: 0
+    }
+  ],
+  &quot;labels_word&quot;: [
+    {
+      &quot;r&quot;: &quot;作者&quot;,
+      &quot;h&quot;: 3,
+      &quot;t&quot;: 2
+    },
+    {
+      &quot;r&quot;: &quot;主要人物&quot;,
+      &quot;h&quot;: 3,
+      &quot;t&quot;: 0
+    },
+    {
+      &quot;r&quot;: &quot;主要人物&quot;,
+      &quot;h&quot;: 3,
+      &quot;t&quot;: 1
+    }
+  ],
+  &quot;vertex_char&quot;: [
+    [
+      {
+        &quot;name&quot;: &quot;萧战&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          2
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧战&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          2
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          36,
+          38
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          3,
+          5
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 2,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          4,
+          6
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 2,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          7,
+          9
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 2,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          22,
+          24
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;斗破苍穹&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;文学作品&quot;,
+        &quot;pos&quot;: [
+          25,
+          29
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;天蚕土豆&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          12,
+          16
+        ]
+      }
+    ]
+  ],
+  &quot;vertex_word&quot;: [
+    [
+      {
+        &quot;name&quot;: &quot;萧战&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          1
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧战&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          0,
+          1
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          20,
+          21
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 1,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          2,
+          3
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 2,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          2,
+          3
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 2,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          4,
+          5
+        ]
+      },
+      {
+        &quot;name&quot;: &quot;萧炎&quot;,
+        &quot;sent_id&quot;: 2,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          13,
+          14
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;天蚕土豆&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;人物&quot;,
+        &quot;pos&quot;: [
+          7,
+          9
+        ]
+      }
+    ],
+    [
+      {
+        &quot;name&quot;: &quot;斗破苍穹&quot;,
+        &quot;sent_id&quot;: 0,
+        &quot;type&quot;: &quot;文学作品&quot;,
+        &quot;pos&quot;: [
+          14,
+          16
+        ]
+      }
+    ]
+  ],
+  &quot;sents_char&quot;: [
+    [
+      &quot;萧&quot;,
+      &quot;战&quot;,
+      &quot;，&quot;,
+      &quot;是&quot;,
+      &quot;由&quot;,
+      &quot;起&quot;,
+      &quot;点&quot;,
+      &quot;专&quot;,
+      &quot;栏&quot;,
+      &quot;作&quot;,
+      &quot;家&quot;,
+      &quot;“&quot;,
+      &quot;天&quot;,
+      &quot;蚕&quot;,
+      &quot;土&quot;,
+      &quot;豆&quot;,
+      &quot;”&quot;,
+      &quot;创&quot;,
+      &quot;作&quot;,
+      &quot;的&quot;,
+      &quot;网&quot;,
+      &quot;络&quot;,
+      &quot;小&quot;,
+      &quot;说&quot;,
+      &quot;《&quot;,
+      &quot;斗&quot;,
+      &quot;破&quot;,
+      &quot;苍&quot;,
+      &quot;穹&quot;,
+      &quot;》&quot;,
+      &quot;人&quot;,
+      &quot;物&quot;,
+      &quot;，&quot;,
+      &quot;主&quot;,
+      &quot;人&quot;,
+      &quot;公&quot;,
+      &quot;萧&quot;,
+      &quot;炎&quot;,
+      &quot;的&quot;,
+      &quot;父&quot;,
+      &quot;亲&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;萧&quot;,
+      &quot;战&quot;,
+      &quot;是&quot;,
+      &quot;萧&quot;,
+      &quot;炎&quot;,
+      &quot;之&quot;,
+      &quot;父&quot;,
+      &quot;，&quot;,
+      &quot;曾&quot;,
+      &quot;为&quot;,
+      &quot;大&quot;,
+      &quot;斗&quot;,
+      &quot;师&quot;,
+      &quot;实&quot;,
+      &quot;力&quot;,
+      &quot;，&quot;,
+      &quot;后&quot;,
+      &quot;为&quot;,
+      &quot;斗&quot;,
+      &quot;皇&quot;,
+      &quot;（&quot;,
+      &quot;魂&quot;,
+      &quot;族&quot;,
+      &quot;怕&quot;,
+      &quot;其&quot;,
+      &quot;死&quot;,
+      &quot;于&quot;,
+      &quot;非&quot;,
+      &quot;命&quot;,
+      &quot;，&quot;,
+      &quot;所&quot;,
+      &quot;以&quot;,
+      &quot;用&quot;,
+      &quot;大&quot;,
+      &quot;量&quot;,
+      &quot;的&quot;,
+      &quot;丹&quot;,
+      &quot;药&quot;,
+      &quot;让&quot;,
+      &quot;他&quot;,
+      &quot;提&quot;,
+      &quot;升&quot;,
+      &quot;到&quot;,
+      &quot;斗&quot;,
+      &quot;皇&quot;,
+      &quot;）&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;非&quot;,
+      &quot;常&quot;,
+      &quot;宠&quot;,
+      &quot;爱&quot;,
+      &quot;萧&quot;,
+      &quot;炎&quot;,
+      &quot;，&quot;,
+      &quot;萧&quot;,
+      &quot;炎&quot;,
+      &quot;被&quot;,
+      &quot;认&quot;,
+      &quot;为&quot;,
+      &quot;是&quot;,
+      &quot;废&quot;,
+      &quot;物&quot;,
+      &quot;的&quot;,
+      &quot;那&quot;,
+      &quot;一&quot;,
+      &quot;段&quot;,
+      &quot;时&quot;,
+      &quot;间&quot;,
+      &quot;给&quot;,
+      &quot;萧&quot;,
+      &quot;炎&quot;,
+      &quot;很&quot;,
+      &quot;大&quot;,
+      &quot;鼓&quot;,
+      &quot;励&quot;,
+      &quot;。&quot;
+    ]
+  ],
+  &quot;sents_word&quot;: [
+    [
+      &quot;萧战&quot;,
+      &quot;，&quot;,
+      &quot;是&quot;,
+      &quot;由&quot;,
+      &quot;起点&quot;,
+      &quot;专栏作家&quot;,
+      &quot;“&quot;,
+      &quot;天蚕&quot;,
+      &quot;土豆&quot;,
+      &quot;”&quot;,
+      &quot;创作&quot;,
+      &quot;的&quot;,
+      &quot;网络小说&quot;,
+      &quot;《&quot;,
+      &quot;斗破&quot;,
+      &quot;苍穹&quot;,
+      &quot;》&quot;,
+      &quot;人物&quot;,
+      &quot;，&quot;,
+      &quot;主人公&quot;,
+      &quot;萧炎&quot;,
+      &quot;的&quot;,
+      &quot;父亲&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;萧战&quot;,
+      &quot;是&quot;,
+      &quot;萧炎&quot;,
+      &quot;之&quot;,
+      &quot;父&quot;,
+      &quot;，&quot;,
+      &quot;曾为&quot;,
+      &quot;大斗师&quot;,
+      &quot;实力&quot;,
+      &quot;，&quot;,
+      &quot;后为&quot;,
+      &quot;斗皇&quot;,
+      &quot;（&quot;,
+      &quot;魂族&quot;,
+      &quot;怕&quot;,
+      &quot;其&quot;,
+      &quot;死于非命&quot;,
+      &quot;，&quot;,
+      &quot;所以&quot;,
+      &quot;用&quot;,
+      &quot;大量&quot;,
+      &quot;的&quot;,
+      &quot;丹药&quot;,
+      &quot;让&quot;,
+      &quot;他&quot;,
+      &quot;提升&quot;,
+      &quot;到&quot;,
+      &quot;斗皇&quot;,
+      &quot;）&quot;,
+      &quot;。&quot;
+    ],
+    [
+      &quot;非常&quot;,
+      &quot;宠爱&quot;,
+      &quot;萧炎&quot;,
+      &quot;，&quot;,
+      &quot;萧炎&quot;,
+      &quot;被&quot;,
+      &quot;认为&quot;,
+      &quot;是&quot;,
+      &quot;废物&quot;,
+      &quot;的&quot;,
+      &quot;那&quot;,
+      &quot;一段时间&quot;,
+      &quot;给&quot;,
+      &quot;萧炎&quot;,
+      &quot;很大&quot;,
+      &quot;鼓励&quot;,
+      &quot;。&quot;
+    ]
+  ],
+  &quot;id&quot;: 2524,
+  &quot;text&quot;: &quot;萧战，是由起点专栏作家“天蚕土豆”创作的网络小说《斗破苍穹》人物，主人公萧炎的父亲。萧战是萧炎之父，曾为大斗师实力，后为斗皇（魂族怕其死于非命，所以用大量的丹药让他提升到斗皇）。非常宠爱萧炎，萧炎被认为是废物的那一段时间给萧炎很大鼓励。&quot;
+}</pre></details></article></section></main><script>
+const bar=document.querySelector('aside'),btn=document.querySelector('.navmobile');
+btn.onclick=()=>{let shown=bar.classList.toggle('open');btn.setAttribute('aria-expanded',String(shown))};
+const links=[...document.querySelectorAll('nav a')];
+for(const a of links)a.onclick=()=>{bar.classList.remove('open');btn.setAttribute('aria-expanded','false');a.blur()};
+function update(){let active=links[0];for(const a of links){if(document.querySelector(a.hash).getBoundingClientRect().top<=85)active=a}for(const a of links){a.classList.toggle('active',a===active);if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}}
+let pending=false;window.addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(()=>{update();pending=false})}},{passive:true});update();
+</script></body></html>

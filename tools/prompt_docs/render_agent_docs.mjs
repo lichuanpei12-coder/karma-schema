@@ -10,6 +10,7 @@ const manifest=JSON.parse(await fs.readFile(path.join(out,'全Agent导出与行�
 const css=await fs.readFile(path.join(out,'prompt_docs.css'),'utf8');
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 for(const doc of manifest.documents){
+ if(process.argv.length > 2 && !process.argv.slice(2).includes(doc)) continue;
  const target=path.join(root,doc),text=await fs.readFile(target,'utf8');
  const headings=[],renderer=new marked.Renderer();
  renderer.heading=function({tokens,depth}){

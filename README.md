@@ -1,6 +1,22 @@
 # karma-schema · 中文三元组抽取开发基线
 
-本仓库以 KARMA 的开放抽取版本为起点，目前运行的仍是无 schema 流程。保留文件、旧版来源及逐文件省略项见[迁移清单](docs/迁移清单.md)。
+## InstructIE 中文整段抽取
+
+`--task instructie` 读取[清洗后的输入](data/instructie_zh/documents.json)，按给定主题载入[官方规则快照](data/instructie_zh/schema.json)。847 篇包含 3,641 条人工三元组，开发集 169 篇、留出集 678 篇。整篇剔除了包含表外关系的样本。推理只读取输入和主题规则；人工答案仅用于离线评分。每篇按整段处理，不要求给三元组指定源句。数据来源、ID 和清洗规则见[实施计划](docs/InstructIE中文Schema抽取实施计划.md)。
+
+配置现有模型 API 后，在仓库根目录执行。下面用开发侧的一篇示例分别生成基线和运行修订。每次运行选择新的空输出目录。
+
+```shell
+python main.py --task instructie --stage baseline --subset dev --doc-ids instructie-zh-0 --output-dir output/ie-base
+python main.py --task instructie --stage revise --baseline output/ie-base/baseline.json --output-dir output/ie-revision
+python evaluate_instructie.py --manifest output/ie-revision/_run_manifest.json
+```
+
+整轮执行可使用 `--stage full`。以 `--subset dev` 或 `--subset holdout` 选择对应样本；省略子集和 ID 时处理全部输入。修订从基线恢复整段原文、候选、规则和三元组。每篇结果及请求记录在运行目录的 `documents/`；`scores.json` 包含各阶段、各主题的文档级精确匹配 micro-P/R/F1，以及哪些编辑挽回或损失了正确事实。接口错误会在运行清单标出对应文档和阶段。只有完整成功的运行可评分。[完整 Prompt](karma/agents/instructie/InstructIE_完整Prompt.md)
+
+## 默认开放抽取模式
+
+本仓库以 KARMA 的开放抽取版本为起点。省略任务参数或指定 `--task open` 时使用原有流程。保留文件、旧版来源及逐文件省略项见[迁移清单](docs/迁移清单.md)。
 
 KARMA 从原文中抽取「主体、关系、客体」三元组。默认输入是 BenchIE 中文时间地点回归集，共 **80 句、353 个 Gold 事实簇**。完整数据集共 300 句、991 个事实簇。先生成第一轮基线，再复用基线做第二轮反馈，最后用 Gold 对照评分。
 

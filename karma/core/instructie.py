@@ -1,0 +1,213 @@
+"""InstructIE pipeline. Each document is a single extraction and editing unit."""
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+from karma.agents.feedback_operations import apply_operations, validate_reply
+from karma.agents.instructie import agent as prompt_module
+from karma.core.data_structures import KnowledgeTriple
+from karma.core.run_artifacts import fingerprint, select_documents, write_json
+from karma.core.triple_scores import FIXED_TRIPLE_SCORE
+
+
+DATA = Path(__file__).resolve().parents[2] / "data" / "instructie_zh"
+FIELDS = ("head", "relation", "tail")
+DIFFERENCES = ("漏抽", "错误配对", "重建错误", "范围外")
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def rules_for(schema, topic):
+    key = "建筑结构" if topic == "建筑" else topic
+    if key not in schema:
+        raise ValueError(f"Unknown InstructIE topic: {topic}")
+    signatures, labels = schema[key]
+    patterns = []
+    for signature in signatures:
+        head, relation, tail = signature.split("_")
+        patterns.append({"主体类型": head.split("/"), "关系": relation, "客体类型": tail.split("/")})
+    if {p["关系"] for p in patterns} != set(labels):
+        raise ValueError(f"Inconsistent schema for {key}")
+    return {"主题": topic, "规则名称": key, "关系名": labels, "类型与方向": patterns}
+
+
+def documents_from(source):
+    payload = read_json(source)
+    if payload.get("format") != "instructie_documents" or payload.get("version") != 1:
+        raise ValueError("Expected InstructIE documents.json, version 1")
+    documents = payload["documents"]
+    seen = set()
+    for doc in documents:
+        for field in ("doc_id", "text", "cate"):
+            if not isinstance(doc.get(field), str) or not doc[field].strip():
+                raise ValueError(f"Missing document {field}")
+        if doc["doc_id"] in seen:
+            raise ValueError(f"Duplicate document: {doc['doc_id']}")
+        seen.add(doc["doc_id"])
+    return documents
+
+
+def strings(value):
+    if not isinstance(value, list) or any(not isinstance(item, str) or not item.strip() for item in value):
+        raise ValueError("Expected an array of non-empty strings")
+    return list(dict.fromkeys(value))
+
+
+def paragraph_triple(item, stage, labels):
+    if not isinstance(item, dict) or any(not isinstance(item.get(k), str) or not item[k].strip() for k in FIELDS):
+        raise ValueError("Expected non-empty head, relation and tail")
+    fact = {k: item[k].strip() for k in FIELDS}
+    if fact["relation"] not in labels:
+        raise ValueError(f"Relation outside topic schema: {fact['relation']}")
+    return KnowledgeTriple(**fact, source=stage, confidence=FIXED_TRIPLE_SCORE,
+                           clarity=FIXED_TRIPLE_SCORE, relevance=FIXED_TRIPLE_SCORE)
+
+
+def facts(triples, *, unique=False):
+    rows = [{k: getattr(t, k) for k in FIELDS} for t in triples]
+    if unique:
+        return [dict(zip(FIELDS, key)) for key in dict.fromkeys(tuple(row.values()) for row in rows)]
+    return rows
+
+
+def initial(doc, agent, rules, audit):
+    text = {"原文": doc["text"]}
+    candidates = strings(agent.process("entities", rules, text))
+    candidates = strings(agent.process("review_entities", rules, {**text, "候选": candidates}))
+    response = agent.process("extract", rules, {**text, "候选": candidates})
+    accepted, rejected = [], []
+    for item in response:
+        try:
+            accepted.append(paragraph_triple(item, "extract", rules["关系名"]))
+        except ValueError as exc:
+            rejected.append({"item": item, "reason": str(exc)})
+    audit["initial_rejections"] = rejected
+    return {"doc_id": doc["doc_id"], "cate": doc["cate"], "text": doc["text"], "candidates": candidates,
+            "initial": facts(accepted), "baseline": facts(accepted, unique=True), "initial_rejections": rejected}
+
+
+def revise(doc, agent, rules, stages, audit):
+    prior = doc["baseline"]
+    if prior:
+        rebuilt = agent.process("reconstruct", rules, {"三元组": prior})["text"]
+        if not isinstance(rebuilt, str) or not rebuilt.strip():
+            raise ValueError("Missing reconstruction")
+    else:
+        rebuilt = ""
+    audit["reconstruction"] = rebuilt
+    source = {"原文": doc["text"], "三元组": prior}
+    diff = agent.process("compare", rules, {**source, "重建": rebuilt})
+    if set(diff) != set(DIFFERENCES):
+        raise ValueError("Missing or unknown difference categories")
+    diff = {k: strings(diff[k]) for k in DIFFERENCES}
+    audit["differences"] = diff
+    candidates = strings(agent.process("revise_entities", rules, {**source, "差异": diff, "候选": doc["candidates"]}))
+    audit["reviewed_entities"] = candidates
+    current = [paragraph_triple(t, "baseline", rules["关系名"]) for t in prior]
+    for stage in ("add", "replace", "remove"):
+        numbered = [dict(index=i, **t) for i, t in enumerate(facts(current))]
+        context = {"原文": doc["text"], "差异": diff, "候选": candidates, "当前编号三元组": numbered}
+        reply = agent.process(stage, rules, context)
+        if set(reply) != {stage}:
+            raise ValueError(f"Expected only {stage} operations")
+        validate_reply(reply, stage, current, [])
+        current, changes = apply_operations(stage, current, reply, rules["关系名"], make_triple=paragraph_triple)
+        audit[stage] = changes
+        stages["after_" + stage] = facts(current)
+    stages["final"] = facts(current, unique=True)
+
+
+def save_package(path, package):
+    """Publish a complete immutable package without replacing an existing file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    content = {**package, "sha256": fingerprint(package)}
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        name = temp.name
+    try:
+        Path(name).write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
+        os.link(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+    return content["sha256"]
+
+
+def run(agent, *, source, output, stage="full", baseline=None, schema_path=None, doc_ids=None, limit=None,
+        threshold=None):
+    if stage not in {"baseline", "revise", "full"}:
+        raise ValueError("Unknown InstructIE stage")
+    output = Path(output)
+    baseline = Path(baseline) if baseline else output / "baseline.json"
+    baseline_hash = None
+    if stage == "revise":
+        package = read_json(baseline)
+        baseline_hash = package.pop("sha256", None)
+        if package.get("format") != "instructie_baseline_v1" or fingerprint(package) != baseline_hash:
+            raise ValueError("Invalid InstructIE baseline or checksum")
+        schema = package["schema"]
+        if schema_path and schema != read_json(schema_path):
+            raise ValueError("Schema differs from frozen baseline")
+        if threshold is not None and threshold != package["integration_threshold"]:
+            raise ValueError("Integration threshold differs from frozen baseline")
+        threshold = package["integration_threshold"]
+        docs = package["documents"]
+    else:
+        if baseline.exists():
+            raise FileExistsError(f"Baseline already exists: {baseline}")
+        schema = read_json(schema_path or DATA / "schema.json")
+        docs = documents_from(source)
+    threshold = 0 if threshold is None else threshold
+    if not math.isfinite(threshold) or not 0 <= threshold <= 1:
+        raise ValueError("Integration threshold must be between 0 and 1")
+    docs = select_documents(docs, doc_ids, limit)
+    topics = {topic: rules_for(schema, topic) for topic in {d["cate"] for d in docs}}
+    output.mkdir(parents=True, exist_ok=True)
+    manifest_path = output / "_run_manifest.json"
+    if any(output.iterdir()):
+        raise FileExistsError("Choose an empty InstructIE output directory")
+    manifest_path.touch(exist_ok=False)
+    config = {"task": "instructie", "unit": "document", "model": agent.model_name, "api_mode": agent.api_mode,
+              "schema_hash": fingerprint(schema), "prompt_hash": hashlib.sha256(Path(prompt_module.__file__).read_bytes()).hexdigest(),
+              "pipeline_hash": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              "integration_threshold": threshold}
+    run_info = {"format": "instructie_run_v1", "stage": stage, "complete": False, "config": config,
+                "baseline_sha256": baseline_hash, "selected_ids": [d["doc_id"] for d in docs], "documents": []}
+    write_json(manifest_path, run_info)
+    frozen = []
+    for i, doc in enumerate(docs):
+        file = f"documents/{i}.json"
+        row = {"doc_id": doc["doc_id"], "cate": doc["cate"], "file": file}
+        result = {"doc_id": doc["doc_id"], "cate": doc["cate"], "text": doc["text"], "stages": {}, "audit": {}}
+        agent.calls = []
+        try:
+            rules = topics[doc["cate"]]
+            if stage != "revise":
+                doc = initial(doc, agent, rules, result["audit"])
+                if threshold > FIXED_TRIPLE_SCORE:
+                    doc["baseline"] = []
+                frozen.append(doc)
+            result["audit"]["initial_rejections"] = doc["initial_rejections"]
+            result["stages"].update(initial=doc["initial"], baseline=doc["baseline"])
+            if stage != "baseline":
+                revise(doc, agent, rules, result["stages"], result["audit"])
+                if threshold > FIXED_TRIPLE_SCORE:
+                    result["stages"]["final"] = []
+            row["status"] = "ok"
+        except Exception as exc:
+            row.update(status="failed", error=f"{type(exc).__name__}: {exc}",
+                       failed_stage=agent.calls[-1]["stage"] if agent.calls else "setup")
+        result["audit"]["calls"] = agent.calls
+        result["status"] = row["status"]
+        write_json(output / file, result)
+        run_info["documents"].append(row)
+        write_json(manifest_path, run_info)
+    run_info["complete"] = all(r["status"] == "ok" for r in run_info["documents"])
+    if stage != "revise" and len(frozen) == len(docs):
+        run_info["baseline_sha256"] = save_package(baseline, {"format": "instructie_baseline_v1",
+            "config": config, "schema": schema, "integration_threshold": threshold, "documents": frozen})
+    write_json(manifest_path, run_info)
+    return run_info

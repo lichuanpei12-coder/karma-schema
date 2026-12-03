@@ -459,6 +459,10 @@ index+='运行范围、限流重试及回放命令见 [逐句运行与API重试�
 index+='## 各Agent文档与当前状态\n\n'+table(['Agent','完整Prompt文档','运行状态'],[(a,f'[{NAMES[a][:-3]}](<{a}/{NAMES[a]}>)',STATUS[a]) for a in NAMES])
 index+='## 当前分组调用的源码证据\n\n'+ref(pipeline_call('text_generation_agent'))+'；文本对比：'+ref(pipeline_call('text_comparison_agent'))+'；实体：'+ref(pipeline_call('entity_extraction_agent'))+'；基线关系：'+ref(pipeline_call('relationship_extraction_agent'))+'；三步反馈：'+ref(pipeline_call('feedback_pipeline'))+'。\n\n'
 index+='## 阅读方式\n\n每个文档按轮次/入口连续展示同一请求的System和User，每部分前仅用一行说明内容、相对文件路径和源码行号。固定内容全部展开，仅运行数据保留变量表达式。各Agent目录的Prompt完整模板.json保存不含阅读标注的角色结构。\n'
+from export_instructie_prompts import DOC, INDEX_LINE, export as export_instructie
+manifest['source_files']['karma/agents/instructie/agent.py'] = export_instructie()
+manifest['documents'].append(DOC)
+index = index.replace('## 当前运行的prompt是否唯一', INDEX_LINE + '\n\n## 当前运行的prompt是否唯一')
 indexpath=ROOT/'karma/agents/Prompt总览.md';indexpath.write_text(index,encoding='utf-8')
 manifest['documents'].insert(0,indexpath.relative_to(ROOT).as_posix())
 for p in sources:manifest['source_files'][str(Path(p).relative_to(ROOT)).replace('\\','/')]=hashlib.sha256(Path(p).read_bytes()).hexdigest()

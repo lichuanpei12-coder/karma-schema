@@ -15,7 +15,8 @@
     "karma/agents/schema_alignment/模式对齐Agent_完整Prompt.md",
     "karma/agents/feedback_add/AddAgent_完整Prompt.md",
     "karma/agents/feedback_replace/ReplaceAgent_完整Prompt.md",
-    "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md"
+    "karma/agents/feedback_remove/RemoveAgent_完整Prompt.md",
+    "karma/agents/instructie/InstructIE_完整Prompt.md"
   ],
   "parts": [
     {
@@ -2199,8 +2200,9 @@
     "karma/core/feedback_pipeline.py": "b673e64944b76369559eabe062a525ef45437483aeb8ad7d7b465116204b7216",
     "karma/core/base_agent.py": "76131c07bb2dcadb11c6910fab92ab97bb20f45ed80b228554975cd8a29bffc6",
     "karma/core/triple_overlap.py": "57dac69aaffcd61d01957220f5611e647af5326bb9ca7fb30c94d626705a7fbc",
-    "karma/agents/feedback_operations.py": "41aa8ec9bdaa49b27bfc7e25c5d241bef1a59528f9ecc72d9eeef307efde52d7",
-    "lexical_tokens.py": "0605b50fff2498d610f21a10996ff18d2461c1717fb0e4d1be546e4b7113d95c"
+    "karma/agents/feedback_operations.py": "7a10d7035e4c7506d775321280ee5d1f04e58e9ca95054c13248f5958dee3df1",
+    "lexical_tokens.py": "0605b50fff2498d610f21a10996ff18d2461c1717fb0e4d1be546e4b7113d95c",
+    "karma/agents/instructie/agent.py": "b4e2897bd3c2f517c1de418235fb16c6490a0c4aae2bee3dd806eb44234d2d41"
   },
   "message_examples": [
     "karma/agents/ingestion/Prompt完整模板.json",

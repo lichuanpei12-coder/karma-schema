@@ -156,7 +156,7 @@ Examples:
     )
     parser.add_argument(
         '--input',
-        default='data/benchie-main/11.13 input/benchie_zh_time_place_80.json',
+        default=None,
         help='Input document path (PDF, text file, or JSON document collection)'
     )
     parser.add_argument('--api-key',
@@ -174,9 +174,13 @@ Examples:
     parser.add_argument('--limit', type=int, help='Run the first N selected documents')
     parser.add_argument('--doc-ids', nargs='+', help='Select document IDs from the source JSON or baseline package')
 
-    parser.add_argument('--feedback-scope', choices=('sentence', 'document'), default='sentence', help='Feedback request scope')
+    parser.add_argument('--task', choices=('open', 'instructie'), default='open')
+    parser.add_argument('--schema', help='Chinese InstructIE schema JSON (revise otherwise uses frozen schema)')
+    parser.add_argument('--subset', choices=('dev', 'holdout'), help='Select IDs from a prepared InstructIE split')
+    parser.add_argument('--splits', help='InstructIE split ID file, defaults to the shipped splits.json')
+    parser.add_argument('--feedback-scope', choices=('sentence', 'document'), help='Feedback request scope')
     parser.add_argument('--enable-triple-splitting', action='store_true', help='Run the optional splitting agent before feedback')
-    parser.add_argument('--text-scope', choices=('sentence', 'document'), default='sentence', help='Reconstruction/comparison request scope')
+    parser.add_argument('--text-scope', choices=('sentence', 'document'), help='Reconstruction/comparison request scope')
     args = parser.parse_args()
 
     # Validate input file
@@ -184,6 +188,43 @@ Examples:
         parser.error('--stage revise requires --baseline')
     if args.limit is not None and args.limit <= 0:
         parser.error('--limit must be positive')
+    if args.task == 'instructie':
+        from openai import OpenAI
+        from karma.agents.instructie.agent import InstructIEAgent
+        from karma.core.instructie import DATA, read_json, run
+        if args.enable_triple_splitting or 'sentence' in (args.feedback_scope, args.text_scope):
+            parser.error('InstructIE uses whole documents and skips triple splitting')
+        if args.splits and not args.subset:
+            parser.error('--splits requires --subset')
+        if not args.api_key or not active_api['base_url'] or not args.model:
+            parser.error('Configure the selected API key, URL and model')
+        try:
+            ids = args.doc_ids
+            if args.subset:
+                selected = read_json(args.splits or DATA / 'splits.json')[args.subset]
+                if args.stage == 'revise':
+                    frozen = {d['doc_id'] for d in read_json(args.baseline)['documents']}
+                    selected = [key for key in selected if key in frozen]
+                if ids and not set(ids).issubset(selected):
+                    raise ValueError('Selected IDs are outside the requested subset')
+                ids = ids or selected
+            with OpenAI(api_key=args.api_key, base_url=active_api['base_url']) as client:
+                agent = InstructIEAgent(client, args.model)
+                agent.api_mode = active_api['api_mode']
+                info = run(agent, source=args.input or DATA / 'documents.json', output=args.output_dir,
+                           stage=args.stage, baseline=args.baseline, schema_path=args.schema,
+                           doc_ids=ids, limit=args.limit, threshold=args.integration_threshold)
+            print(f"InstructIE {args.stage}: {len(info['documents'])} documents, complete={info['complete']}")
+            print(Path(args.output_dir) / '_run_manifest.json')
+            return 0 if info['complete'] else 1
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            print(f'InstructIE error: {exc}')
+            return 1
+    if args.schema or args.subset or args.splits:
+        parser.error('--schema, --subset and --splits require --task instructie')
+    args.input = args.input or 'data/benchie-main/11.13 input/benchie_zh_time_place_80.json'
+    args.feedback_scope = args.feedback_scope or 'sentence'
+    args.text_scope = args.text_scope or 'sentence'
     input_path = Path(args.baseline if args.stage == 'revise' else args.input)
     if not input_path.exists():
         print(f"❌ Error: Input file not found: {input_path}")

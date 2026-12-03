@@ -41,7 +41,7 @@ def _triple(item, stage, sentences):
                            source_sentence_ids=list(ids))
 
 
-def apply_operations(stage, triples, reply, sentences):
+def apply_operations(stage, triples, reply, sentences, *, make_triple=_triple):
     """Apply operations to a single input snapshot; indexed edits commit together."""
     current = copy.deepcopy(triples)
     kinds = ('replace', 'remove', 'add')
@@ -52,7 +52,7 @@ def apply_operations(stage, triples, reply, sentences):
         try:
             _text(op, 'reason')
             if kind == 'add':
-                prepared.append((kind, op, None, [_triple(op, stage, sentences)]))
+                prepared.append((kind, op, None, [make_triple(op, stage, sentences)]))
             else:
                 index = _index(op.get('index'), len(current))
                 if index in targets:
@@ -62,7 +62,7 @@ def apply_operations(stage, triples, reply, sentences):
                     children = op.get('new_triples')
                     if not isinstance(children, list) or not children:
                         raise ValueError('replace.new_triples must contain at least one triple')
-                    prepared.append((kind, op, index, [_triple(c, stage, sentences) for c in children]))
+                    prepared.append((kind, op, index, [make_triple(c, stage, sentences) for c in children]))
                 else:
                     if 'keep_index' not in op:
                         raise ValueError('Missing keep_index')

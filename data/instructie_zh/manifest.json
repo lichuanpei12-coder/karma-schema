@@ -1,0 +1,33 @@
+{
+  "source": "zjunlp/InstructIE",
+  "source_file": "test_zh.json",
+  "source_sha256": "55d83646682f698c908344cb2f4d69088490c45e35f606b3122a23efa8224326",
+  "schema_sha256": "9301019e21a76a5dfb5f3ba87db4b3ef45afe686adf1c3d7c20af1e82f5dc9af",
+  "topic_aliases": {
+    "建筑": "建筑结构"
+  },
+  "filter": "keep a document iff every gold relation is in the exact official topic label list",
+  "input_unit": "one complete original input per document",
+  "source_documents": 1002,
+  "source_triples": 4306,
+  "excluded_documents": 155,
+  "excluded_triples": 665,
+  "out_of_schema_triples": 176,
+  "kept_documents": 847,
+  "kept_triples": 3641,
+  "kept_empty_gold": 21,
+  "kept_documents_by_topic": {
+    "事件": 109,
+    "人物": 99,
+    "人造物件": 27,
+    "作品": 85,
+    "医学": 45,
+    "地理地区": 97,
+    "天文对象": 10,
+    "建筑": 94,
+    "生物": 100,
+    "组织": 69,
+    "自然科学": 36,
+    "运输": 76
+  }
+}

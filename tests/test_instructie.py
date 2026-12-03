@@ -1,0 +1,146 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import evaluate_instructie
+import main
+from karma.agents.instructie.agent import InstructIEAgent, TASKS
+from karma.core.instructie import DATA, DIFFERENCES, documents_from, read_json, rules_for, run
+
+
+FACT = {"head": "甲站", "relation": "位于", "tail": "乙区"}
+OPENED = {"head": "甲站", "relation": "开通时间", "tail": "周一"}
+WRONG = dict(OPENED, tail="周二")
+EXTRA = dict(FACT, head="乙区")
+TEXT = "甲站位于乙区。\n该站于周一开通。"
+
+
+class ParagraphTaskTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.source = self.root / "documents.json"
+        self.source.write_text(json.dumps({"format": "instructie_documents", "version": 1, "documents": [
+            {"doc_id": "a", "cate": "运输", "text": TEXT},
+            {"doc_id": "b", "cate": "建筑", "text": "没有目标事实。"},
+        ]}, ensure_ascii=False), encoding="utf-8")
+        self.agent = InstructIEAgent(None, "offline")
+        self.requests = []
+
+    def respond(self, user, *, system_prompt, **kwargs):
+        stage = next(stage for stage, (instruction, _) in TASKS.items() if system_prompt.endswith(instruction))
+        chunks = dict(part.split("\n", 1) for part in user.split("\n\n"))
+        data = {k: json.loads(v) for k, v in chunks.items()}
+        self.requests.append((stage, data))
+        if "原文" in data and data["主题规则"]["主题"] == "运输":
+            self.assertEqual(data["原文"], TEXT)
+        empty = data["主题规则"]["主题"] == "建筑"
+        if stage in ("entities", "review_entities", "revise_entities"):
+            value = [] if empty else ["甲站", "乙区", "周一"]
+        elif stage == "extract":
+            value = [] if empty else [FACT, EXTRA, dict(FACT, relation="提到了")]
+        elif stage == "reconstruct":
+            self.assertEqual(set(data), {"主题规则", "三元组"})
+            value = {"text": "重建。"}
+        elif stage == "compare":
+            value = {k: [] for k in DIFFERENCES}
+        elif empty:
+            value = {stage: []}
+        elif stage == "add":
+            value = {"add": [dict(WRONG, reason="补录"), dict(FACT, relation="表外", reason="应拒绝")]}
+        elif stage == "replace":
+            value = {"replace": [{"index": 2, "new_triples": [OPENED], "reason": "修订日期"}]}
+        else:
+            value = {"remove": [{"index": 1, "keep_index": None, "reason": "缺乏依据"}]}
+        return json.dumps(value, ensure_ascii=False), 0, 0, 0
+
+    def test_full_and_frozen_replay(self):
+        gold = self.root / "gold.jsonl"
+        gold.write_text('\n'.join(json.dumps({"doc_id": key, "triples": target}) for key, target in
+                                  [("a", [FACT, OPENED]), ("b", [])]), encoding="utf-8")
+        with patch.object(InstructIEAgent, "_make_llm_call", self.respond):
+            info = run(self.agent, source=self.source, output=self.root/"full")
+            self.assertTrue(info["complete"], info)
+            package = self.root/"full"/"baseline.json"
+            before = package.read_bytes()
+            self.source.unlink()
+            self.requests.clear()
+            replay = run(self.agent, source=self.source, output=self.root/"rev", stage="revise", baseline=package)
+        self.assertTrue(replay["complete"], replay)
+        self.assertEqual(before, package.read_bytes())
+        self.assertEqual(info["baseline_sha256"], replay["baseline_sha256"])
+        self.assertFalse(any(s in ("extract", "entities", "review_entities") for s, _ in self.requests))
+        for mode in ("full", "rev"):
+            result = read_json(self.root/mode/"documents/0.json")
+            self.assertEqual(result["stages"]["final"], [FACT, OPENED])
+            self.assertEqual(len(result["audit"]["initial_rejections"]), 1)
+            self.assertEqual(result["audit"]["add"]["status"], "partial")
+            self.assertNotIn("source_sentence_ids", json.dumps(result))
+            empty = read_json(self.root/mode/"documents/1.json")
+            self.assertEqual(empty["audit"]["reconstruction"], "")
+            self.assertIn("add", empty["audit"])
+            report = evaluate_instructie.score(self.root/mode/"_run_manifest.json", gold)
+            self.assertEqual(report["stages"]["final"]["f1"], 1)
+            self.assertEqual(report["stages"]["final"]["empty_gold"], 1)
+            self.assertEqual(report["stages"]["after_add"]["fp"], 2)
+        wrong_schema = self.root / "schema.json"
+        wrong_schema.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "Schema differs"):
+            run(self.agent, source=None, output=self.root/"bad", stage="revise", baseline=package, schema_path=wrong_schema)
+
+    def test_failure_does_not_score_as_empty(self):
+        with patch.object(self.agent, "_make_llm_call", return_value=("broken", 0, 0, 0)):
+            info = run(self.agent, source=self.source, output=self.root/"bad", limit=1)
+        self.assertFalse(info["complete"])
+        self.assertEqual(info["documents"][0]["failed_stage"], "entities")
+        with self.assertRaisesRegex(ValueError, "complete"):
+            evaluate_instructie.score(self.root/"bad/_run_manifest.json", None)
+
+    def test_empty_baseline_can_gain_a_fact_without_sentence_ids(self):
+        def respond(user, *, system_prompt, **options):
+            if system_prompt.endswith(TASKS["extract"][0]):
+                return "[]", 0, 0, 0
+            if system_prompt.endswith(TASKS["add"][0]):
+                return json.dumps({"add": [dict(FACT, reason="段内位于关系")]}), 0, 0, 0
+            if system_prompt.endswith(TASKS["replace"][0]):
+                return json.dumps({"replace": [{"index": 0, "new_triples": [dict(FACT, relation="表外")],
+                                                "reason": "拒绝此替换"}]}), 0, 0, 0
+            if system_prompt.endswith(TASKS["remove"][0]):
+                return '{"remove":[]}', 0, 0, 0
+            return self.respond(user, system_prompt=system_prompt, **options)
+        with patch.object(self.agent, "_make_llm_call", side_effect=respond):
+            info = run(self.agent, source=self.source, output=self.root/"recover", limit=1)
+        self.assertTrue(info["complete"], info)
+        doc = read_json(self.root/"recover/documents/0.json")
+        self.assertEqual(doc["stages"]["baseline"], [])
+        self.assertEqual(doc["stages"]["final"], [FACT])
+        self.assertEqual(doc["audit"]["replace"]["status"], "rejected_batch")
+
+    def test_cli_and_document_boundaries(self):
+        with patch.object(InstructIEAgent, "_make_llm_call", self.respond), patch("sys.argv", [
+            "main.py", "--task", "instructie", "--stage", "baseline", "--input", str(self.source),
+            "--api-key", "offline", "--model", "offline", "--limit", "1", "--output-dir", str(self.root/"cli")
+        ]):
+            self.assertEqual(main.main(), 0)
+        self.assertEqual([s for s, _ in self.requests], ["entities", "review_entities", "extract"])
+        self.assertEqual(self.requests[-1][1]["原文"], TEXT)
+
+    def test_shipped_data_and_splits(self):
+        docs = documents_from(DATA/"documents.json")
+        schema = read_json(DATA/"schema.json")
+        split = read_json(DATA/"splits.json")
+        with (DATA/"gold.jsonl").open(encoding="utf-8") as stream:
+            gold = {r["doc_id"]: r["triples"] for r in map(json.loads, stream)}
+        self.assertEqual(len(docs), 847)
+        self.assertEqual(set(gold), {d["doc_id"] for d in docs})
+        self.assertEqual(sum(map(len, gold.values())), 3641)
+        self.assertEqual(sum(not facts for facts in gold.values()), 21)
+        self.assertCountEqual(split["dev"] + split["holdout"], gold.keys())
+        texts = {d["doc_id"]: d["text"] for d in docs}
+        self.assertFalse({texts[k] for k in split["dev"]} & {texts[k] for k in split["holdout"]})
+        for d in docs:
+            labels = rules_for(schema, d["cate"])["关系名"]
+            self.assertTrue(all(t["relation"] in labels for t in gold[d["doc_id"]]))

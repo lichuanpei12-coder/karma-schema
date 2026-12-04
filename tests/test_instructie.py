@@ -103,13 +103,13 @@ class ParagraphTaskTest(unittest.TestCase):
 
     def test_call_timing_in_console_and_audit(self):
         console = StringIO()
-        replies = [("[]", 75, 4, 1.25), ("broken", 82, 2, 0.5), ("broken", 85, 2, 0.75)]
+        replies = [("[]", 75, 4, 1.25), ("broken", 82, 2, 0.5)]
         with redirect_stdout(console), patch.object(self.agent, "_make_llm_call", side_effect=replies):
             info = run(self.agent, source=self.source, output=self.root/"parse", limit=1)
         self.assertFalse(info["complete"])
         calls = read_json(self.root/"parse/documents/0.json")["audit"]["calls"]
         self.assertEqual([(c["status"], c["elapsed"]) for c in calls],
-                         [("ok", 1.25), ("invalid_response", 0.5), ("invalid_response", 0.75)])
+                         [("ok", 1.25), ("invalid_response", 0.5)])
         self.assertEqual((calls[0]["prompt_tokens"], calls[0]["completion_tokens"]), (75, 4))
         self.assertIn("[InstructIE a #1 entities] 开始调用 LLM", console.getvalue())
         self.assertIn("耗时 1.25s，输入 75 / 输出 4", console.getvalue())
@@ -122,36 +122,24 @@ class ParagraphTaskTest(unittest.TestCase):
         self.assertEqual((failed["status"], failed["elapsed"]), ("request_failed", 2.5))
         self.assertIn("请求失败，耗时 2.50s", console.getvalue())
 
-    def test_candidate_formats_and_retry_precedence(self):
+    def test_candidate_output_contract(self):
         rules = rules_for(read_json(DATA/"schema.json"), "运输")
-        names = ["甲站", "乙区"]
-        triple = ["甲站", "位于", "乙区"]
-        formats = [[triple], [FACT], {"位于": names}, {"抽取结果": [triple]},
-                   {"规则名称": "运输", "抽取结果": [{"关系": "位于", "实体列表": names}]}]
         data = {"原文": TEXT, "候选": ["甲站"]}
         for stage in ("entities", "review_entities"):
-            for value in formats:
-                for second, expected in [(["乙区"], ["乙区"]), (value, names), ({"意外字段": names}, names)]:
-                    with self.subTest(stage=stage, value=value, second=second):
-                        replies = [(json.dumps(v, ensure_ascii=False), 1, 1, 0.1) for v in (value, second)]
-                        self.agent.calls.clear()
-                        with patch.object(self.agent, "_make_llm_call", side_effect=replies) as request:
-                            self.assertEqual(self.agent.process(stage, rules, data), expected)
-                        self.assertEqual(request.call_count, 2)
-                        first, retry = self.agent.calls
-                        self.assertIn(first["shape"], retry["user"])
-                        self.assertTrue(retry["user"].startswith(first["user"]))
-                        scope = json.loads(first["user"].split("\n\n")[0].split("\n", 1)[1])
-                        self.assertEqual(set(scope), {"主题", "候选类型"})
-                        self.assertEqual(first["system"], retry["system"])
-            with patch.object(self.agent, "_make_llm_call", return_value=("[]", 0, 0, 0)) as request:
-                self.assertEqual(self.agent.process(stage, rules, data), [])
-                self.assertEqual(request.call_count, 1)
-        for stage in ("extract", "revise_entities"):
-            with patch.object(self.agent, "_make_llm_call", return_value=("{}", 0, 0, 0)) as request:
-                with self.assertRaises(ValueError):
-                    self.agent.process(stage, rules, {**data, "三元组": [], "差异": {}})
-                self.assertEqual(request.call_count, 1)
+            for raw in ('{"位于":["甲站"]}', '[["甲站","位于","乙区"]]', '[{"head":"甲站"}]',
+                        '[" "]', '[1]', '候选如下：["甲站"]'):
+                with self.subTest(stage=stage, raw=raw), patch.object(
+                        self.agent, "_make_llm_call", return_value=(raw, 1, 1, 0.1)) as request:
+                    with self.assertRaises(ValueError):
+                        self.agent.process(stage, rules, data)
+                    request.assert_called_once()
+                    self.assertEqual(self.agent.calls[-1]["status"], "invalid_response")
+            for raw, expected in [('[]', []), ('["甲站","乙区"]', ["甲站", "乙区"])]:
+                with patch.object(self.agent, "_make_llm_call", return_value=(raw, 1, 1, 0.1)) as request:
+                    self.assertEqual(self.agent.process(stage, rules, data), expected)
+                    request.assert_called_once()
+                    scope = json.loads(request.call_args.args[0].split("\n\n")[0].split("\n", 1)[1])
+                    self.assertEqual(set(scope), {"主题", "候选类型"})
 
     def test_empty_baseline_can_gain_a_fact_without_sentence_ids(self):
         def respond(user, *, system_prompt, **options):

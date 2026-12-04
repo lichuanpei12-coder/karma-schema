@@ -18,7 +18,7 @@ python evaluate_instructie.py --manifest output/ie-revision/_run_manifest.json
 
 InstructIE 每次请求都会在控制台显示文档 ID、该篇内的调用序号和阶段名。请求返回时显示调用耗时及输入、输出 token 数，失败时也显示已用时间。每篇的 `audit.calls` 同步保存 `elapsed`（秒）；它包括请求重试期间的等待。
 
-基线的候选初抽（`entities`）和复核（`review_entities`）只接收主题与候选类型，输出完整的实体名字符串数组。首次格式异常时，程序保留原输入，指出上次的输出形态，再请求一次。两次格式均异常时，才尝试从可识别的三元组、关系分组或“抽取结果”包装里恢复实体名单；无法可靠还原则将该篇标记为失败。审计中的 `attempt`、`shape` 和 `resolution` 分别记录尝试序号、识别形态和采用方式，`strict` 表示直接采用，`normalized` 表示恢复后采用。
+基线的候选初抽（`entities`）和复核（`review_entities`）都要求返回一层 JSON 字符串数组，例如 `["青石站","南城区"]`，无候选时返回 `[]`。程序直接校验模型回复；格式错误会将该篇标为失败，并在审计中保留原始回复。
 
 ## 默认开放抽取模式
 

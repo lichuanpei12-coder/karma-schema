@@ -78,7 +78,6 @@ def facts(triples, *, unique=False):
 def initial(doc, agent, rules, audit):
     text = {"原文": doc["text"]}
     candidates = strings(agent.process("entities", rules, text))
-    candidates = strings(agent.process("review_entities", rules, {**text, "候选": candidates}))
     response = agent.process("extract", rules, {**text, "候选": candidates})
     accepted, rejected = [], []
     for item in response:

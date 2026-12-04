@@ -6,6 +6,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import httpx
+from openai import AuthenticationError
+
 import evaluate_instructie
 import main
 from karma.agents.instructie.agent import InstructIEAgent, TASKS
@@ -40,7 +43,7 @@ class ParagraphTaskTest(unittest.TestCase):
         if "原文" in data and data["主题规则"]["主题"] == "运输":
             self.assertEqual(data["原文"], TEXT)
         empty = data["主题规则"]["主题"] == "建筑"
-        if stage in ("entities", "review_entities", "revise_entities"):
+        if stage in ("entities", "revise_entities"):
             value = [] if empty else ["甲站", "乙区", "周一"]
         elif stage == "extract":
             value = [] if empty else [FACT, EXTRA, dict(FACT, relation="提到了")]
@@ -74,7 +77,7 @@ class ParagraphTaskTest(unittest.TestCase):
         self.assertTrue(replay["complete"], replay)
         self.assertEqual(before, package.read_bytes())
         self.assertEqual(info["baseline_sha256"], replay["baseline_sha256"])
-        self.assertFalse(any(s in ("extract", "entities", "review_entities") for s, _ in self.requests))
+        self.assertFalse(any(s in ("extract", "entities") for s, _ in self.requests))
         for mode in ("full", "rev"):
             result = read_json(self.root/mode/"documents/0.json")
             self.assertEqual(result["stages"]["final"], [FACT, OPENED])
@@ -124,22 +127,36 @@ class ParagraphTaskTest(unittest.TestCase):
 
     def test_candidate_output_contract(self):
         rules = rules_for(read_json(DATA/"schema.json"), "运输")
-        data = {"原文": TEXT, "候选": ["甲站"]}
-        for stage in ("entities", "review_entities"):
-            for raw in ('{"位于":["甲站"]}', '[["甲站","位于","乙区"]]', '[{"head":"甲站"}]',
-                        '[" "]', '[1]', '候选如下：["甲站"]'):
-                with self.subTest(stage=stage, raw=raw), patch.object(
-                        self.agent, "_make_llm_call", return_value=(raw, 1, 1, 0.1)) as request:
-                    with self.assertRaises(ValueError):
-                        self.agent.process(stage, rules, data)
-                    request.assert_called_once()
-                    self.assertEqual(self.agent.calls[-1]["status"], "invalid_response")
-            for raw, expected in [('[]', []), ('["甲站","乙区"]', ["甲站", "乙区"])]:
-                with patch.object(self.agent, "_make_llm_call", return_value=(raw, 1, 1, 0.1)) as request:
-                    self.assertEqual(self.agent.process(stage, rules, data), expected)
-                    request.assert_called_once()
-                    scope = json.loads(request.call_args.args[0].split("\n\n")[0].split("\n", 1)[1])
-                    self.assertEqual(set(scope), {"主题", "候选类型"})
+        data = {"原文": TEXT}
+        for raw in ('{"位于":["甲站"]}', '[["甲站","位于","乙区"]]', '[{"head":"甲站"}]',
+                    '[" "]', '[1]', '候选如下：["甲站"]'):
+            with self.subTest(raw=raw), patch.object(
+                    self.agent, "_make_llm_call", return_value=(raw, 1, 1, 0.1)) as request:
+                with self.assertRaises(ValueError):
+                    self.agent.process("entities", rules, data)
+                request.assert_called_once()
+                self.assertEqual(self.agent.calls[-1]["status"], "invalid_response")
+        for raw, expected in [('[]', []), ('["甲站","乙区"]', ["甲站", "乙区"])]:
+            with patch.object(self.agent, "_make_llm_call", return_value=(raw, 1, 1, 0.1)) as request:
+                self.assertEqual(self.agent.process("entities", rules, data), expected)
+                request.assert_called_once()
+                scope = json.loads(request.call_args.args[0].split("\n\n")[0].split("\n", 1)[1])
+                self.assertEqual(set(scope), {"主题", "候选类型"})
+
+    def test_api_errors_retry_same_request_until_success_or_interrupt(self):
+        rules = rules_for(read_json(DATA/"schema.json"), "运输")
+        response = httpx.Response(401, request=httpx.Request("POST", "https://offline.invalid"))
+        chat_error = httpx.HTTPStatusError("unauthorized", request=response.request, response=response)
+        sdk_error = AuthenticationError("unauthorized", response=response, body=None)
+        for error in (chat_error, sdk_error):
+            with self.subTest(error=type(error)), patch.object(self.agent, "_make_llm_call",
+                    side_effect=[error] * 10 + [("[]", 1, 1, 0.1)]) as request, patch("time.sleep") as sleep:
+                self.assertEqual(self.agent.process("entities", rules, {"原文": TEXT}), [])
+                self.assertEqual(request.call_args_list, [request.call_args] * 11)
+                self.assertEqual(sleep.call_count, 10)
+        with patch.object(self.agent, "_make_llm_call", side_effect=chat_error), patch("time.sleep", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.agent.process("entities", rules, {"原文": TEXT})
 
     def test_empty_baseline_can_gain_a_fact_without_sentence_ids(self):
         def respond(user, *, system_prompt, **options):
@@ -167,7 +184,8 @@ class ParagraphTaskTest(unittest.TestCase):
             "--api-key", "offline", "--model", "offline", "--limit", "1", "--output-dir", str(self.root/"cli")
         ]):
             self.assertEqual(main.main(), 0)
-        self.assertEqual([s for s, _ in self.requests], ["entities", "review_entities", "extract"])
+        self.assertEqual([s for s, _ in self.requests], ["entities", "extract"])
+        self.assertEqual(self.requests[-1][1]["候选"], ["甲站", "乙区", "周一"])
         self.assertEqual(self.requests[-1][1]["原文"], TEXT)
 
     def test_shipped_data_and_splits(self):

@@ -24,11 +24,11 @@ def export():
     scope_line = inspect.getsourcelines(agent.candidate_rules)[1]
     format_line = next(n.lineno for n in nodes if isinstance(n, ast.Assign) and n.targets[0].id == "CANDIDATE_FORMAT")
     doc = ["# InstructIE 整段模式完整 Prompt", "",
-           "适用于 --task instructie。基线调用候选、复核和初抽。候选初抽和复核的规则块仅含主题与候选类型，输出须为一层实体名字符串数组。格式错误记为该篇失败。修订从重建开始，基线为空时跳过重建并使用空文本。以下是源码模板，实际请求在每篇 audit.calls 中。", ""]
+           "适用于 --task instructie。基线先抽候选，再直接抽三元组。候选初抽的规则块仅含主题与候选类型，输出须为一层实体名或原文值字符串数组。修订从重建开始，基线为空时跳过重建并使用空文本。修订轮的候选复核在对比之后调用。以下是源码模板，实际请求在每篇 audit.calls 中。", ""]
     records = []
     for stage, (instruction, fields) in agent.TASKS.items():
         system = agent.COMMON + "\n" + instruction
-        candidate = stage in ("entities", "review_entities")
+        candidate = stage == "entities"
         scope = "candidate_rules(rules)" if candidate else "rules"
         user = "\n\n".join(k + "\n" + "{json.dumps(" + expr + ", ensure_ascii=False)}"
                            for k, expr in [("主题规则", scope)] + [(f, f"data[{f!r}]") for f in fields])

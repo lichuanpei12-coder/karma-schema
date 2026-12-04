@@ -200,11 +200,15 @@ def run(agent, *, source, output, stage="full", baseline=None, schema_path=None,
         except Exception as exc:
             row.update(status="failed", error=f"{type(exc).__name__}: {exc}",
                        failed_stage=agent.calls[-1]["stage"] if agent.calls else "setup")
+            if isinstance(exc, prompt_module.APIConfigurationError):
+                run_info["error"] = str(exc)
         result["audit"]["calls"] = agent.calls
         result["status"] = row["status"]
         write_json(output / file, result)
         run_info["documents"].append(row)
         write_json(manifest_path, run_info)
+        if "error" in run_info:
+            return run_info
     run_info["complete"] = all(r["status"] == "ok" for r in run_info["documents"])
     if stage != "revise" and len(frozen) == len(docs):
         run_info["baseline_sha256"] = save_package(baseline, {"format": "instructie_baseline_v1",

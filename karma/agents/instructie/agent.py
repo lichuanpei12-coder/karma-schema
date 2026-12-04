@@ -37,6 +37,26 @@ def messages(stage, rules, data):
     return COMMON + "\n" + instruction, user
 
 
+class APIConfigurationError(ValueError):
+    """All documents in the run share the rejected API configuration."""
+
+
+def configuration_error(response):
+    status = getattr(response, "status_code", None)
+    if status in (401, 403):
+        return f"HTTP {status}，请检查 API 密钥和模型访问权限"
+    if status == 404:
+        return "HTTP 404，请检查模型名和接口地址"
+    if status in (400, 422):
+        detail = response.text.lower().replace("_", " ").replace("-", " ")
+        if any(term in detail for term in ("invalid api key", "incorrect api key", "invalid model",
+                                           "unknown model", "unsupported model", "no such model", "模型不存在")):
+            return f"HTTP {status}，请检查 API 密钥和模型名"
+        if "model" in detail and any(term in detail for term in ("does not exist", "not found")):
+            return f"HTTP {status}，请检查模型名"
+    return None
+
+
 class InstructIEAgent(BaseAgent):
     def process(self, stage, rules, data):
         system, user = messages(stage, rules, data)
@@ -53,9 +73,16 @@ class InstructIEAgent(BaseAgent):
                     elapsed = time.perf_counter() - start
                 break
             except (httpx.HTTPError, APIError) as exc:
+                error_response = getattr(exc, "response", None)
+                problem = configuration_error(error_response)
+                if problem:
+                    elapsed = time.perf_counter() - start
+                    record.update(status="request_failed", elapsed=elapsed, error=problem)
+                    print(f"{label} {problem}。本次运行已停止，耗时 {elapsed:.2f}s", flush=True)
+                    raise APIConfigurationError(problem) from exc
                 retries += 1
                 wait = self.LLM_BACKOFF_MAX
-                status = getattr(getattr(exc, "response", None), "status_code", None)
+                status = getattr(error_response, "status_code", None)
                 print(f"{label} 请求失败（{status or type(exc).__name__}），{wait:g}s 后第 {retries} 次重试", flush=True)
                 time.sleep(wait)
             except Exception:

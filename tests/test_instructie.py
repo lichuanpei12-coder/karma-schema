@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import httpx
-from openai import AuthenticationError
+from openai import APIStatusError, RateLimitError
 
 import evaluate_instructie
 import main
@@ -145,9 +145,9 @@ class ParagraphTaskTest(unittest.TestCase):
 
     def test_api_errors_retry_same_request_until_success_or_interrupt(self):
         rules = rules_for(read_json(DATA/"schema.json"), "运输")
-        response = httpx.Response(401, request=httpx.Request("POST", "https://offline.invalid"))
-        chat_error = httpx.HTTPStatusError("unauthorized", request=response.request, response=response)
-        sdk_error = AuthenticationError("unauthorized", response=response, body=None)
+        response = httpx.Response(429, request=httpx.Request("POST", "https://offline.invalid"))
+        chat_error = httpx.HTTPStatusError("rate limited", request=response.request, response=response)
+        sdk_error = RateLimitError("rate limited", response=response, body=None)
         for error in (chat_error, sdk_error):
             with self.subTest(error=type(error)), patch.object(self.agent, "_make_llm_call",
                     side_effect=[error] * 10 + [("[]", 1, 1, 0.1)]) as request, patch("time.sleep") as sleep:
@@ -157,6 +157,32 @@ class ParagraphTaskTest(unittest.TestCase):
         with patch.object(self.agent, "_make_llm_call", side_effect=chat_error), patch("time.sleep", side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 self.agent.process("entities", rules, {"原文": TEXT})
+
+    def test_credentials_and_model_errors_stop_entire_cli_run(self):
+        for status, code in [(401, "invalid_api_key"), (403, "access_denied"), (404, "not_found"),
+                             (400, "model_not_found"), (422, "invalid_model")]:
+            response = httpx.Response(status, request=httpx.Request("POST", "https://offline.invalid"),
+                                      json={"error": {"code": code}})
+            errors = [httpx.HTTPStatusError(code, request=response.request, response=response),
+                      APIStatusError(code, response=response, body=response.json())]
+            for error in errors:
+                output = self.root / f"{status}-{type(error).__name__}"
+                console = StringIO()
+                with self.subTest(status=status, error=type(error)), redirect_stdout(console), patch.object(
+                        InstructIEAgent, "_make_llm_call", side_effect=error) as request, patch(
+                        "time.sleep", side_effect=AssertionError("Unexpected retry")) as sleep, patch("sys.argv", [
+                            "main.py", "--task", "instructie", "--input", str(self.source), "--api-key", "offline",
+                            "--model", "offline", "--output-dir", str(output)]):
+                    self.assertEqual(main.main(), 1)
+                    request.assert_called_once()
+                    sleep.assert_not_called()
+                    self.assertIn(f"HTTP {status}", console.getvalue())
+                    manifest = read_json(output/"_run_manifest.json")
+                    self.assertFalse(manifest["complete"])
+                    self.assertEqual(len(manifest["selected_ids"]), 2)
+                    self.assertEqual(len(manifest["documents"]), 1)
+                    self.assertEqual(manifest["documents"][0]["failed_stage"], "entities")
+                    self.assertEqual(read_json(output/"documents/0.json")["audit"]["calls"][0]["status"], "request_failed")
 
     def test_empty_baseline_can_gain_a_fact_without_sentence_ids(self):
         def respond(user, *, system_prompt, **options):

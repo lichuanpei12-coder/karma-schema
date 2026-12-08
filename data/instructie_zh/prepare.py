@@ -13,7 +13,7 @@ def prepare(test_path, schema_path, output_dir):
     documents, gold = [], []
     seen_ids = set()
     by_topic = Counter()
-    total_triples = excluded_labels = 0
+    total_triples = excluded_labels = empty_documents = 0
     for line in raw.decode("utf-8-sig").split("\n"):
         if not line.strip():
             continue
@@ -25,6 +25,9 @@ def prepare(test_path, schema_path, output_dir):
         seen_ids.add(doc_id)
         schema_key = "建筑结构" if topic == "建筑" else topic
         allowed = schema[schema_key][1]
+        if not facts:
+            empty_documents += 1
+            continue
         outside = sum(fact["relation"] not in allowed for fact in facts)
         total_triples += len(facts)
         excluded_labels += outside
@@ -41,11 +44,13 @@ def prepare(test_path, schema_path, output_dir):
         "source_sha256": hashlib.sha256(raw).hexdigest(),
         "schema_sha256": hashlib.sha256(schema_bytes).hexdigest(),
         "topic_aliases": {"建筑": "建筑结构"},
-        "filter": "keep a document iff every gold relation is in the exact official topic label list",
+        "filter": "keep a document iff it has at least one gold triple and every gold relation is in the exact official topic label list",
         "input_unit": "one complete original input per document",
         "source_documents": len(seen_ids),
         "source_triples": total_triples,
         "excluded_documents": len(seen_ids) - len(documents),
+        "excluded_empty_gold_documents": empty_documents,
+        "excluded_out_of_schema_documents": len(seen_ids) - len(documents) - empty_documents,
         "excluded_triples": total_triples - kept_triples,
         "out_of_schema_triples": excluded_labels,
         "kept_documents": len(documents),

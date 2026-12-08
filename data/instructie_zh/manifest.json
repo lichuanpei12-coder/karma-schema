@@ -6,28 +6,30 @@
   "topic_aliases": {
     "建筑": "建筑结构"
   },
-  "filter": "keep a document iff every gold relation is in the exact official topic label list",
+  "filter": "keep a document iff it has at least one gold triple and every gold relation is in the exact official topic label list",
   "input_unit": "one complete original input per document",
   "source_documents": 1002,
   "source_triples": 4306,
-  "excluded_documents": 155,
+  "excluded_documents": 176,
+  "excluded_empty_gold_documents": 21,
+  "excluded_out_of_schema_documents": 155,
   "excluded_triples": 665,
   "out_of_schema_triples": 176,
-  "kept_documents": 847,
+  "kept_documents": 826,
   "kept_triples": 3641,
-  "kept_empty_gold": 21,
+  "kept_empty_gold": 0,
   "kept_documents_by_topic": {
-    "事件": 109,
+    "事件": 107,
     "人物": 99,
-    "人造物件": 27,
-    "作品": 85,
-    "医学": 45,
-    "地理地区": 97,
+    "人造物件": 21,
+    "作品": 84,
+    "医学": 43,
+    "地理地区": 94,
     "天文对象": 10,
     "建筑": 94,
     "生物": 100,
-    "组织": 69,
-    "自然科学": 36,
-    "运输": 76
+    "组织": 68,
+    "自然科学": 31,
+    "运输": 75
   }
 }

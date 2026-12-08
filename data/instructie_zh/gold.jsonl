@@ -154,7 +154,6 @@
 {"doc_id": "instructie-zh-177", "triples": [{"head": "漳龙铁路", "relation": "别名", "tail": "鹰厦铁路的漳龙支线"}, {"head": "漳龙铁路", "relation": "线路", "tail": "漳龙坎铁路"}, {"head": "漳龙铁路", "relation": "途经", "tail": "福建省漳平市"}, {"head": "漳龙铁路", "relation": "途经", "tail": "福建省龙岩市"}]}
 {"doc_id": "instructie-zh-178", "triples": [{"head": "中洞站", "relation": "位于", "tail": "中洞"}, {"head": "中洞", "relation": "位于", "tail": "海云台区"}, {"head": "釜山广域市", "relation": "位于", "tail": "韩国"}, {"head": "海云台区", "relation": "位于", "tail": "釜山广域市"}, {"head": "中洞站", "relation": "线路", "tail": "釜山地铁2号线"}]}
 {"doc_id": "instructie-zh-179", "triples": [{"head": "洋光台", "relation": "位于", "tail": "矶子区"}, {"head": "洋光台站", "relation": "位于", "tail": "三丁目"}, {"head": "横滨市", "relation": "位于", "tail": "神奈川县"}, {"head": "矶子区", "relation": "位于", "tail": "横滨市"}, {"head": "三丁目", "relation": "位于", "tail": "洋光台"}, {"head": "洋光台站", "relation": "线路", "tail": "东日本旅客铁道（JR东日本）根岸线"}]}
-{"doc_id": "instructie-zh-180", "triples": []}
 {"doc_id": "instructie-zh-181", "triples": [{"head": "苌山站", "relation": "位于", "tail": "佐洞"}, {"head": "釜山广域市", "relation": "位于", "tail": "韩国"}, {"head": "海云台区", "relation": "位于", "tail": "釜山广域市"}, {"head": "佐洞", "relation": "位于", "tail": "海云台区"}, {"head": "苌山站", "relation": "别名", "tail": "海云台白医院"}, {"head": "苌山站", "relation": "线路", "tail": "釜山地铁2号线"}]}
 {"doc_id": "instructie-zh-183", "triples": [{"head": "七里庄站", "relation": "位于", "tail": "丰台北路（东西向）和万丰路－东大街（南北向）的交汇路口处"}, {"head": "丰台区", "relation": "位于", "tail": "北京市"}, {"head": "丰台北路（东西向）和万丰路－东大街（南北向）的交汇路口处", "relation": "位于", "tail": "丰台区"}]}
 {"doc_id": "instructie-zh-184", "triples": [{"head": "草梁站", "relation": "位于", "tail": "草梁洞"}, {"head": "釜山广域市", "relation": "位于", "tail": "韩国"}, {"head": "东区", "relation": "位于", "tail": "釜山广域市"}, {"head": "草梁洞", "relation": "位于", "tail": "东区"}, {"head": "草梁站", "relation": "线路", "tail": "釜山地铁1号线"}]}
@@ -284,7 +283,6 @@
 {"doc_id": "instructie-zh-354", "triples": [{"head": "红眼病", "relation": "症状", "tail": "眼部异物感、烧灼感、发痒和流泪"}]}
 {"doc_id": "instructie-zh-355", "triples": [{"head": "疟疾", "relation": "病因", "tail": "疟原虫"}]}
 {"doc_id": "instructie-zh-356", "triples": [{"head": "心脏病", "relation": "发病部位", "tail": "心肌"}, {"head": "风湿性心脏病", "relation": "发病部位", "tail": "心肌"}, {"head": "先天性心脏病", "relation": "发病部位", "tail": "心肌"}, {"head": "高血压性心脏病", "relation": "发病部位", "tail": "心肌"}, {"head": "冠心病", "relation": "发病部位", "tail": "心肌"}, {"head": "心肌炎", "relation": "发病部位", "tail": "心肌"}]}
-{"doc_id": "instructie-zh-357", "triples": []}
 {"doc_id": "instructie-zh-358", "triples": [{"head": "慢性胰腺炎", "relation": "可能后果", "tail": "糖尿病或胰脏癌"}, {"head": "急性胰腺炎", "relation": "症状", "tail": "严重的上腹部烧灼样疼痛放射到背部"}]}
 {"doc_id": "instructie-zh-359", "triples": [{"head": "刚果盆地（中非）进化支", "relation": "可能后果", "tail": "更严重的疾病"}, {"head": "刚果盆地（中非）进化支", "relation": "可能后果", "tail": "更高的死亡率"}, {"head": "刚果盆地（中非）进化支", "relation": "可能后果", "tail": "更频繁的人际传播"}, {"head": "猴痘", "relation": "病因", "tail": "猴痘病毒"}]}
 {"doc_id": "instructie-zh-360", "triples": [{"head": "肾病变", "relation": "发病部位", "tail": "肾脏"}, {"head": "肾炎", "relation": "病因", "tail": "肾脏中的肾元发生发炎反应"}]}
@@ -294,7 +292,6 @@
 {"doc_id": "instructie-zh-364", "triples": [{"head": "酸性喉炎", "relation": "发病部位", "tail": "喉部"}, {"head": "酸性喉炎", "relation": "可能后果", "tail": "较靠近食道的声带后半段、杓状软骨、后半部声门发生充血、水肿"}, {"head": "酸性喉炎", "relation": "可能后果", "tail": "发声障碍"}, {"head": "酸性喉炎", "relation": "病因", "tail": "胃酸逆流灼伤喉部"}]}
 {"doc_id": "instructie-zh-365", "triples": [{"head": "闭塞性细支气管炎", "relation": "病因", "tail": "发炎造成肺部细支气管阻塞"}, {"head": "闭塞性细支气管炎", "relation": "症状", "tail": "干咳、呼吸急促、喘鸣及疲劳"}]}
 {"doc_id": "instructie-zh-366", "triples": [{"head": "卵巢甲状腺瘤", "relation": "发病部位", "tail": "卵巢"}, {"head": "卵巢甲状腺瘤", "relation": "可能后果", "tail": "甲状腺功能亢进症"}]}
-{"doc_id": "instructie-zh-367", "triples": []}
 {"doc_id": "instructie-zh-368", "triples": [{"head": "囊腺瘤", "relation": "可能后果", "tail": "囊腺癌"}]}
 {"doc_id": "instructie-zh-369", "triples": [{"head": "低血糖", "relation": "症状", "tail": "出汗、饥饿、心慌、颤抖、面色苍白"}]}
 {"doc_id": "instructie-zh-370", "triples": [{"head": "肺部癌肉瘤", "relation": "发病部位", "tail": "肺部"}, {"head": "子宫肉瘤", "relation": "发病部位", "tail": "子宫"}]}
@@ -382,12 +379,10 @@
 {"doc_id": "instructie-zh-452", "triples": [{"head": "北大西洋公约", "relation": "参与者", "tail": "美国"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "加拿大"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "比利时"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "法国"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "卢森堡"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "荷兰"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "英国"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "丹麦"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "挪威"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "冰岛"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "葡萄牙"}, {"head": "北大西洋公约", "relation": "参与者", "tail": "意大利"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "美国"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "加拿大"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "比利时"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "法国"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "卢森堡"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "荷兰"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "英国"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "丹麦"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "挪威"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "冰岛"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "葡萄牙"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "意大利"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "希腊"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "土耳其"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "西德"}, {"head": "北大西洋公约组织", "relation": "参与者", "tail": "西班牙"}, {"head": "北大西洋公约", "relation": "发生地点", "tail": "华盛顿"}, {"head": "北大西洋公约", "relation": "发生时间", "tail": "1949年4月4日"}, {"head": "成立北大西洋公约组织", "relation": "发生时间", "tail": "8月24日"}]}
 {"doc_id": "instructie-zh-453", "triples": [{"head": "南锡战役", "relation": "参与者", "tail": "大胆查理"}, {"head": "勃艮第公国灭亡", "relation": "参与者", "tail": "奥地利哈布斯堡王朝"}, {"head": "勃艮第公国灭亡", "relation": "参与者", "tail": "马克西米利安一世"}, {"head": "南锡战役", "relation": "发生时间", "tail": "1477年"}, {"head": "勃艮第公国灭亡", "relation": "发生时间", "tail": "1477年"}]}
 {"doc_id": "instructie-zh-454", "triples": [{"head": "辛丑条约", "relation": "起因", "tail": "八国联军侵华战争"}, {"head": "辛丑条约", "relation": "发生地点", "tail": "北京"}, {"head": "辛丑条约", "relation": "发生时间", "tail": "1901年9月7日"}]}
-{"doc_id": "instructie-zh-455", "triples": []}
 {"doc_id": "instructie-zh-456", "triples": [{"head": "2012年碧特博格羽毛球黄金大奖赛", "relation": "别名", "tail": "第25届碧特博格羽毛球公开赛"}, {"head": "2012年碧特博格羽毛球黄金大奖赛", "relation": "发生地点", "tail": "德国萨尔州"}, {"head": "2012年碧特博格羽毛球黄金大奖赛", "relation": "发生时间", "tail": "2012年10月30日-11月4日"}, {"head": "2012年碧特博格羽毛球黄金大奖赛", "relation": "赞助者", "tail": "德国啤酒公司碧特博"}]}
 {"doc_id": "instructie-zh-457", "triples": [{"head": "马来西亚羽毛球国际系列赛", "relation": "参与者", "tail": "皮娅·泽巴迪娅·贝尔纳德特"}, {"head": "马来西亚羽毛球国际系列赛", "relation": "参与者", "tail": "阿姆里·萨纳维"}, {"head": "马来西亚羽毛球国际系列赛", "relation": "参与者", "tail": "安迪卡·拉马迪安斯亚"}, {"head": "马来西亚羽毛球国际系列赛", "relation": "参与者", "tail": "本娥·菲特里亚尼·罗马迪尼"}, {"head": "马来西亚羽毛球国际系列赛", "relation": "发生地点", "tail": "马来西亚"}, {"head": "马来西亚羽毛球国际系列赛", "relation": "发生时间", "tail": "2019年6月"}]}
 {"doc_id": "instructie-zh-458", "triples": [{"head": "俄国十月革命", "relation": "发生地点", "tail": "俄国"}, {"head": "俄国十月革命", "relation": "发生时间", "tail": "1917年"}]}
 {"doc_id": "instructie-zh-459", "triples": [{"head": "1995年羽毛球世界杯", "relation": "主办方", "tail": "印尼"}, {"head": "1995年羽毛球世界杯", "relation": "别名", "tail": "第17届羽毛球世界杯"}, {"head": "1995年羽毛球世界杯", "relation": "参与者", "tail": "印尼"}, {"head": "1995年羽毛球世界杯", "relation": "参与者", "tail": "中国"}, {"head": "1995年羽毛球世界杯", "relation": "发生地点", "tail": "印尼雅加达"}, {"head": "1995年羽毛球世界杯", "relation": "发生时间", "tail": "1995年9月14日至9月17日"}]}
-{"doc_id": "instructie-zh-460", "triples": []}
 {"doc_id": "instructie-zh-461", "triples": [{"head": "江宁之战", "relation": "参与者", "tail": "太平军"}, {"head": "江宁之战", "relation": "参与者", "tail": "清湘军"}, {"head": "江宁之战", "relation": "发生地点", "tail": "江苏江宁府"}, {"head": "江宁之战", "relation": "发生时间", "tail": "1853年3月19日"}]}
 {"doc_id": "instructie-zh-462", "triples": [{"head": "建立红色青年近卫队", "relation": "参与者", "tail": "鲜各社会团体"}, {"head": "建立红色青年近卫队", "relation": "参与者", "tail": "金日成"}, {"head": "建立红色青年近卫队", "relation": "发生地点", "tail": "朝鲜"}, {"head": "建立红色青年近卫队", "relation": "发生时间", "tail": "1969年4月"}]}
 {"doc_id": "instructie-zh-463", "triples": [{"head": "2022年康涅狄格州联邦众议员选举", "relation": "发生地点", "tail": "康涅狄格州"}, {"head": "2022年康涅狄格州联邦众议员选举", "relation": "发生时间", "tail": "2022年11月8日举行"}]}
@@ -434,7 +429,6 @@
 {"doc_id": "instructie-zh-504", "triples": [{"head": "阿甘正传", "relation": "作者", "tail": "温斯顿·葛鲁姆"}, {"head": "阿甘正传", "relation": "出版时间", "tail": "1986年"}]}
 {"doc_id": "instructie-zh-506", "triples": [{"head": "私家侦探", "relation": "产地", "tail": "日本"}, {"head": "私家侦探", "relation": "作者", "tail": "田上喜久"}, {"head": "私家侦探", "relation": "出版商", "tail": "学习研究社漫画杂志"}, {"head": "私家侦探", "relation": "出版商", "tail": "东立出版社"}, {"head": "私家侦探", "relation": "出版时间", "tail": "1988年9月号开始至1997年4月号"}]}
 {"doc_id": "instructie-zh-507", "triples": [{"head": "加菲猫狂欢节", "relation": "出版时间", "tail": "2008年"}, {"head": "加菲猫狂欢节", "relation": "产地", "tail": "美国"}]}
-{"doc_id": "instructie-zh-508", "triples": []}
 {"doc_id": "instructie-zh-509", "triples": [{"head": "女头家", "relation": "产地", "tail": "马来西亚"}, {"head": "女头家", "relation": "成就", "tail": "最佳女主角"}, {"head": "女头家", "relation": "演员", "tail": "杨雁雁"}, {"head": "女头家", "relation": "演员", "tail": "王淑君"}, {"head": "女头家", "relation": "演员", "tail": "李洺中"}, {"head": "女头家", "relation": "演员", "tail": "庄惟翔"}]}
 {"doc_id": "instructie-zh-510", "triples": [{"head": "Don't you see!", "relation": "产地", "tail": "日本"}, {"head": "Don't you see!", "relation": "出版时间", "tail": "1997年1月6日"}, {"head": "Don't you see!", "relation": "表演者", "tail": "ZARD"}]}
 {"doc_id": "instructie-zh-511", "triples": [{"head": "温差感", "relation": "产地", "tail": "中国"}, {"head": "温差感", "relation": "出版商", "tail": "时代峰峻"}, {"head": "温差感", "relation": "出版时间", "tail": "2019年12月20日"}, {"head": "温差感", "relation": "表演者", "tail": "易烊千玺"}]}
@@ -528,11 +522,9 @@
 {"doc_id": "instructie-zh-619", "triples": [{"head": "木瓜蛋白酶", "relation": "别名", "tail": "木瓜酶"}, {"head": "木瓜蛋白酶", "relation": "别名", "tail": "木瓜酵素"}, {"head": "木瓜蛋白酶", "relation": "别名", "tail": "嫩精"}, {"head": "木瓜蛋白酶", "relation": "用途", "tail": "嫩化肉类"}]}
 {"doc_id": "instructie-zh-620", "triples": [{"head": "硝酸锶、氯化锶或硫酸锶与氢氧化钠饱和溶液反应", "relation": "生成物", "tail": "八水合物"}, {"head": "八水合物", "relation": "生成物", "tail": "无水氢氧化锶"}]}
 {"doc_id": "instructie-zh-622", "triples": [{"head": "马丁漆", "relation": "产地", "tail": "法国"}, {"head": "马丁漆", "relation": "发现者或发明者", "tail": "马丁兄弟"}]}
-{"doc_id": "instructie-zh-624", "triples": []}
 {"doc_id": "instructie-zh-625", "triples": [{"head": "碘乙烷", "relation": "组成", "tail": "碘"}, {"head": "三碘化磷", "relation": "组成", "tail": "碘"}]}
 {"doc_id": "instructie-zh-626", "triples": [{"head": "硝基苯", "relation": "别名", "tail": "C6H5NO2"}, {"head": "硝基苯", "relation": "发现者或发明者", "tail": "米修里希·伊尔哈得"}]}
 {"doc_id": "instructie-zh-627", "triples": [{"head": "乙醛酸", "relation": "别名", "tail": "HOCCOOH"}, {"head": "乙醛酸", "relation": "别名", "tail": "C2H2O3"}, {"head": "乙醛酸", "relation": "组成", "tail": "一个醛基（-CHO）"}, {"head": "乙醛酸", "relation": "组成", "tail": "一个羧基（-COOH）"}]}
-{"doc_id": "instructie-zh-628", "triples": []}
 {"doc_id": "instructie-zh-630", "triples": [{"head": "透明绿松石", "relation": "产地", "tail": "美国弗吉尼亚"}]}
 {"doc_id": "instructie-zh-631", "triples": [{"head": "萘", "relation": "生成物", "tail": "苯酐"}, {"head": "萘", "relation": "用途", "tail": "生产染料、树脂、溶剂、炸药、消毒剂、杀虫剂、防腐剂、防蛀剂和碳化照明气"}]}
 {"doc_id": "instructie-zh-632", "triples": [{"head": "氢", "relation": "组成", "tail": "氢的同位素"}]}
@@ -540,8 +532,6 @@
 {"doc_id": "instructie-zh-635", "triples": [{"head": "石灰或石灰石", "relation": "生成物", "tail": "氢氧化锂"}, {"head": "锂矿石", "relation": "生成物", "tail": "氢氧化锂"}]}
 {"doc_id": "instructie-zh-636", "triples": [{"head": "碳酸钡（自然界中的毒重石）或氢氧化钡", "relation": "生成物", "tail": "氯化钡"}, {"head": "盐酸", "relation": "生成物", "tail": "氯化钡"}, {"head": "硫酸钡", "relation": "生成物", "tail": "氯化钡"}]}
 {"doc_id": "instructie-zh-637", "triples": [{"head": "氧化亚铂", "relation": "别名", "tail": "一氧化铂"}, {"head": "氧化亚铂", "relation": "别名", "tail": "氧化铂"}, {"head": "铂的+2价氧化物", "relation": "组成", "tail": "氧化亚铂"}, {"head": "铂的氧化物", "relation": "组成", "tail": "二氧化铂"}, {"head": "铂的氧化物", "relation": "组成", "tail": "三氧化铂"}]}
-{"doc_id": "instructie-zh-639", "triples": []}
-{"doc_id": "instructie-zh-641", "triples": []}
 {"doc_id": "instructie-zh-642", "triples": [{"head": "三碘化亚铊", "relation": "别名", "tail": "TlI3"}, {"head": "三碘化亚铊", "relation": "组成", "tail": "三碘阴离子"}]}
 {"doc_id": "instructie-zh-643", "triples": [{"head": "高锰酸钾", "relation": "组成", "tail": "钾"}]}
 {"doc_id": "instructie-zh-644", "triples": [{"head": "氨和1,2-二氯乙烷", "relation": "生成物", "tail": "乙二胺"}, {"head": "氨和1,2-二氯乙烷", "relation": "生成物", "tail": "线性多胺的混合物"}]}
@@ -551,8 +541,6 @@
 {"doc_id": "instructie-zh-648", "triples": [{"head": "路易士酸", "relation": "组成", "tail": "镁离子"}]}
 {"doc_id": "instructie-zh-649", "triples": [{"head": "K(Mg,Fe)3AlSi3O10(F,OH)2", "relation": "组成", "tail": "硅"}, {"head": "K(Mg,Fe)3AlSi3O10(F,OH)2", "relation": "组成", "tail": "镁"}, {"head": "K(Mg,Fe)3AlSi3O10(F,OH)2", "relation": "组成", "tail": "钾"}, {"head": "K(Mg,Fe)3AlSi3O10(F,OH)2", "relation": "组成", "tail": "铝"}]}
 {"doc_id": "instructie-zh-650", "triples": [{"head": "氯化镭", "relation": "别名", "tail": "RaCl2"}, {"head": "氯化镭", "relation": "发现者或发明者", "tail": "玛丽·居里"}]}
-{"doc_id": "instructie-zh-651", "triples": []}
-{"doc_id": "instructie-zh-654", "triples": []}
 {"doc_id": "instructie-zh-656", "triples": [{"head": "麻婆豆腐", "relation": "材料", "tail": "豆腐"}, {"head": "麻婆豆腐", "relation": "材料", "tail": "牛肉碎"}, {"head": "麻婆豆腐", "relation": "材料", "tail": "豆瓣酱"}, {"head": "麻婆豆腐", "relation": "材料", "tail": "花椒"}]}
 {"doc_id": "instructie-zh-660", "triples": [{"head": "午城玉屏酒", "relation": "产地", "tail": "中华人民共和国山西省隰县"}, {"head": "午城玉屏酒", "relation": "别名", "tail": "玉屏酒"}, {"head": "午城玉屏酒", "relation": "别名", "tail": "隰县玉屏酒"}]}
 {"doc_id": "instructie-zh-661", "triples": [{"head": "牛杂面", "relation": "材料", "tail": "牛杂"}]}
@@ -560,7 +548,6 @@
 {"doc_id": "instructie-zh-666", "triples": [{"head": "鲷面", "relation": "产地", "tail": "濑户内海沿岸地区"}, {"head": "鲷面", "relation": "别名", "tail": "鲷素面"}, {"head": "鲷面", "relation": "材料", "tail": "鲷"}, {"head": "鲷面", "relation": "材料", "tail": "素面"}]}
 {"doc_id": "instructie-zh-670", "triples": [{"head": "伽倻琴", "relation": "产地", "tail": "朝鲜"}]}
 {"doc_id": "instructie-zh-671", "triples": [{"head": "中国科技网", "relation": "别名", "tail": "科技网"}, {"head": "中国科技网", "relation": "发现者或发明者", "tail": "中国科学院"}]}
-{"doc_id": "instructie-zh-672", "triples": []}
 {"doc_id": "instructie-zh-673", "triples": [{"head": "标枪肩射防空导弹", "relation": "产地", "tail": "英国"}, {"head": "标枪S-15", "relation": "产地", "tail": "英国"}, {"head": "标枪S-15", "relation": "别名", "tail": "星爆"}]}
 {"doc_id": "instructie-zh-674", "triples": [{"head": "连衣裙", "relation": "别名", "tail": "洋装"}, {"head": "连衣裙", "relation": "别名", "tail": "连身裙"}, {"head": "连衣裙", "relation": "别名", "tail": "袍衫裙"}]}
 {"doc_id": "instructie-zh-675", "triples": [{"head": "柚子茶", "relation": "产地", "tail": "韩国"}, {"head": "柚子茶", "relation": "别名", "tail": "柚子蜜"}, {"head": "柚子茶", "relation": "别名", "tail": "柚子蜜茶"}, {"head": "柚子茶", "relation": "别名", "tail": "蜂蜜柚子茶"}, {"head": "柚子茶", "relation": "材料", "tail": "蜂蜜"}, {"head": "柚子茶", "relation": "材料", "tail": "香橙"}]}
@@ -569,14 +556,10 @@
 {"doc_id": "instructie-zh-678", "triples": [{"head": "古井烧鹅", "relation": "产地", "tail": "广东新会古井镇"}, {"head": "古井烧鹅", "relation": "材料", "tail": "鹅"}]}
 {"doc_id": "instructie-zh-680", "triples": [{"head": "PSM", "relation": "产地", "tail": "苏联"}, {"head": "PSM", "relation": "制造商", "tail": "伊热夫斯克机械工厂"}, {"head": "PSM", "relation": "发现者或发明者", "tail": "苏联俄联邦仪器设计局"}]}
 {"doc_id": "instructie-zh-681", "triples": [{"head": "黑鸟", "relation": "别名", "tail": "X喷气战机"}]}
-{"doc_id": "instructie-zh-682", "triples": []}
-{"doc_id": "instructie-zh-684", "triples": []}
 {"doc_id": "instructie-zh-685", "triples": [{"head": "凯文ZP98", "relation": "产地", "tail": "捷克共和国"}, {"head": "凯文ZP98", "relation": "别名", "tail": "凯文"}, {"head": "凯文ZP98", "relation": "别名", "tail": "迷你沙漠之鹰"}, {"head": "凯文ZP98", "relation": "制造商", "tail": "马格南研究公司"}]}
 {"doc_id": "instructie-zh-686", "triples": [{"head": "MP-472“Vintuk”", "relation": "材料", "tail": "蓝色塑料"}]}
 {"doc_id": "instructie-zh-687", "triples": [{"head": "望加锡级船坞登陆舰", "relation": "产地", "tail": "韩国"}, {"head": "望加锡级船坞登陆舰", "relation": "产地", "tail": "印尼"}, {"head": "望加锡级船坞登陆舰", "relation": "发现者或发明者", "tail": "韩国大鲜造船"}]}
 {"doc_id": "instructie-zh-688", "triples": [{"head": "酚醛树脂", "relation": "别名", "tail": "电木"}]}
-{"doc_id": "instructie-zh-694", "triples": []}
-{"doc_id": "instructie-zh-696", "triples": []}
 {"doc_id": "instructie-zh-700", "triples": [{"head": "VW166两栖车", "relation": "产地", "tail": "德国"}, {"head": "VW166两栖车", "relation": "制造商", "tail": "大众汽车厂"}, {"head": "VW166两栖车", "relation": "发现者或发明者", "tail": "斐迪南·保时捷"}]}
 {"doc_id": "instructie-zh-702", "triples": [{"head": "松鼠鳜鱼", "relation": "产地", "tail": "中国"}, {"head": "松鼠鳜鱼", "relation": "别名", "tail": "松鼠桂鱼、松子桂鱼"}, {"head": "松鼠鳜鱼", "relation": "材料", "tail": "糖醋汁"}]}
 {"doc_id": "instructie-zh-704", "triples": [{"head": "栗色泽鳝", "relation": "分布", "tail": "西大西洋区"}, {"head": "栗色泽鳝", "relation": "分布", "tail": "百慕大群岛"}, {"head": "栗色泽鳝", "relation": "分布", "tail": "美国佛罗里达州南部"}, {"head": "栗色泽鳝", "relation": "分布", "tail": "巴西海域"}, {"head": "栗色泽鳝", "relation": "父级分类单元", "tail": "海鳝科"}, {"head": "鳗鲡目", "relation": "父级分类单元", "tail": "辐鳍鱼纲"}, {"head": "鯙亚目", "relation": "父级分类单元", "tail": "鳗鲡目"}, {"head": "海鳝科", "relation": "父级分类单元", "tail": "鯙亚目"}, {"head": "栗色泽鳝", "relation": "长度", "tail": "34公分"}]}
@@ -747,7 +730,6 @@
 {"doc_id": "instructie-zh-896", "triples": [{"head": "阿达尼企业", "relation": "子组织", "tail": "阿达尼丰益"}, {"head": "阿达尼企业", "relation": "子组织", "tail": "阿达尼机场控股"}, {"head": "阿达尼企业", "relation": "子组织", "tail": "阿达尼道路运输"}, {"head": "阿达尼集团", "relation": "子组织", "tail": "阿达尼企业"}]}
 {"doc_id": "instructie-zh-899", "triples": [{"head": "汉喃研究院", "relation": "位于", "tail": "河内"}, {"head": "河内", "relation": "位于", "tail": "越南"}, {"head": "汉喃研究院", "relation": "别名", "tail": "汉喃院"}]}
 {"doc_id": "instructie-zh-902", "triples": [{"head": "加拿大童军", "relation": "位于", "tail": "加拿大"}, {"head": "世界童军运动组织", "relation": "子组织", "tail": "加拿大童军"}, {"head": "加拿大童军", "relation": "成员", "tail": "5岁到26岁的男女青少年"}]}
-{"doc_id": "instructie-zh-903", "triples": []}
 {"doc_id": "instructie-zh-904", "triples": [{"head": "凯里姆沙洛姆", "relation": "位于", "tail": "艾希科尔地区"}, {"head": "艾希科尔地区", "relation": "位于", "tail": "以色列"}]}
 {"doc_id": "instructie-zh-905", "triples": [{"head": "拉基玛瓦边疆区", "relation": "位于", "tail": "联邦直辖部落地区"}, {"head": "联邦直辖部落地区", "relation": "位于", "tail": "巴基斯坦"}]}
 {"doc_id": "instructie-zh-906", "triples": [{"head": "兴都库什", "relation": "位于", "tail": "巴基斯坦"}]}
@@ -768,7 +750,6 @@
 {"doc_id": "instructie-zh-921", "triples": [{"head": "坦克边疆区", "relation": "位于", "tail": "联邦直辖部落地区"}, {"head": "联邦直辖部落地区", "relation": "位于", "tail": "巴基斯坦"}]}
 {"doc_id": "instructie-zh-922", "triples": [{"head": "义兴郡", "relation": "位于", "tail": "宜兴市"}, {"head": "江苏省", "relation": "位于", "tail": "中国"}, {"head": "宜兴市", "relation": "位于", "tail": "江苏省"}, {"head": "溧阳市", "relation": "位于", "tail": "江苏省"}]}
 {"doc_id": "instructie-zh-923", "triples": [{"head": "东河北遗址", "relation": "位于", "tail": "景台镇"}, {"head": "吉林省", "relation": "位于", "tail": "中国"}, {"head": "伊通县", "relation": "位于", "tail": "吉林省"}, {"head": "景台镇", "relation": "位于", "tail": "伊通县"}]}
-{"doc_id": "instructie-zh-924", "triples": []}
 {"doc_id": "instructie-zh-925", "triples": [{"head": "吉林省", "relation": "位于", "tail": "中国"}, {"head": "柳河县", "relation": "位于", "tail": "吉林省"}, {"head": "孤山子镇", "relation": "位于", "tail": "柳河县"}]}
 {"doc_id": "instructie-zh-926", "triples": [{"head": "阿里瓜尼", "relation": "人口", "tail": "31,572"}, {"head": "阿里瓜尼", "relation": "人口", "tail": "31,572"}, {"head": "阿里瓜尼", "relation": "位于", "tail": "马格达莱纳省"}, {"head": "马格达莱纳省", "relation": "位于", "tail": "哥伦比亚"}, {"head": "阿里瓜尼", "relation": "面积", "tail": "1,107平方公里"}]}
 {"doc_id": "instructie-zh-927", "triples": [{"head": "扫石社区", "relation": "位于", "tail": "河口镇"}, {"head": "汾水社区", "relation": "位于", "tail": "河口镇"}, {"head": "河口村", "relation": "位于", "tail": "河口镇"}, {"head": "火山村", "relation": "位于", "tail": "河口镇"}, {"head": "河下村", "relation": "位于", "tail": "河口镇"}, {"head": "寨上村", "relation": "位于", "tail": "河口镇"}, {"head": "磨石村", "relation": "位于", "tail": "河口镇"}, {"head": "耿家庄村", "relation": "位于", "tail": "河口镇"}, {"head": "大南坪村", "relation": "位于", "tail": "河口镇"}, {"head": "小南坪村", "relation": "位于", "tail": "河口镇"}, {"head": "沟底村", "relation": "位于", "tail": "河口镇"}, {"head": "神堂坪村", "relation": "位于", "tail": "河口镇"}, {"head": "解家塔村", "relation": "位于", "tail": "河口镇"}, {"head": "曹坪村", "relation": "位于", "tail": "河口镇"}, {"head": "大坡村", "relation": "位于", "tail": "河口镇"}, {"head": "石堂河村", "relation": "位于", "tail": "河口镇"}, {"head": "院家峁村", "relation": "位于", "tail": "河口镇"}, {"head": "后沟村", "relation": "位于", "tail": "河口镇"}, {"head": "栲栳村", "relation": "位于", "tail": "河口镇"}]}
@@ -797,11 +778,9 @@
 {"doc_id": "instructie-zh-950", "triples": [{"head": "马兰镇", "relation": "位于", "tail": "古交市"}, {"head": "山西省", "relation": "位于", "tail": "中华人民共和国"}, {"head": "太原市", "relation": "位于", "tail": "山西省"}, {"head": "古交市", "relation": "位于", "tail": "太原市"}]}
 {"doc_id": "instructie-zh-951", "triples": [{"head": "信浓国", "relation": "别名", "tail": "信州"}, {"head": "信浓国", "relation": "位于", "tail": "东山道"}]}
 {"doc_id": "instructie-zh-952", "triples": [{"head": "下野国", "relation": "别名", "tail": "野州"}, {"head": "下野国", "relation": "位于", "tail": "东山道"}, {"head": "东山道", "relation": "位于", "tail": "日本"}]}
-{"doc_id": "instructie-zh-953", "triples": []}
 {"doc_id": "instructie-zh-954", "triples": [{"head": "娘庙山遗址", "relation": "位于", "tail": "娘庙山村"}, {"head": "吉林省", "relation": "位于", "tail": "中国"}, {"head": "伊通县", "relation": "位于", "tail": "吉林省"}, {"head": "景台镇", "relation": "位于", "tail": "伊通县"}, {"head": "娘庙山村", "relation": "位于", "tail": "景台镇"}]}
 {"doc_id": "instructie-zh-955", "triples": [{"head": "康塞普西翁火山", "relation": "位于", "tail": "尼加拉瓜"}, {"head": "康塞普西翁火山", "relation": "位于", "tail": "奥梅特佩岛"}, {"head": "尼加拉瓜", "relation": "位于", "tail": "中美洲"}, {"head": "奥梅特佩岛", "relation": "位于", "tail": "尼加拉瓜湖"}]}
 {"doc_id": "instructie-zh-956", "triples": [{"head": "苏州高铁新城", "relation": "位于", "tail": "相城区"}, {"head": "江苏省", "relation": "位于", "tail": "中国"}, {"head": "苏州市", "relation": "位于", "tail": "江苏省"}, {"head": "相城区", "relation": "位于", "tail": "苏州市"}, {"head": "苏州高铁新城", "relation": "面积", "tail": "28.52平方公里"}]}
-{"doc_id": "instructie-zh-957", "triples": []}
 {"doc_id": "instructie-zh-958", "triples": [{"head": "莱西", "relation": "人口", "tail": "42,393人"}, {"head": "莱西", "relation": "人口", "tail": "42,393人"}, {"head": "莱西", "relation": "位于", "tail": "奥林匹亚"}, {"head": "华盛顿州", "relation": "位于", "tail": "美国"}, {"head": "瑟斯顿郡", "relation": "位于", "tail": "华盛顿州"}, {"head": "奥林匹亚", "relation": "位于", "tail": "华盛顿州"}]}
 {"doc_id": "instructie-zh-959", "triples": [{"head": "温德凯申岛", "relation": "位于", "tail": "大西洋"}, {"head": "温德凯申岛", "relation": "面积", "tail": "5平方公里"}]}
 {"doc_id": "instructie-zh-960", "triples": [{"head": "托卢", "relation": "人口", "tail": "27,957"}, {"head": "托卢", "relation": "位于", "tail": "苏克雷省"}, {"head": "苏克雷省", "relation": "位于", "tail": "哥伦比亚"}, {"head": "托卢", "relation": "面积", "tail": "500平方公里"}]}

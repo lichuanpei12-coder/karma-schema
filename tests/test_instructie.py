@@ -220,10 +220,11 @@ class ParagraphTaskTest(unittest.TestCase):
         split = read_json(DATA/"splits.json")
         with (DATA/"gold.jsonl").open(encoding="utf-8") as stream:
             gold = {r["doc_id"]: r["triples"] for r in map(json.loads, stream)}
-        self.assertEqual(len(docs), 847)
+        self.assertEqual(len(docs), 826)
         self.assertEqual(set(gold), {d["doc_id"] for d in docs})
         self.assertEqual(sum(map(len, gold.values())), 3641)
-        self.assertEqual(sum(not facts for facts in gold.values()), 21)
+        self.assertTrue(all(gold.values()))
+        self.assertEqual((len(split["dev"]), len(split["holdout"])), (166, 660))
         self.assertCountEqual(split["dev"] + split["holdout"], gold.keys())
         texts = {d["doc_id"]: d["text"] for d in docs}
         self.assertFalse({texts[k] for k in split["dev"]} & {texts[k] for k in split["holdout"]})

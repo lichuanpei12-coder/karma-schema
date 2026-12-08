@@ -2,7 +2,7 @@
 
 ## InstructIE 中文整段抽取
 
-`--task instructie` 读取[清洗后的输入](data/instructie_zh/documents.json)，按给定主题载入[官方规则快照](data/instructie_zh/schema.json)。847 篇包含 3,641 条人工三元组，开发集 169 篇、留出集 678 篇。整篇剔除了包含表外关系的样本。推理只读取输入和主题规则；人工答案仅用于离线评分。每篇按整段处理，不要求给三元组指定源句。数据来源、ID 和清洗规则见[实施计划](docs/InstructIE中文Schema抽取实施计划.md)。
+`--task instructie` 读取[清洗后的输入](data/instructie_zh/documents.json)，按给定主题载入[官方规则快照](data/instructie_zh/schema.json)。826 篇包含 3,641 条人工三元组，开发集 166 篇、留出集 660 篇。原始 1,002 篇中，155 篇含表外关系，另有 21 篇人工标注为空，均整篇剔除。推理只读取输入和主题规则；人工答案仅用于离线评分。每篇按整段处理，不要求给三元组指定源句。数据来源、ID 和清洗规则见[实施计划](docs/InstructIE中文Schema抽取实施计划.md)。
 
 配置现有模型 API 后，在仓库根目录执行。下面用开发侧的一篇示例分别生成基线和运行修订。每次运行选择新的空输出目录。
 

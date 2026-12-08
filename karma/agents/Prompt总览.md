@@ -2,7 +2,7 @@
 
 导出时 Git HEAD：`0d3ca4365ef437f249e421fa7f00545408e5003b`。文档内容取自导出时的工作区，文件哈希见导出核验 JSON。
 
-InstructIE 整段模式由独立入口选择，按主题规则抽取与修订。[InstructIE 完整 Prompt](instructie/InstructIE_完整Prompt.md)。以下路线说明适用于默认的开放抽取模式。
+InstructIE 整段模式由独立入口选择。修订时对照编号基线生成诊断，编辑步骤传递已执行修改记录；候选复核支持单独跳过。[InstructIE 完整 Prompt](instructie/InstructIE_完整Prompt.md)。以下路线说明适用于默认的开放抽取模式。
 
 ## 当前运行的prompt是否唯一
 

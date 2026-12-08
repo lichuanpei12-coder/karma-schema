@@ -57,7 +57,8 @@ def score(manifest_path, gold_path, *, dump_errors=False):
     errors = []
     deltas = defaultdict(Counter)
     empty_replacements = 0
-    stages = ["initial", "baseline"]
+    revision_seconds = {}
+    stages = ["initial", "baseline"] if manifest.get("has_initial", True) else ["baseline"]
     if manifest["stage"] != "baseline":
         stages.extend(["after_add", "after_replace", "after_remove", "final"])
     for row in records:
@@ -66,6 +67,9 @@ def score(manifest_path, gold_path, *, dump_errors=False):
         if key != row["doc_id"] or doc["cate"] != row["cate"] or doc["status"] != "ok" or row["status"] != "ok":
             raise ValueError("Invalid or mismatched document artifact")
         target = gold[key]
+        if manifest["stage"] != "baseline":
+            revision_seconds[key] = sum(call.get("elapsed", 0) for call in doc["audit"].get("calls", [])
+                                        if call["stage"] in ("revise_entities", "add", "replace", "remove"))
         base = fact_set(doc["stages"]["baseline"])
         empty_replacements += sum(r.get("item", {}).get("new_triples") == []
                                   for r in doc["audit"].get("replace", {}).get("rejected", []))
@@ -101,7 +105,8 @@ def score(manifest_path, gold_path, *, dump_errors=False):
             "baseline_sha256": manifest["baseline_sha256"], "config": manifest["config"],
             "stages": {s: metrics(c) for s, c in totals.items()},
             "topics": {t: {s: metrics(c) for s, c in group.items()} for t, group in topics.items()},
-            "edits": edits, "stage_deltas": dict(deltas), "rejected_empty_replace": empty_replacements}
+            "edits": edits, "stage_deltas": dict(deltas), "rejected_empty_replace": empty_replacements,
+            "candidate_and_edit_seconds": revision_seconds}
 
 
 if __name__ == "__main__":

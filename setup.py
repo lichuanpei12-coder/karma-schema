@@ -45,6 +45,7 @@ setup(
     python_requires=">=3.8",
     install_requires=[
         "openai>=1.0.0",
+        "filelock>=3.12",
         "PyPDF2>=3.0.0",
         "typing-extensions>=4.0.0",
     ],

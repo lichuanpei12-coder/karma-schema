@@ -175,6 +175,9 @@ Examples:
     parser.add_argument('--doc-ids', nargs='+', help='Select document IDs from the source JSON or baseline package')
 
     parser.add_argument('--task', choices=('open', 'instructie'), default='open')
+    parser.add_argument('--skip-revise-entities', action='store_true', help='Use frozen candidates during feedback')
+    parser.add_argument('--reuse-compare', help='Reuse diagnoses from a matching complete InstructIE manifest')
+    parser.add_argument('--resume', action='store_true', help='Continue a matching InstructIE run')
     parser.add_argument('--schema', help='Chinese InstructIE schema JSON (revise otherwise uses frozen schema)')
     parser.add_argument('--subset', choices=('dev', 'holdout'), help='Select IDs from a prepared InstructIE split')
     parser.add_argument('--splits', help='InstructIE split ID file, defaults to the shipped splits.json')
@@ -208,19 +211,20 @@ Examples:
                 if ids and not set(ids).issubset(selected):
                     raise ValueError('Selected IDs are outside the requested subset')
                 ids = ids or selected
-            with OpenAI(api_key=args.api_key, base_url=active_api['base_url']) as client:
+            with OpenAI(api_key=args.api_key, base_url=active_api['base_url'], max_retries=0) as client:
                 agent = InstructIEAgent(client, args.model)
                 agent.api_mode = active_api['api_mode']
                 info = run(agent, source=args.input or DATA / 'documents.json', output=args.output_dir,
                            stage=args.stage, baseline=args.baseline, schema_path=args.schema,
-                           doc_ids=ids, limit=args.limit, threshold=args.integration_threshold)
+                           doc_ids=ids, limit=args.limit, threshold=args.integration_threshold, resume=args.resume,
+                           skip_review=args.skip_revise_entities, compare_manifest=args.reuse_compare)
             print(f"InstructIE {args.stage}: {len(info['documents'])} documents, complete={info['complete']}")
             print(Path(args.output_dir) / '_run_manifest.json')
             return 0 if info['complete'] else 1
         except (ValueError, OSError, KeyError, TypeError) as exc:
             print(f'InstructIE error: {exc}')
             return 1
-    if args.schema or args.subset or args.splits:
+    if args.skip_revise_entities or args.reuse_compare or args.resume or args.schema or args.subset or args.splits:
         parser.error('--schema, --subset and --splits require --task instructie')
     args.input = args.input or 'data/benchie-main/11.13 input/benchie_zh_time_place_80.json'
     args.feedback_scope = args.feedback_scope or 'sentence'

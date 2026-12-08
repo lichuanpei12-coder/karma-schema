@@ -1,6 +1,6 @@
 # InstructIE 整段模式完整 Prompt
 
-适用于 --task instructie。基线先抽候选，再直接抽三元组。候选初抽的规则块仅含主题与候选类型，输出须为一层实体名或原文值字符串数组。修订从重建开始，基线为空时跳过重建并使用空文本。修订轮的候选复核在对比之后调用。以下是源码模板，实际请求在每篇 audit.calls 中。
+适用于 --task instructie。基线先抽候选，再直接抽三元组。候选初抽的规则块仅含主题与候选类型，输出须为一层实体名或原文值字符串数组。修订从重建开始，基线为空时跳过重建并使用空文本。修订轮的候选复核在对比之后调用；--skip-revise-entities 直接使用冻结候选。--reuse-compare 从同一基线的运行复用重建与诊断，跳过对应调用。--resume 跳过已完成文档，已冻结的初抽也不重复。以下是源码模板，实际请求在每篇 audit.calls 中。
 
 ## entities
 
@@ -49,7 +49,7 @@ System 来自 [agent.py 第 12 行](agent.py#L12)、[阶段规则](agent.py#L17)
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
-只表达给定三元组的内容，保留配对和方向，合成一段通顺中文。返回 {"text":"重建文本"}。
+按给定三元组逐条覆盖事实，保留每对主体、客体和关系方向，合成一段通顺中文，不补背景。返回 {"text":"重建文本"}。
 ```
 
 User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L17) 组装。
@@ -68,7 +68,7 @@ System 来自 [agent.py 第 12 行](agent.py#L12)、[阶段规则](agent.py#L18)
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
-按主题规则比较原文、重建文本和实际三元组。区分漏抽、无依据或配对错误、仅重建出错、范围外。忽略同义改写。每条说明给出涉及的配对和原文证据。只返回含以下四个字段的 JSON 对象，四个字段都必须出现。每个字段的值是字符串数组，该类没有差异时填 []。全部为空时返回 {"漏抽":[],"错误配对":[],"重建错误":[],"范围外":[]}。
+对照原文、重建文本与编号基线逐项检查。逐对检查原文中有依据的关系是否已经覆盖，同时核对已有配对的关系语义、指称和方向。例如 A—父母—B 表示 B 是 A 的一位家长。原文分别表达两层地点关系时分开检查，不能从复合专名猜测所在地。官方类型名仅作角色参考，单凭名称不贴切不足以推翻原文支持的配对。同义改写无需报告。只返回这一固定结构 {"漏抽":[],"错误配对":[],"重建错误":[],"范围外":[]}。键名逐字复制，不添加“条目”等字；各值为数组，无差异填 []。漏抽条目用 {"relation":"主题关系名","head":"主体","tail":"客体","evidence":"原文依据"}，不确定的端点可填空字符串。错误配对条目用 {"baseline_index":0,"triple":{"head":"主体","relation":"关系","tail":"客体"},"issue":"具体问题","evidence":"有关原文片段","suggestion":"修正建议"}。重建错误只指原三元组正确而重建表达有误，条目为 {"baseline_index":0,"triple":{"head":"主体","relation":"关系","tail":"客体"},"note":"重建偏差"}。两类编号从 0 开始，逐字复制对应基线三元组。范围外仅列无关原文片段说明字符串。
 ```
 
 User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L18) 组装。
@@ -83,8 +83,8 @@ User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L18) 组�
 重建
 {json.dumps(data['重建'], ensure_ascii=False)}
 
-三元组
-{json.dumps(data['三元组'], ensure_ascii=False)}
+编号基线三元组
+{json.dumps(data['编号基线三元组'], ensure_ascii=False)}
 ```
 
 ## revise_entities
@@ -93,7 +93,7 @@ System 来自 [agent.py 第 12 行](agent.py#L12)、[阶段规则](agent.py#L19)
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
-结合整段、候选、当前三元组与差异复核漏掉或误认的候选。返回完整的候选字符串数组。
+结合原文与漏抽、错配的具体证据，补回被粘连的实体、缺失数值或其他遗漏，纠正误认。返回完整候选字符串数组；没有候选返回 []。
 ```
 
 User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L19) 组装。
@@ -121,7 +121,7 @@ System 来自 [agent.py 第 12 行](agent.py#L12)、[阶段规则](agent.py#L20)
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
-补充原文支持且集合中缺失的独立配对。不得因重建漏说而重复添加；已有条目的纠错交给替换步骤。返回 {"add":[{"head":"主体","relation":"规则中的关系名","tail":"客体","reason":"原文依据"}]}。无操作给空数组。
+逐对检查原文，参考诊断和当前列表，仅补入缺失且有证据的独立配对。关系名必须属于本主题。已有配对的纠错或拆分留给 replace。重建漏说已有事实时返回 {"add":[]}。若原文明示青云市属于北辰国且集合缺此项，可返回 {"add":[{"head":"青云市","relation":"位于","tail":"北辰国","reason":"原文明确给出两地归属"}]}。专名里出现地名不足以推导位置。
 ```
 
 User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L20) 组装。
@@ -141,6 +141,9 @@ User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L20) 组�
 
 当前编号三元组
 {json.dumps(data['当前编号三元组'], ensure_ascii=False)}
+
+已执行修改记录
+{json.dumps(data['已执行修改记录'], ensure_ascii=False)}
 ```
 
 ## replace
@@ -149,7 +152,7 @@ System 来自 [agent.py 第 12 行](agent.py#L12)、[阶段规则](agent.py#L21)
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
-依本次编号修正错误主体、关系、客体或方向。保留其他合法配对。返回 {"replace":[{"index":0,"new_triples":[{"head":"主体","relation":"规则中的关系名","tail":"客体"}],"reason":"原文依据"}]}。无操作给空数组。
+依原文对现有错误配对纠错或拆分，逐条确认主题关系、关系方向及两端。类型标签仅供参考，单凭类型名称不贴切不足以否定有依据的配对。若原文明确给出清风阁位于青云市及青云市属于北辰国，可把粘连地点拆为两条；每条都要有原文依据。当前编号可能已与基线不同。index 用本步编号，before 逐字复制该编号的 head、relation、tail。返回 {"replace":[{"index":0,"before":{"head":"甲","relation":"父母","tail":"乙"},"new_triples":[{"head":"乙","relation":"父母","tail":"甲"}],"reason":"原文明示甲是乙的父亲"}]}。每个 new_triples 至少一条，纯删除留给 remove，无可替换项返回 {"replace":[]}。
 ```
 
 User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L21) 组装。
@@ -169,6 +172,9 @@ User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L21) 组�
 
 当前编号三元组
 {json.dumps(data['当前编号三元组'], ensure_ascii=False)}
+
+已执行修改记录
+{json.dumps(data['已执行修改记录'], ensure_ascii=False)}
 ```
 
 ## remove
@@ -177,7 +183,7 @@ System 来自 [agent.py 第 12 行](agent.py#L12)、[阶段规则](agent.py#L22)
 
 ```text
 你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
-按本次编号删除无依据、错误或重复配对。相同关系可有多个客体；不得仅因词面重合而删除。返回 {"remove":[{"index":0,"keep_index":null,"reason":"删除依据"}]}。去重时 keep_index 填保留项的当前编号，独立删除填 null。无操作给空数组。
+依据原文、当前列表和已执行修改记录，删除无依据、未修复的错误或语义完全重复的配对。历史理由供核对，若前序修改确有错仍可删除。类型名称不贴切不能单独作为删除依据。多客体和有证据的两级位置分别保留。index 和 keep_index 只用本步编号，before 和 keep_triple 逐字复制对应三元组的三个字段。返回 {"remove":[{"index":1,"before":{"head":"甲","relation":"别名","tail":"乙"},"keep_index":0,"keep_triple":{"head":"甲","relation":"别名","tail":"乙"},"reason":"两条相同"}]}。独立删除时 keep_index 和 keep_triple 均为 null；无操作返回 {"remove":[]}。
 ```
 
 User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L22) 组装。
@@ -197,4 +203,7 @@ User 按 [agent.py 第 32 行](agent.py#L32)、[输入字段](agent.py#L22) 组�
 
 当前编号三元组
 {json.dumps(data['当前编号三元组'], ensure_ascii=False)}
+
+已执行修改记录
+{json.dumps(data['已执行修改记录'], ensure_ascii=False)}
 ```

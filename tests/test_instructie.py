@@ -57,9 +57,9 @@ class ParagraphTaskTest(unittest.TestCase):
         elif stage == "add":
             value = {"add": [dict(WRONG, reason="补录"), dict(FACT, relation="表外", reason="应拒绝")]}
         elif stage == "replace":
-            value = {"replace": [{"index": 2, "new_triples": [OPENED], "reason": "修订日期"}]}
+            value = {"replace": [{"index": 2, "before": WRONG, "new_triples": [OPENED], "reason": "修订日期"}]}
         else:
-            value = {"remove": [{"index": 1, "keep_index": None, "reason": "缺乏依据"}]}
+            value = {"remove": [{"index": 1, "before": EXTRA, "keep_index": None, "reason": "缺乏依据"}]}
         return json.dumps(value, ensure_ascii=False), 0, 0, 0
 
     def test_full_and_frozen_replay(self):
@@ -118,7 +118,8 @@ class ParagraphTaskTest(unittest.TestCase):
         self.assertIn("耗时 1.25s，输入 75 / 输出 4", console.getvalue())
         self.assertIn("响应解析失败，调用耗时 0.50s", console.getvalue())
         with redirect_stdout(console), patch.object(self.agent, "_make_llm_call", side_effect=RuntimeError("offline")), patch(
-                "karma.agents.instructie.agent.time.perf_counter", side_effect=[10, 12.5]):
+                "karma.agents.instructie.agent.time") as clock:
+            clock.perf_counter.side_effect = [10, 12.5]
             info = run(self.agent, source=self.source, output=self.root/"provider", limit=1)
         self.assertFalse(info["complete"])
         failed = read_json(self.root/"provider/documents/0.json")["audit"]["calls"][0]
@@ -136,7 +137,8 @@ class ParagraphTaskTest(unittest.TestCase):
                     self.agent.process("entities", rules, data)
                 request.assert_called_once()
                 self.assertEqual(self.agent.calls[-1]["status"], "invalid_response")
-        for raw, expected in [('[]', []), ('["甲站","乙区"]', ["甲站", "乙区"])]:
+        for raw, expected in [('[]', []), ('["甲站","乙区"]', ["甲站", "乙区"]),
+                              ('```json\n["甲站"]\n```', ["甲站"])]:
             with patch.object(self.agent, "_make_llm_call", return_value=(raw, 1, 1, 0.1)) as request:
                 self.assertEqual(self.agent.process("entities", rules, data), expected)
                 request.assert_called_once()
@@ -213,6 +215,69 @@ class ParagraphTaskTest(unittest.TestCase):
         self.assertEqual([s for s, _ in self.requests], ["entities", "extract"])
         self.assertEqual(self.requests[-1][1]["候选"], ["甲站", "乙区", "周一"])
         self.assertEqual(self.requests[-1][1]["原文"], TEXT)
+
+    def test_resume_keeps_frozen_initial_and_completed_documents(self):
+        def interrupted(user, *, system_prompt, **kwargs):
+            if self.agent.doc_id == "b" and system_prompt.endswith(TASKS["compare"][0]):
+                raise KeyboardInterrupt
+            return self.respond(user, system_prompt=system_prompt, **kwargs)
+        out = self.root/"resume"
+        with patch.object(self.agent, "_make_llm_call", side_effect=interrupted), self.assertRaises(KeyboardInterrupt):
+            run(self.agent, source=self.source, output=out)
+        self.requests.clear()
+        with patch.object(self.agent, "_make_llm_call", side_effect=self.respond):
+            info = run(self.agent, source=self.source, output=out, resume=True)
+        self.assertTrue(info["complete"])
+        self.assertEqual([row["doc_id"] for row in read_json(out/"baseline.json")["documents"]], ["a", "b"])
+        self.assertFalse(any(stage in ("entities", "extract") for stage, _ in self.requests))
+        self.assertTrue(all(data["主题规则"]["主题"] == "建筑" for _, data in self.requests))
+        changed = read_json(self.source)
+        changed["documents"][0]["text"] += "改"
+        self.source.write_text(json.dumps(changed))
+        with self.assertRaisesRegex(ValueError, "Resume"):
+            run(self.agent, source=self.source, output=out, resume=True)
+
+    def test_ablation_replays_comparison_and_stage_deltas(self):
+        out = self.root/"control"
+        with patch.object(self.agent, "_make_llm_call", side_effect=self.respond):
+            run(self.agent, source=self.source, output=out, limit=1)
+            self.requests.clear()
+            other = self.root/"ablation"
+            info = run(self.agent, source=None, output=other, stage="revise", baseline=out/"baseline.json",
+                       compare_manifest=out/"_run_manifest.json", skip_review=True)
+        self.assertTrue(info["complete"], info)
+        self.assertEqual([s for s, _ in self.requests], ["add", "replace", "remove"])
+        self.assertEqual(len(self.requests[-1][1]["已执行修改记录"]), 2)
+        self.assertEqual(read_json(other/"documents/0.json")["audit"]["differences"],
+                         read_json(out/"documents/0.json")["audit"]["differences"])
+        gold = self.root/"gold.jsonl"
+        gold.write_text(json.dumps({"doc_id": "a", "triples": [FACT, OPENED]}))
+        result = evaluate_instructie.score(other/"_run_manifest.json", gold)
+        self.assertEqual(result["stage_deltas"]["baseline_to_final"]["added_tp"], 1)
+        self.assertEqual(result["stage_deltas"]["baseline_to_final"]["added_fp"], 0)
+        self.assertEqual(result["stage_deltas"]["after_add"]["added_fp"], 1)
+
+    def test_save_package_fallback_never_overwrites(self):
+        from karma.core.instructie import save_package
+        path = self.root/"published.json"
+        with patch("os.link", side_effect=PermissionError(13, "hard links disabled")):
+            save_package(path, {"version": 1})
+            with self.assertRaises(FileExistsError):
+                save_package(path, {"version": 2})
+        self.assertEqual(read_json(path)["version"], 1)
+
+    def test_current_target_mismatch_is_not_applied(self):
+        def wrong_target(user, *, system_prompt, **kwargs):
+            if system_prompt.endswith(TASKS["remove"][0]):
+                return json.dumps({"remove": [{"index": 1, "before": FACT, "keep_index": None,
+                                                "reason": "编号已变化"}]}), 0, 0, 0
+            return self.respond(user, system_prompt=system_prompt, **kwargs)
+        out = self.root/"index"
+        with patch.object(self.agent, "_make_llm_call", side_effect=wrong_target):
+            run(self.agent, source=self.source, output=out, limit=1)
+        audit = read_json(out/"documents/0.json")["audit"]
+        self.assertEqual(audit["remove"]["status"], "rejected_batch")
+        self.assertIn("current index", audit["remove"]["rejected"][0]["reason"])
 
     def test_shipped_data_and_splits(self):
         docs = documents_from(DATA/"documents.json")

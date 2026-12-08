@@ -41,7 +41,11 @@ def _triple(item, stage, sentences):
                            source_sentence_ids=list(ids))
 
 
-def apply_operations(stage, triples, reply, sentences, *, make_triple=_triple):
+def _spo(triple):
+    return {key: getattr(triple, key) for key in ('head', 'relation', 'tail')}
+
+
+def apply_operations(stage, triples, reply, sentences, *, make_triple=_triple, verify_targets=False):
     """Apply operations to a single input snapshot; indexed edits commit together."""
     current = copy.deepcopy(triples)
     kinds = ('replace', 'remove', 'add')
@@ -55,6 +59,8 @@ def apply_operations(stage, triples, reply, sentences, *, make_triple=_triple):
                 prepared.append((kind, op, None, [make_triple(op, stage, sentences)]))
             else:
                 index = _index(op.get('index'), len(current))
+                if verify_targets and op.get('before') != _spo(current[index]):
+                    raise ValueError('before does not match the current index')
                 if index in targets:
                     raise ValueError('Multiple operations target the same index')
                 targets.add(index)
@@ -69,6 +75,8 @@ def apply_operations(stage, triples, reply, sentences, *, make_triple=_triple):
                     keep = op['keep_index']
                     if keep is not None:
                         keep = _index(keep, len(current))
+                        if verify_targets and op.get('keep_triple') != _spo(current[keep]):
+                            raise ValueError('keep_triple does not match the current keep_index')
                     if keep == index:
                         raise ValueError('Cannot keep the deleted triple itself')
                     prepared.append((kind, op, index, keep))

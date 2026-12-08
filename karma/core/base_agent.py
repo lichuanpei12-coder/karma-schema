@@ -94,6 +94,7 @@ class BaseAgent(ABC):
         pass
 
     # 429/5xx 重试配置
+    retry_chat_errors = True
     LLM_BACKOFF_MAX = 30.0
     LLM_BACKOFF_BASE = 2.0  # 首次退避秒数，每次 ×2：2,4,8,16,30,30…
 
@@ -186,6 +187,8 @@ class BaseAgent(ABC):
                 return content, prompt_tokens, completion_tokens, processing_time
 
             except (httpx.HTTPStatusError, httpx.RequestError) as exc:
+                if not self.retry_chat_errors:
+                    raise
                 response = getattr(exc, 'response', None)
                 status = getattr(response, 'status_code', None)
                 # Keep the original 429/5xx/network retry conditions.

@@ -26,12 +26,20 @@ def metrics(count):
             "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0}
 
 
-def score(manifest_path, gold_path):
+def edit_sets(before, after, target):
+    added, removed = after - before, before - after
+    return {"added_tp": sorted(added & target), "added_fp": sorted(added - target),
+            "removed_tp": sorted(removed & target), "removed_fp": sorted(removed - target)}
+
+
+def score(manifest_path, gold_path, *, dump_errors=False):
     manifest_path = Path(manifest_path)
     manifest = read_json(manifest_path)
     if manifest.get("format") != "instructie_run_v1" or not manifest["complete"]:
         raise ValueError("Scoring requires a complete InstructIE run. See document errors in the manifest.")
     selected = manifest["selected_ids"]
+    if dump_errors and not set(selected).issubset(read_json(DATA/"splits.json")["dev"]):
+        raise ValueError("--dump-errors requires exclusively development documents")
     records = manifest["documents"]
     if not selected or len(set(selected)) != len(selected) or [r["doc_id"] for r in records] != selected:
         raise ValueError("Duplicate, missing or misordered run documents")
@@ -46,6 +54,9 @@ def score(manifest_path, gold_path):
     totals = defaultdict(Counter)
     topics = defaultdict(lambda: defaultdict(Counter))
     edits = []
+    errors = []
+    deltas = defaultdict(Counter)
+    empty_replacements = 0
     stages = ["initial", "baseline"]
     if manifest["stage"] != "baseline":
         stages.extend(["after_add", "after_replace", "after_remove", "final"])
@@ -55,6 +66,9 @@ def score(manifest_path, gold_path):
         if key != row["doc_id"] or doc["cate"] != row["cate"] or doc["status"] != "ok" or row["status"] != "ok":
             raise ValueError("Invalid or mismatched document artifact")
         target = gold[key]
+        base = fact_set(doc["stages"]["baseline"])
+        empty_replacements += sum(r.get("item", {}).get("new_triples") == []
+                                  for r in doc["audit"].get("replace", {}).get("rejected", []))
         previous = set()
         for stage in stages:
             raw = doc["stages"][stage]
@@ -64,17 +78,30 @@ def score(manifest_path, gold_path):
                           empty_gold_with_predictions=int(not target and bool(pred)))
             totals[stage].update(counts)
             topics[doc["cate"]][stage].update(counts)
-            if stage not in ("initial", "baseline") and pred != previous:
-                added, removed = pred - previous, previous - pred
-                edits.append({"doc_id": key, "stage": stage, "added_tp": sorted(added & target),
-                              "added_fp": sorted(added - target), "removed_tp": sorted(removed & target),
-                              "removed_fp": sorted(removed - target)})
+            if stage not in ("initial", "baseline"):
+                changes = edit_sets(previous, pred, target)
+                deltas[stage].update({k: len(v) for k, v in changes.items()})
+                if pred != previous:
+                    edits.append({"doc_id": key, "stage": stage, **changes})
+                if stage == "final":
+                    endpoint = edit_sets(base, pred, target)
+                    deltas["baseline_to_final"].update({k: len(v) for k, v in endpoint.items()})
+            if dump_errors and stage in ("baseline", "final"):
+                errors.append({"doc_id": key, "cate": doc["cate"], "stage": stage,
+                               "fp": sorted(pred-target), "fn": sorted(target-pred)})
             previous = pred
+    for name, counts in deltas.items():
+        stop = "final" if name == "baseline_to_final" else name
+        start = "baseline" if name == "baseline_to_final" else stages[stages.index(stop)-1]
+        old, new = metrics(totals[start]), metrics(totals[stop])
+        counts.update({"delta_"+k: new[k]-old[k] for k in ("tp", "fp", "fn", "f1")})
+    if dump_errors:
+        write_json(manifest_path.with_name("error_cases.json"), {"cases": errors, "edits": edits})
     return {"scored_documents": len(selected), "available_gold_documents": len(gold),
             "baseline_sha256": manifest["baseline_sha256"], "config": manifest["config"],
             "stages": {s: metrics(c) for s, c in totals.items()},
             "topics": {t: {s: metrics(c) for s, c in group.items()} for t, group in topics.items()},
-            "edits": edits}
+            "edits": edits, "stage_deltas": dict(deltas), "rejected_empty_replace": empty_replacements}
 
 
 if __name__ == "__main__":
@@ -82,7 +109,8 @@ if __name__ == "__main__":
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--gold", type=Path, default=DATA / "gold.jsonl")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--dump-errors", action="store_true", help="Write error_cases.json for development IDs")
     args = parser.parse_args()
-    report = score(args.manifest, args.gold)
+    report = score(args.manifest, args.gold, dump_errors=args.dump_errors)
     write_json(args.output or args.manifest.with_name("scores.json"), report)
     print(json.dumps(report["stages"], ensure_ascii=False, indent=2))

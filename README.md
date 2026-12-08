@@ -4,6 +4,8 @@
 
 `--task instructie` 读取[清洗后的输入](data/instructie_zh/documents.json)，按给定主题载入[官方规则快照](data/instructie_zh/schema.json)。826 篇包含 3,641 条人工三元组，开发集 166 篇、留出集 660 篇。原始 1,002 篇中，155 篇含表外关系，另有 21 篇人工标注为空，均整篇剔除。推理只读取输入和主题规则；人工答案仅用于离线评分。每篇按整段处理，不要求给三元组指定源句。数据来源、ID 和清洗规则见[实施计划](docs/InstructIE中文Schema抽取实施计划.md)。
 
+另有[事件、生物、人物、地理地区四主题子集](data/instructie_zh/subsets/four_topics_80_each/README.md)，按清洗集顺序每个主题取前 80 篇，共 320 篇。
+
 配置现有模型 API 后，在仓库根目录执行。下面用开发侧的一篇示例分别生成基线和运行修订。每次运行选择新的空输出目录。
 
 本机已验证的 ModelArts 模型为 `deepseek-v4.1-flash-1017`，可在下面前两条命令中追加 `--model deepseek-v4.1-flash-1017`。此次试跑对 `api.modelarts-maas.com` 使用直连。若使用同一网络环境，可在当前 PowerShell 会话执行 `$env:NO_PROXY = "$env:NO_PROXY,api.modelarts-maas.com"`。开发样本 `instructie-zh-0` 的 9 个阶段调用成功，基线与最终结果均为 TP=1、FP=1、FN=2。模型将嵌套地名抽成一个客体，人工标注给出两层“位于”。这项记录用于核验运行与评分链路，全量效果需单独测量。

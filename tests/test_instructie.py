@@ -143,7 +143,7 @@ class ParagraphTaskTest(unittest.TestCase):
                 self.assertEqual(self.agent.process("entities", rules, data), expected)
                 request.assert_called_once()
                 scope = json.loads(request.call_args.args[0].split("\n\n")[0].split("\n", 1)[1])
-                self.assertEqual(set(scope), {"主题", "候选类型"})
+                self.assertEqual(set(scope), {"主题", "关系名", "候选类型"})
 
     def test_api_errors_retry_same_request_until_success_or_interrupt(self):
         rules = rules_for(read_json(DATA/"schema.json"), "运输")

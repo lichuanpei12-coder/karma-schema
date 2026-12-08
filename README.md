@@ -22,6 +22,21 @@ InstructIE 每次请求都会在控制台显示文档 ID、该篇内的调用序
 
 在 InstructIE 模式，两种接口遇到密钥或权限错误（401、403）、模型或接口不存在（404）时，控制台立即报错并结束整次运行。服务以 400 或 422 明确报告密钥无效或模型不存在时也会停止。网络中断、限流（429）和服务端临时故障（5xx）会持续重试，按 Ctrl+C 可中止。模型已返回文本但候选格式不合要求时，该篇记为失败，原始回复保存在审计中。
 
+### 续跑、反馈对照与评分
+
+中断后对原命令追加 `--resume` 并使用同一输出目录。程序核对原文、所选 ID、模型、规则、阈值、代码和 Prompt，修订轮还核对基线摘要。已完成的样本直接复用；若完整流程已写入该篇初抽，恢复时沿用其候选和三元组。续跑支持本版本生成的检查点。历史冻结的 `baseline.json` 可以直接作为新修订的输入。
+
+同一份开发集冻结基线可以运行两组修订。A 组复核候选，B 组直接使用基线候选，并复用 A 组已经产生的重建和 Compare 诊断。两组使用相同的模型、基线文件和选中 ID。以下命令假定已有开发集基线 `output/ie-base/baseline.json`，实际运行时可在模型调用命令追加同一个 `--model` 参数。
+
+```shell
+python main.py --task instructie --stage revise --subset dev --baseline output/ie-base/baseline.json --output-dir output/review-a
+python main.py --task instructie --stage revise --subset dev --baseline output/ie-base/baseline.json --reuse-compare output/review-a/_run_manifest.json --skip-revise-entities --output-dir output/review-b
+python evaluate_instructie.py --manifest output/review-a/_run_manifest.json --dump-errors
+python evaluate_instructie.py --manifest output/review-b/_run_manifest.json --dump-errors
+```
+
+`scores.json` 的 `stage_deltas` 同时报告找回、误增、误删和清理的数量，以及严格 micro-F1 的差值。`baseline_to_final` 直接比较每篇两端的事实集合。`rejected_empty_replace` 计数被拒绝的空替换提议；`candidate_and_edit_seconds` 是每篇候选复核与三步编辑的模型调用耗时之和，可用于 A/B 比较。开发集可另存 `error_cases.json` 查看逐篇 FP、FN 和编辑。第一轮 Prompt 改进单独执行 `--stage baseline`，在相同 ID 上比较基线分数；留出集用于配置冻结后的评测。
+
 ## 默认开放抽取模式
 
 本仓库以 KARMA 的开放抽取版本为起点。省略任务参数或指定 `--task open` 时使用原有流程。保留文件、旧版来源及逐文件省略项见[迁移清单](docs/迁移清单.md)。

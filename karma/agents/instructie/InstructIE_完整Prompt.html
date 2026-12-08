@@ -30,11 +30,11 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 <a class="" href="#section-6">add</a>
 <a class="" href="#section-7">replace</a>
 <a class="" href="#section-8">remove</a></aside><main><a href="InstructIE_%E5%AE%8C%E6%95%B4Prompt.md">Markdown原文</a><h1 id="section-0">InstructIE 整段模式完整 Prompt</h1>
-<p>适用于 --task instructie。基线先抽候选，再直接抽三元组。候选初抽的规则块仅含主题与候选类型，输出须为一层实体名或原文值字符串数组。修订从重建开始，基线为空时跳过重建并使用空文本。修订轮的候选复核在对比之后调用；--skip-revise-entities 直接使用冻结候选。--reuse-compare 从同一基线的运行复用重建与诊断，跳过对应调用。--resume 跳过已完成文档，已冻结的初抽也不重复。以下是源码模板，实际请求在每篇 audit.calls 中。</p>
+<p>适用于 --task instructie。基线先抽候选，再直接抽三元组。候选初抽的规则块含主题、关系名与候选类型，输出须为一层实体名或原文值字符串数组。修订从重建开始，基线为空时跳过重建并使用空文本。修订轮的候选复核在对比之后调用；--skip-revise-entities 直接使用冻结候选。--reuse-compare 从同一基线的运行复用重建与诊断，跳过对应调用。--resume 跳过已完成文档，已冻结的初抽也不重复。以下是源码模板，实际请求在每篇 audit.calls 中。</p>
 <h2 id="section-1">entities</h2>
 <p>System 来自 <a href="agent.py#L12">agent.py 第 12 行</a>、<a href="agent.py#L15">阶段规则</a>、<a href="agent.py#L13">输出格式与示例</a>。</p>
 <pre><code class="language-text">你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
-寻找能担任规则两端的候选，包括名称、日期、数量、度量和文本。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。
+结合本主题关系名寻找能担任两端的候选。候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与该关系就应列出。原文明示多层地理归属时分别列出独立单元。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。
 </code></pre>
 <p>User 按 <a href="agent.py#L32">agent.py 第 32 行</a>、<a href="agent.py#L15">输入字段</a>、<a href="agent.py#L26">候选类型</a> 组装。</p>
 <pre><code class="language-text">主题规则
@@ -46,7 +46,7 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 <h2 id="section-2">extract</h2>
 <p>System 来自 <a href="agent.py#L12">agent.py 第 12 行</a>、<a href="agent.py#L16">阶段规则</a>。</p>
 <pre><code class="language-text">你负责中文 InstructIE 整段抽取。主题和规则已给定。按规则的主体、关系、客体方向处理。只输出所要求的 JSON。
-从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留端点指称、单位和方向，不补常识。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。
+从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留原文中的端点、单位和方向，不补常识。若原文明示“北辰国青云市的清风阁”，可按主题允许的位于关系输出 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;} 和 {&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}。专名里含地名不能单独证明发生地点。“又称青木馆和风庭”若给出两个独立别名，应分别配对。范围外事实如内部编号直接忽略。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。
 </code></pre>
 <p>User 按 <a href="agent.py#L32">agent.py 第 32 行</a>、<a href="agent.py#L16">输入字段</a> 组装。</p>
 <pre><code class="language-text">主题规则

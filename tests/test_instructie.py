@@ -257,6 +257,33 @@ class ParagraphTaskTest(unittest.TestCase):
         self.assertEqual(result["stage_deltas"]["baseline_to_final"]["added_fp"], 0)
         self.assertEqual(result["stage_deltas"]["after_add"]["added_fp"], 1)
 
+    def test_baseline_and_revision_can_resume_without_rerunning_successes(self):
+        package = self.root/"base/baseline.json"
+        for stage in ("baseline", "revise"):
+            out = package.parent if stage == "baseline" else self.root/"revision"
+            args = dict(source=self.source, output=out, stage=stage, baseline=package)
+            def stop_second(user, *, system_prompt, **kwargs):
+                if self.agent.doc_id == "b":
+                    raise RuntimeError("simulated provider failure")
+                return self.respond(user, system_prompt=system_prompt, **kwargs)
+            with self.subTest(stage=stage), patch.object(self.agent, "_make_llm_call", side_effect=stop_second):
+                self.assertFalse(run(self.agent, **args)["complete"])
+            self.requests.clear()
+            with patch.object(self.agent, "_make_llm_call", side_effect=self.respond):
+                self.assertTrue(run(self.agent, **args, resume=True)["complete"])
+            self.assertTrue(self.requests)
+            self.assertTrue(all(data["主题规则"]["主题"] == "建筑" for _, data in self.requests))
+            with patch.object(self.agent, "_make_llm_call", side_effect=AssertionError("already finished")) as model:
+                self.assertTrue(run(self.agent, **args, resume=True)["complete"])
+                model.assert_not_called()
+
+    def test_indexed_diagnosis_rejects_content_at_wrong_index(self):
+        from karma.core.instructie import validate_diff
+        diff = {k: [] for k in DIFFERENCES}
+        diff["重建错误"] = [{"baseline_index": 1, "triple": FACT, "note": "遗漏"}]
+        with self.assertRaisesRegex(ValueError, "indexed baseline"):
+            validate_diff(diff, [FACT, EXTRA], ["位于"])
+
     def test_save_package_fallback_never_overwrites(self):
         from karma.core.instructie import save_package
         path = self.root/"published.json"

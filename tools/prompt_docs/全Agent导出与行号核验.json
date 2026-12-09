@@ -2202,7 +2202,7 @@
     "karma/core/triple_overlap.py": "57dac69aaffcd61d01957220f5611e647af5326bb9ca7fb30c94d626705a7fbc",
     "karma/agents/feedback_operations.py": "7a10d7035e4c7506d775321280ee5d1f04e58e9ca95054c13248f5958dee3df1",
     "lexical_tokens.py": "0605b50fff2498d610f21a10996ff18d2461c1717fb0e4d1be546e4b7113d95c",
-    "karma/agents/instructie/agent.py": "3d6e4bddcaa443a5f02f9c18b091271f7ee34c79a57ef909b7e7308b732dabf3"
+    "karma/agents/instructie/agent.py": "b104d598593bfeb1f6b8580b70ae87c71e700b44c76fdc144be43070435a7d9e"
   },
   "message_examples": [
     "karma/agents/ingestion/Prompt完整模板.json",

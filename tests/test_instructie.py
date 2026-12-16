@@ -11,8 +11,19 @@ from openai import APIStatusError, RateLimitError
 
 import evaluate_instructie
 import main
-from karma.agents.instructie.agent import InstructIEAgent, TASKS
-from karma.core.instructie import DATA, DIFFERENCES, documents_from, read_json, rules_for, run
+from karma.agents.instructie import agent as instructie_agent
+from karma.agents.instructie.agent import InstructIEAgent, ROLES, TASKS, TOPIC_RULE_STAGES, messages
+from karma.core.instructie import (
+    DATA,
+    DIFFERENCES,
+    align_facts_whitespace,
+    align_source_whitespace,
+    documents_from,
+    read_json,
+    rules_for,
+    run,
+    save_package,
+)
 
 
 FACT = {"head": "甲站", "relation": "位于", "tail": "乙区"}
@@ -393,3 +404,139 @@ class ParagraphTaskTest(unittest.TestCase):
             self.assertCountEqual(split["dev"] + split["holdout"], [d["doc_id"] for d in docs])
             for d in docs:
                 rules_for(schema, d["cate"])
+
+    def test_align_source_whitespace_and_revise_final(self):
+        source = "其亲本为豹斑猪笼草（N.\u00a0burbidgeae）与N.\u00a0burbidgeae杂交，另一处为A\u00a0B与A\u3000B，跨行X\nY。"
+        self.assertEqual(align_source_whitespace("N. burbidgeae", source), "N.\u00a0burbidgeae")
+        self.assertEqual(align_source_whitespace("N.\u00a0burbidgeae", source), "N.\u00a0burbidgeae")
+        self.assertEqual(align_source_whitespace("A B", source), "A B")
+        self.assertEqual(align_source_whitespace("X Y", source), "X Y")
+        self.assertEqual(align_source_whitespace("猪笼草", source), "猪笼草")
+
+        rows = [
+            {"head": "阿里猪笼草", "relation": "别名", "tail": "N. burbidgeae"},
+            {"head": "阿里猪笼草", "relation": "别名", "tail": "N.\u00a0burbidgeae"},
+        ]
+        self.assertEqual(
+            align_facts_whitespace(rows, source, unique=True),
+            [{"head": "阿里猪笼草", "relation": "别名", "tail": "N.\u00a0burbidgeae"}],
+        )
+
+        # End-to-end revise() with frozen baseline holding ASCII space while source holds NBSP
+        bio_text = "阿里猪笼草是豹斑猪笼草（N.\u00a0burbidgeae）的自然杂交种。"
+        bio_baseline = [{"head": "豹斑猪笼草", "relation": "别名", "tail": "N. burbidgeae"}]
+        baseline_file = self.root / "bio_baseline.json"
+        save_package(baseline_file, {
+            "format": "instructie_baseline_v1",
+            "schema": read_json(DATA / "schema.json"),
+            "integration_threshold": 0,
+            "documents": [{
+                "doc_id": "bio-770",
+                "cate": "生物",
+                "text": bio_text,
+                "candidates": ["豹斑猪笼草", "N. burbidgeae"],
+                "initial": bio_baseline,
+                "baseline": bio_baseline,
+                "initial_rejections": [],
+            }],
+        })
+
+        def noop_revise(user, *, system_prompt, **kwargs):
+            stage = next(s for s, (inst, _) in TASKS.items() if system_prompt.endswith(inst))
+            if stage == "reconstruct":
+                return json.dumps({"text": "豹斑猪笼草别名为N. burbidgeae。"}, ensure_ascii=False), 0, 0, 0
+            if stage == "compare":
+                return json.dumps({k: [] for k in DIFFERENCES}, ensure_ascii=False), 0, 0, 0
+            if stage == "revise_entities":
+                return json.dumps(["豹斑猪笼草", "N. burbidgeae"], ensure_ascii=False), 0, 0, 0
+            return json.dumps({stage: []}, ensure_ascii=False), 0, 0, 0
+
+        out = self.root / "bio-revise"
+        with patch.object(self.agent, "_make_llm_call", side_effect=noop_revise):
+            info = run(self.agent, source=None, baseline=baseline_file, output=out, stage="revise")
+        self.assertTrue(info["complete"], info)
+        doc = read_json(out / "documents/0.json")
+        # Intermediate stage stays unmutated for LLM consistency; final restores source NBSP
+        self.assertEqual(doc["stages"]["baseline"][0]["tail"], "N. burbidgeae")
+        self.assertEqual(doc["stages"]["final"], [{"head": "豹斑猪笼草", "relation": "别名", "tail": "N.\u00a0burbidgeae"}])
+
+    def test_messages_topic_rules_dynamic_injection(self):
+        schema = read_json(DATA / "schema.json")
+        bio_rules = rules_for(schema, "生物")
+        geo_rules = rules_for(schema, "地理地区")
+        dummy = {
+            "原文": "测试原文",
+            "候选": ["甲"],
+            "三元组": [FACT],
+            "重建": "测试重建",
+            "编号基线三元组": [],
+            "差异": {k: [] for k in DIFFERENCES},
+            "当前编号三元组": [],
+            "已执行修改记录": [],
+        }
+        # Default empty TOPIC_RULES produces exact base System prompt across all stages
+        for stage, (instruction, _) in TASKS.items():
+            system, _ = messages(stage, bio_rules, dummy)
+            self.assertEqual(system, ROLES[stage] + "\n" + instruction)
+
+        # Populated TOPIC_RULES only appends to feedback stages for matching topic
+        with patch.dict(instructie_agent.TOPIC_RULES, {"生物": "1. 学名归入别名。", "建筑": "   "}, clear=True):
+            for stage, (instruction, _) in TASKS.items():
+                base = ROLES[stage] + "\n" + instruction
+                bio_sys, _ = messages(stage, bio_rules, dummy)
+                geo_sys, _ = messages(stage, geo_rules, dummy)
+                arch_sys, _ = messages(stage, rules_for(schema, "建筑"), dummy)
+                if stage in TOPIC_RULE_STAGES:
+                    self.assertEqual(bio_sys, base + "\n本主题补充细则：\n1. 学名归入别名。")
+                else:
+                    self.assertEqual(bio_sys, base)
+                self.assertEqual(geo_sys, base)
+                self.assertEqual(arch_sys, base)
+
+    def test_revise_filters_reconstruction_and_out_of_scope_diff_for_downstream(self):
+        full_diff = {
+            "漏抽": [{"head": "甲站", "relation": "开通时间", "tail": "周一", "evidence": "该站于周一开通"}],
+            "错误配对": [{"baseline_index": 1, "triple": EXTRA, "issue": "主体有误", "evidence": "甲站位于乙区", "suggestion": "删除"}],
+            "重建错误": [{"baseline_index": 0, "triple": FACT, "note": "重建措辞略简"}],
+            "范围外": ["无关背景说明"],
+        }
+        seen_diffs = {}
+
+        def respond_with_diff(user, *, system_prompt, **kwargs):
+            stage = next(s for s, (inst, _) in TASKS.items() if system_prompt.endswith(inst))
+            chunks = dict(part.split("\n", 1) for part in user.split("\n\n"))
+            data = {k: json.loads(v) for k, v in chunks.items()}
+            if stage in ("revise_entities", "add", "replace", "remove"):
+                seen_diffs[stage] = data["差异"]
+            if stage == "compare":
+                return json.dumps(full_diff, ensure_ascii=False), 0, 0, 0
+            return self.respond(user, system_prompt=system_prompt, **kwargs)
+
+        out = self.root / "diff-filter"
+        with patch.object(self.agent, "_make_llm_call", side_effect=respond_with_diff):
+            info = run(self.agent, source=self.source, output=out, limit=1)
+        self.assertTrue(info["complete"], info)
+        saved = read_json(out / "documents/0.json")
+        self.assertEqual(saved["audit"]["differences"], full_diff)
+        expected_downstream = {"漏抽": full_diff["漏抽"], "错误配对": full_diff["错误配对"]}
+        self.assertEqual(set(seen_diffs), {"revise_entities", "add", "replace", "remove"})
+        for stage, payload in seen_diffs.items():
+            self.assertEqual(payload, expected_downstream, stage)
+
+        # Replay via --reuse-compare still validates full 4-key audit diff and filters downstream
+        seen_diffs.clear()
+        replay_out = self.root / "diff-filter-replay"
+        with patch.object(self.agent, "_make_llm_call", side_effect=respond_with_diff):
+            replay = run(
+                self.agent,
+                source=None,
+                output=replay_out,
+                stage="revise",
+                baseline=out / "baseline.json",
+                compare_manifest=out / "_run_manifest.json",
+            )
+        self.assertTrue(replay["complete"], replay)
+        self.assertEqual(read_json(replay_out / "documents/0.json")["audit"]["differences"], full_diff)
+        self.assertEqual(set(seen_diffs), {"revise_entities", "add", "replace", "remove"})
+        for stage, payload in seen_diffs.items():
+            self.assertEqual(payload, expected_downstream, stage)

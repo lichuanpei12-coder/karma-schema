@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -19,6 +20,7 @@ from karma.core.triple_scores import FIXED_TRIPLE_SCORE
 DATA = Path(__file__).resolve().parents[2] / "data" / "instructie_zh"
 FIELDS = ("head", "relation", "tail")
 DIFFERENCES = ("漏抽", "错误配对", "重建错误", "范围外")
+EDIT_DIFFERENCES = ("漏抽", "错误配对")
 
 
 def read_json(path):
@@ -76,6 +78,29 @@ def facts(triples, *, unique=False):
     if unique:
         return [dict(zip(FIELDS, key)) for key in dict.fromkeys(tuple(row.values()) for row in rows)]
     return rows
+
+
+def align_source_whitespace(value, source_text):
+    """Restore exact source-text whitespace (e.g. NBSP) when value matches uniquely modulo horizontal whitespace."""
+    if not source_text or value in source_text:
+        return value
+    parts = value.split()
+    if len(parts) < 2:
+        return value
+    pattern = r"[^\S\r\n]+".join(re.escape(part) for part in parts)
+    matches = list(dict.fromkeys(m.group(0) for m in re.finditer(pattern, source_text)))
+    return matches[0] if len(matches) == 1 else value
+
+
+def align_facts_whitespace(rows, source_text, *, unique=False):
+    aligned = [
+        {**row, "head": align_source_whitespace(row["head"], source_text),
+         "tail": align_source_whitespace(row["tail"], source_text)}
+        for row in rows
+    ]
+    if unique:
+        return [dict(zip(FIELDS, key)) for key in dict.fromkeys(tuple(r[k] for k in FIELDS) for r in aligned)]
+    return aligned
 
 
 def initial(doc, agent, rules, audit):
@@ -161,16 +186,17 @@ def revise(doc, agent, rules, stages, audit, skip_review=False, comparison=None)
         diff = {key: diff.get(key, []) for key in DIFFERENCES}
     validate_diff(diff, prior, rules["关系名"])
     audit.update(reconstruction=rebuilt, differences=diff)
+    edit_diff = {key: diff[key] for key in EDIT_DIFFERENCES}
     candidates = doc["candidates"]
     if not skip_review:
         candidates = strings(agent.process("revise_entities", rules, {"原文": doc["text"], "三元组": prior,
-                                                                      "差异": diff, "候选": candidates}))
+                                                                      "差异": edit_diff, "候选": candidates}))
     audit["reviewed_entities"] = candidates
     history = []
     current = [paragraph_triple(t, "baseline", rules["关系名"]) for t in prior]
     for stage in ("add", "replace", "remove"):
         numbered = [dict(index=i, **t) for i, t in enumerate(facts(current))]
-        context = {"原文": doc["text"], "差异": diff, "候选": candidates, "当前编号三元组": numbered,
+        context = {"原文": doc["text"], "差异": edit_diff, "候选": candidates, "当前编号三元组": numbered,
                    "已执行修改记录": history}
         reply = agent.process(stage, rules, context)
         if set(reply) != {stage}:
@@ -189,7 +215,7 @@ def revise(doc, agent, rules, stages, audit, skip_review=False, comparison=None)
             for a in changes["accepted"]], "rejected": changes["rejected"]})
         audit[stage] = changes
         stages["after_" + stage] = facts(current)
-    stages["final"] = facts(current, unique=True)
+    stages["final"] = align_facts_whitespace(facts(current, unique=True), doc["text"], unique=True)
 
 
 def save_package(path, package):

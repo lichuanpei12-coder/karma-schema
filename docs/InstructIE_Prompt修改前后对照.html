@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InstructIE 反馈阶段 Prompt 修改前后对照（已落库生效）</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-padding-top:78px;scroll-behavior:smooth}
+body{margin:0;color:#172c32;background:#f4f5f1;font:14.5px/1.68 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:1620px;margin:auto;padding:22px clamp(14px,3vw,44px) 64px}
+header{border-top:5px solid #164f50;padding:20px 0 14px}
+h1,h2,h3,h4,p{margin:0}
+h1{font:700 clamp(24px,2.8vw,38px)/1.28 Georgia,"Microsoft YaHei",serif;letter-spacing:-.02em;color:#103538}
+header p{margin-top:8px;color:#445c60;max-width:1120px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0 18px}
+.kpi{background:#fff;border:1px solid #cdd6cf;border-radius:10px;padding:13px 16px}
+.kpi b{display:block;font-size:21px;color:#144d50;margin-bottom:2px}
+.kpi.danger b{color:#a62b2b}
+.kpi span{font-size:13px;color:#4f6468}
+.sticky-bar{position:sticky;top:0;z-index:20;background:rgba(244,245,241,.95);backdrop-filter:blur(6px);border-top:1px solid #cdd9d3;border-bottom:1px solid #cdd9d3;padding:10px 0;margin:0 0 18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.actions button,.copy-btn{font:inherit;font-size:13px;color:#274649;background:#fff;border:1px solid #bccbc3;border-radius:6px;padding:5px 11px;cursor:pointer;transition:.15s}
+.actions button:hover,.copy-btn:hover{border-color:#174e51;color:#10393b}
+.actions button[aria-pressed=true]{background:#174e51;color:#fff;border-color:#174e51}
+.copy-btn.copied{background:#1e6f5c;color:#fff;border-color:#1e6f5c}
+.selector{display:flex;flex-wrap:wrap;gap:6px}
+.selector a{text-decoration:none;font-size:13px;color:#274649;background:#fff;border:1px solid #c4d2cb;border-radius:6px;padding:4px 10px}
+.selector a:hover{background:#174e51;color:#fff;border-color:#174e51}
+.report,.panel{background:#fff;border:1px solid #cdd6cf;border-radius:10px;overflow:hidden;margin:0 0 20px;box-shadow:0 1px 2px rgba(16,44,46,.04)}
+.report{padding:16px 20px}
+.report summary{font-weight:700;cursor:pointer;font-size:17px;color:#123c3f;list-style-position:outside;margin-left:16px}
+.report table{border-collapse:collapse;width:100%;margin:12px 0 4px;font-size:13.5px}
+.report th,.report td{border-bottom:1px solid #dce3df;padding:8px 10px;text-align:left;vertical-align:top}
+.report th{background:#f2f6f3;color:#234144;font-weight:650}
+.report code{background:#eef3f0;padding:1px 5px;border-radius:4px;font-size:12.5px}
+.badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11.5px;font-weight:650;vertical-align:middle}
+.b-danger{background:#fde8e8;color:#9b1c1c;border:1px solid #f8b4b4}
+.b-warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.b-ok{background:#def7ec;color:#03543f;border:1px solid #84e1bc}
+.b-info{background:#e1effe;color:#1e429f;border:1px solid #a4cafe}
+.b-muted{background:#eef1f0;color:#526367;border:1px solid #d5dedb}
+.intro{padding:16px 20px;background:#f8fbf9;border-bottom:1px solid #cad8d0}
+.intro-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+.intro h2{font-size:20px;margin-top:4px;color:#12383b}
+.intro h2 code{font-size:18px;background:#e6f0ed;padding:1px 7px;border-radius:5px;color:#0e4f4d}
+.meta-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.len-chip{font-size:12.5px;color:#4a6367;background:#edf3f0;padding:4px 9px;border-radius:5px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.g-base{background:#eef1f0;color:#495c60}
+.g-rev{background:#dcefeb;color:#125450}
+.stage-desc{margin-top:6px;color:#455d61;font-size:14px}
+.change-list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:5px}
+.change-list li{font-size:13.5px;color:#20383c}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:#e3f1ee;color:#12524f;margin-right:5px}
+.tag-keep{background:#ecefed;color:#4e6063}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.side{min-width:0;padding:15px clamp(12px,1.5vw,22px) 20px}
+.side.old{border-top:4px solid #b8823c;background:#fffdf7;border-right:1px solid #e1d8c7}
+.side.new{border-top:4px solid #1e7471;background:#f7fcfb}
+.side.new.unchanged{border-top-color:#7d8f92;background:#f9faf9}
+.side-head small{font-weight:700;letter-spacing:.03em;color:#5d6f71;display:block}
+.side.old .side-head small{color:#936120}
+.side.new .side-head small{color:#15625f}
+.side.new.unchanged .side-head small{color:#56696c}
+.side-head h3{font-size:17px;margin-top:2px}
+.msg h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#4f6469;margin:13px 0 5px}
+.msg pre{background:#fff;color:#182d36;border:1px solid #dbe2dd;border-radius:7px;margin:0;padding:12px 13px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;font:13.5px/1.72 "Cascadia Code",Consolas,"Microsoft YaHei",monospace}
+.msg pre.user-pre{background:#f9fbfa;color:#395156;font-size:13px}
+.ln{display:block;padding:1px 5px;margin:1px -5px;border-radius:3px}
+.ln.del{background:#fdecec;border-left:3px solid #d64545;padding-left:6px}
+.ln.add{background:#e6f7ee;border-left:3px solid #1f9d63;padding-left:6px}
+.ln.chg-old{background:#fff3e6;border-left:3px solid #d9822b;padding-left:6px}
+.ln.chg-new{background:#e6f6f2;border-left:3px solid #1d8a7e;padding-left:6px}
+mark.del-inline{background:#f9c6c6;color:#7a1313;border-radius:2px;padding:0 1px}
+mark.add-inline{background:#b7ebcd;color:#0b4f2f;border-radius:2px;padding:0 1px}
+body.hide-user .user-msg{display:none}
+[hidden]{display:none!important}
+@media(max-width:960px){.cols{grid-template-columns:1fr}.side.old{border-right:none;border-bottom:1px solid #e1d8c7}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>InstructIE 反馈阶段 Prompt 修改前后对照（已落库生效）</h1>
+  <p>左栏为你提供的 2026-12-16 单文件版 md Prompt，右栏直接读取自当前已更新的 <code>karma/agents/instructie/agent.py</code>。前两个基线阶段（<code>entities</code>、<code>extract</code>）严格按 md 保持不变；6 个反馈阶段（<code>reconstruct</code>～<code>remove</code>）已修订并同步导出至 <code>InstructIE_完整Prompt.md / .html</code> 与 <code>Prompt完整模板.json</code>。</p>
+</header>
+
+<section class="kpis">
+  <div class="kpi"><b>基线 2 阶段沿用 md</b><span>entities 与 extract 完全保持 md 原文，控制变量固定基线</span></div>
+  <div class="kpi danger"><b>10 处泄露清零</b><span>反馈阶段原示例命中 2 篇 HOLDOUT + 7 篇 DEV，现已全部替换为 0 泄露虚构示例</span></div>
+  <div class="kpi"><b>4 处校验冲突修复</b><span>去除不支持的“合并”、禁空 replace、防重复 index、修正 compare 三键结构</span></div>
+  <div class="kpi"><b>6 反馈阶段统一口径</b><span>标点、先后顺序、防 FP 暴增、候选池解绑、防 remove 回滚全部对齐</span></div>
+</section>
+
+<details class="report">
+  <summary>一、已清除的 10 处真实数据集样本泄露清单（含 2 篇 HOLDOUT）</summary>
+  <table>
+    <thead><tr><th style="width:14%">所在阶段</th><th style="width:32%">原版示例内容</th><th style="width:22%">命中的真实数据集样本</th><th>已落库的 0 泄露虚构替换</th></tr></thead>
+    <tbody><tr><td><code>reconstruct</code></td><td>黄绮 — 职务 — 中国书法家协会原副主席</td><td><code>instructie-zh-253</code> <span class="badge b-warn">DEV</span></td><td>林砚秋 — 职务 — 云州书法协会原副主席</td></tr>
+<tr><td><code>reconstruct</code></td><td>血吸虫病 — 可能后果 — 感染尿道或消化系统</td><td><code>instructie-zh-394</code> <span class="badge b-warn">DEV</span></td><td>寒溪热 — 可能后果 — 感染消化道或呼吸道</td></tr>
+<tr><td><code>reconstruct</code></td><td>张壹男 — 出生日期/出生地点</td><td><code>instructie-zh-208</code> <span class="badge b-danger">HOLDOUT</span></td><td>周衡 — 出生日期/出生地点</td></tr>
+<tr><td><code>compare</code></td><td>勃艮第出现了继承危机被法奥两国趁机瓜分</td><td><code>instructie-zh-437 / 453</code> <span class="badge b-warn">DEV</span></td><td>赤水公国爆发继承危机，随后被玄武联盟趁机吞并</td></tr>
+<tr><td><code>compare</code></td><td>1973年10月，在东京的三边委员会启用了一年两次会议的时间表</td><td><code>instructie-zh-442</code> <span class="badge b-danger">HOLDOUT</span></td><td>2018年9月，星海研究院在青云市召开云岭峰会</td></tr>
+<tr><td><code>add / replace</code></td><td>1477年，大胆查理于南锡战役战死</td><td><code>instructie-zh-453</code> <span class="badge b-warn">DEV</span></td><td>1482年，统帅沈毅在白河战役中阵亡</td></tr>
+<tr><td><code>replace / remove</code></td><td>泰国广播电台国际台（分支频道 / 开播时间）</td><td><code>instructie-zh-860</code> <span class="badge b-warn">DEV</span></td><td>星云广播电台海外频道（星云广播电台分支）</td></tr>
+<tr><td><code>remove</code></td><td>墨西哥隐丽鱼……慈鲷科</td><td><code>instructie-zh-733</code> <span class="badge b-warn">DEV</span></td><td>翠羽溪鱼……青鳞鱼科</td></tr>
+<tr><td><code>remove</code></td><td>佩尼亚菲耶尔城堡……巴利亚多利德省……西班牙</td><td><code>instructie-zh-35</code> <span class="badge b-warn">DEV</span></td><td>清风阁→青云市→松石省→北辰国（正文规则示例）</td></tr>
+<tr><td><code>remove</code></td><td>旧铁路桥 — 位于 — 贝尔格莱德</td><td><code>instructie-zh-1</code> <span class="badge b-warn">DEV</span></td><td>沧澜桥 — 位于 — 青云市</td></tr></tbody>
+  </table>
+</details>
+
+<div class="sticky-bar">
+  <div class="toolbar">
+    <b>按 8 个调用阶段逐段对照（阶段 1～2 沿用 md，阶段 3～8 已修改）</b>
+    <div class="actions">
+      <button id="btn-diff" aria-pressed="true">高亮差异模式</button>
+      <button id="btn-clean" aria-pressed="false">纯文本干净版</button>
+      <button id="btn-user" aria-pressed="true">显示 User 模板</button>
+      <button id="btn-copy-all" class="copy-btn">复制当前生效全部 8 阶段</button>
+    </div>
+  </div>
+  <nav class="selector" aria-label="阶段跳转">
+    <a href="#entities">1. entities · 候选实体初抽</a>
+<a href="#extract">2. extract · 基线关系抽取</a>
+<a href="#reconstruct">3. reconstruct · 文本重建</a>
+<a href="#compare">4. compare · 对比诊断</a>
+<a href="#revise_entities">5. revise_entities · 复核候选实体</a>
+<a href="#add">6. add · Add · 补入缺失事实</a>
+<a href="#replace">7. replace · Replace · 改写与拆分</a>
+<a href="#remove">8. remove · Remove · 清理无依据与重复</a>
+    <a href="#appendix-schema">附录：12 主题 Schema 检查</a>
+  </nav>
+</div>
+
+
+<article class="panel" id="entities">
+  <div class="intro">
+    <div class="intro-head">
+      <div>
+        <span class="pill g-base">基线阶段（沿用 md 不变） · 阶段 1/8</span>
+        <h2><code>entities</code> · 候选实体初抽</h2>
+      </div>
+      <div class="meta-right">
+        <span class="len-chip">System 字符：255 → 255（无改动）</span>
+        <button class="copy-btn" data-copy="entities">复制当前 System</button>
+      </div>
+    </div>
+    <p class="stage-desc">保持你提供的 md 原文一致，便于固定冻结基线对比反馈效果。</p>
+    <ul class="change-list"><li><span class="tag tag-keep">保持不变</span> 与提供的 md 完全一致（仅同步将旧源码 COMMON 切换为 md 中的 ROLES[&quot;entities&quot;]）。</li></ul>
+  </div>
+  <div class="cols">
+    <div class="side old">
+      <div class="side-head"><small>修改前 · 用户提供 md 版</small><h3><code>entities</code> 原 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln eq">你是三元组抽取专家，需要根据输入的 schema 规则在原文中抽取符合要求的实体，只输出候选字符串 JSON 数组，无候选返回 []。</span>
+<span class="ln eq">结合本主题关系名寻找能担任两端的候选。候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与该关系就应列出。原文明示多层地理归属时分别列出独立单元。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。</span></pre>
+        <pre class="clean-view" hidden>你是三元组抽取专家，需要根据输入的 schema 规则在原文中抽取符合要求的实体，只输出候选字符串 JSON 数组，无候选返回 []。
+结合本主题关系名寻找能担任两端的候选。候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与该关系就应列出。原文明示多层地理归属时分别列出独立单元。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板</h4>
+        <pre class="user-pre">主题规则
+{{候选规则对象（主题、关系名、候选类型）}}
+
+原文
+{{原文}}</pre>
+      </section>
+    </div>
+    <div class="side new unchanged">
+      <div class="side-head"><small>当前生效版（与 md 一致，未修改）</small><h3><code>entities</code> 当前生效 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln eq">你是三元组抽取专家，需要根据输入的 schema 规则在原文中抽取符合要求的实体，只输出候选字符串 JSON 数组，无候选返回 []。</span>
+<span class="ln eq">结合本主题关系名寻找能担任两端的候选。候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与该关系就应列出。原文明示多层地理归属时分别列出独立单元。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。</span></pre>
+        <pre class="clean-view" id="raw-entities" hidden>你是三元组抽取专家，需要根据输入的 schema 规则在原文中抽取符合要求的实体，只输出候选字符串 JSON 数组，无候选返回 []。
+结合本主题关系名寻找能担任两端的候选。候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与该关系就应列出。原文明示多层地理归属时分别列出独立单元。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板（与现有管线完全兼容）</h4>
+        <pre class="user-pre">主题规则
+{{候选规则对象（主题、关系名、候选类型）}}
+
+原文
+{{原文}}</pre>
+      </section>
+    </div>
+  </div>
+</article>
+<article class="panel" id="extract">
+  <div class="intro">
+    <div class="intro-head">
+      <div>
+        <span class="pill g-base">基线阶段（沿用 md 不变） · 阶段 2/8</span>
+        <h2><code>extract</code> · 基线关系抽取</h2>
+      </div>
+      <div class="meta-right">
+        <span class="len-chip">System 字符：407 → 407（无改动）</span>
+        <button class="copy-btn" data-copy="extract">复制当前 System</button>
+      </div>
+    </div>
+    <p class="stage-desc">保持你提供的 md 原文一致，便于固定冻结基线对比反馈效果。</p>
+    <ul class="change-list"><li><span class="tag tag-keep">保持不变</span> 与提供的 md 完全一致（仅同步将旧源码 COMMON 切换为 md 中的 ROLES[&quot;extract&quot;]）。</li></ul>
+  </div>
+  <div class="cols">
+    <div class="side old">
+      <div class="side-head"><small>修改前 · 用户提供 md 版</small><h3><code>extract</code> 原 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln eq">你是三元组抽取专家，需要根据输入的 schema 规则从原文中抽取所有符合关系、主体和客体方向要求的三元组，只输出三元组 JSON 数组，无答案返回 []。</span>
+<span class="ln eq">从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留原文中的端点、单位和方向，不补常识。若原文明示“北辰国青云市的清风阁”，可按主题允许的位于关系输出 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;} 和 {&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}。专名里含地名不能单独证明发生地点。“又称青木馆和风庭”若给出两个独立别名，应分别配对。范围外事实如内部编号直接忽略。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。</span></pre>
+        <pre class="clean-view" hidden>你是三元组抽取专家，需要根据输入的 schema 规则从原文中抽取所有符合关系、主体和客体方向要求的三元组，只输出三元组 JSON 数组，无答案返回 []。
+从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留原文中的端点、单位和方向，不补常识。若原文明示“北辰国青云市的清风阁”，可按主题允许的位于关系输出 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;} 和 {&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}。专名里含地名不能单独证明发生地点。“又称青木馆和风庭”若给出两个独立别名，应分别配对。范围外事实如内部编号直接忽略。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}</pre>
+      </section>
+    </div>
+    <div class="side new unchanged">
+      <div class="side-head"><small>当前生效版（与 md 一致，未修改）</small><h3><code>extract</code> 当前生效 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln eq">你是三元组抽取专家，需要根据输入的 schema 规则从原文中抽取所有符合关系、主体和客体方向要求的三元组，只输出三元组 JSON 数组，无答案返回 []。</span>
+<span class="ln eq">从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留原文中的端点、单位和方向，不补常识。若原文明示“北辰国青云市的清风阁”，可按主题允许的位于关系输出 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;} 和 {&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}。专名里含地名不能单独证明发生地点。“又称青木馆和风庭”若给出两个独立别名，应分别配对。范围外事实如内部编号直接忽略。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。</span></pre>
+        <pre class="clean-view" id="raw-extract" hidden>你是三元组抽取专家，需要根据输入的 schema 规则从原文中抽取所有符合关系、主体和客体方向要求的三元组，只输出三元组 JSON 数组，无答案返回 []。
+从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留原文中的端点、单位和方向，不补常识。若原文明示“北辰国青云市的清风阁”，可按主题允许的位于关系输出 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;} 和 {&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}。专名里含地名不能单独证明发生地点。“又称青木馆和风庭”若给出两个独立别名，应分别配对。范围外事实如内部编号直接忽略。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板（与现有管线完全兼容）</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}</pre>
+      </section>
+    </div>
+  </div>
+</article>
+<article class="panel" id="reconstruct">
+  <div class="intro">
+    <div class="intro-head">
+      <div>
+        <span class="pill g-rev">反馈阶段（已修订） · 阶段 3/8</span>
+        <h2><code>reconstruct</code> · 文本重建</h2>
+      </div>
+      <div class="meta-right">
+        <span class="len-chip">System 字符：498 → 715（+217）</span>
+        <button class="copy-btn" data-copy="reconstruct">复制当前 System</button>
+      </div>
+    </div>
+    <p class="stage-desc">将基线三元组忠实重建为一段自然中文，供 Compare 与原文对照。</p>
+    <ul class="change-list"><li><span class="tag ">清除泄露</span> 替换全部 3 条真实集示例（含 holdout-208 张壹男、dev-253 黄绮、dev-394 血吸虫病）为 0 泄露虚构示例。</li>
+<li><span class="tag ">补全 JSON 示例</span> 示例直接给出完整输入数组 → {&quot;text&quot;:&quot;...&quot;} 合法 JSON 映射。</li>
+<li><span class="tag ">忠实保留原词</span> 强调保留实体原名、限定词与模态词，严禁补充输入外常识。</li></ul>
+  </div>
+  <div class="cols">
+    <div class="side old">
+      <div class="side-head"><small>修改前 · 用户提供 md 版</small><h3><code>reconstruct</code> 原 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-old">你是文本重建专家，需要根据输入的三元组生成一段通顺中文，完整覆盖三元组的主体、关系、方向和限定词，只输出 {&quot;text&quot;:&quot;重建文本&quot;}。</span>
+<span class="ln eq">按给定三元组重建一段通顺中文。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln eq">1. 逐条分辨三元组的主体（头实体）是否相同。</span>
+<span class="ln chg-old">2. 主体<mark class="del-inline">相同</mark>的三元组<mark class="del-inline">共同构成一个句子</mark>：以一<mark class="del-inline">个</mark>主语带<mark class="del-inline">多段</mark>“关系+客体”，按关系<mark class="del-inline">含</mark>义写成自然中文；不同主体<mark class="del-inline">可以</mark>分成不同句子。</span>
+<span class="ln chg-old">3. 每<mark class="del-inline">个句子都要覆盖对应</mark>三元组的主体、客体和关系方向。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-old">1. 保留“原/现任”<mark class="del-inline">等限定词，以及</mark>范围、数量<mark class="del-inline">、</mark>单位。</span>
+<span class="ln chg-old">2. 重建内容以三元组为范围，保持与输入一致。</span>
+<span class="ln chg-old">3. 保留模态和选择关系：有可能、或、其中、之一，按原文的可能性与选择关系重建。</span>
+<span class="ln chg-old">4. <mark class="del-inline">返回</mark> {&quot;text&quot;:&quot;重建文本&quot;}<mark class="del-inline">；</mark>顶层键为 text，值为非空字符串。</span>
+<span class="ln chg-old">示例：三元组 黄绮—职务—中国书法家协会原副主席 → “黄绮是中国书法家协会原副主席。”</span>
+<span class="ln chg-old">示例：三元组 血吸虫病—可能后果—感染尿道或消化系统 → “血吸虫病有可能感染尿道或消化系统。”</span>
+<span class="ln chg-old">示例：三元组 张壹男—出生日期—2001年；张壹男—出生地点—北京 → “张壹男出生于2001年，出生地是北京。”</span></pre>
+        <pre class="clean-view" hidden>你是文本重建专家，需要根据输入的三元组生成一段通顺中文，完整覆盖三元组的主体、关系、方向和限定词，只输出 {&quot;text&quot;:&quot;重建文本&quot;}。
+按给定三元组重建一段通顺中文。
+执行步骤：
+1. 逐条分辨三元组的主体（头实体）是否相同。
+2. 主体相同的三元组共同构成一个句子：以一个主语带多段“关系+客体”，按关系含义写成自然中文；不同主体可以分成不同句子。
+3. 每个句子都要覆盖对应三元组的主体、客体和关系方向。
+注意要点：
+1. 保留“原/现任”等限定词，以及范围、数量、单位。
+2. 重建内容以三元组为范围，保持与输入一致。
+3. 保留模态和选择关系：有可能、或、其中、之一，按原文的可能性与选择关系重建。
+4. 返回 {&quot;text&quot;:&quot;重建文本&quot;}；顶层键为 text，值为非空字符串。
+示例：三元组 黄绮—职务—中国书法家协会原副主席 → “黄绮是中国书法家协会原副主席。”
+示例：三元组 血吸虫病—可能后果—感染尿道或消化系统 → “血吸虫病有可能感染尿道或消化系统。”
+示例：三元组 张壹男—出生日期—2001年；张壹男—出生地点—北京 → “张壹男出生于2001年，出生地是北京。”</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+三元组
+{{三元组}}</pre>
+      </section>
+    </div>
+    <div class="side new ">
+      <div class="side-head"><small>修改后 · 已落库生效版（agent.py）</small><h3><code>reconstruct</code> 当前生效 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-new">你是文本重建专家，需要根据输入的三元组生成一段通顺中文，完整<mark class="add-inline">且忠实地</mark>覆盖<mark class="add-inline">每条</mark>三元组的主体、关系、方向和限定词，只输出 {&quot;text&quot;:&quot;重建文本&quot;}。</span>
+<span class="ln eq">按给定三元组重建一段通顺中文。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln eq">1. 逐条分辨三元组的主体（头实体）是否相同。</span>
+<span class="ln chg-new">2. <mark class="add-inline">合并相同</mark>主体的三元组：以<mark class="add-inline">同</mark>一主语带<mark class="add-inline">出对应的</mark>“关系+客体”，按关系<mark class="add-inline">语</mark>义<mark class="add-inline">和方向</mark>写成自然中文；不同主体分成不同句子。</span>
+<span class="ln chg-new">3. <mark class="add-inline">复核</mark>每<mark class="add-inline">条输入</mark>三元组的主体、客体和关系方向<mark class="add-inline">是否都已被准确表达，确认没有遗漏、篡改或额外增写</mark>。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-new">1. <mark class="add-inline">忠实</mark>保留<mark class="add-inline">三元组中的实体名称、限定词（如</mark>“原/现任”<mark class="add-inline">）、</mark>范围、数量<mark class="add-inline">与</mark>单位。</span>
+<span class="ln chg-new">2. 保留原有的模态与选择表达（如“有可能”“或”“其中”“之一”），不要把可能性改写成确定事实。</span>
+<span class="ln chg-new">3. 严格以输入三元组为范围，不补充原文常识或输入中不存在的信息。</span>
+<span class="ln chg-new">4. <mark class="add-inline">只输出</mark> {&quot;text&quot;:&quot;重建文本&quot;}<mark class="add-inline">，</mark>顶层键<mark class="add-inline">仅</mark>为 text，值为非空字符串。</span>
+<span class="ln chg-new">示例：</span>
+<span class="ln chg-new">- 输入 [{&quot;head&quot;:&quot;林砚秋&quot;,&quot;relation&quot;:&quot;职务&quot;,&quot;tail&quot;:&quot;云州书法协会原副主席&quot;}] → {&quot;text&quot;:&quot;林砚秋是云州书法协会原副主席。&quot;}</span>
+<span class="ln chg-new">- 输入 [{&quot;head&quot;:&quot;寒溪热&quot;,&quot;relation&quot;:&quot;可能后果&quot;,&quot;tail&quot;:&quot;感染消化道或呼吸道&quot;}] → {&quot;text&quot;:&quot;寒溪热有可能感染消化道或呼吸道。&quot;}</span>
+<span class="ln add">- 输入 [{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生日期&quot;,&quot;tail&quot;:&quot;1998年&quot;},{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;}] → {&quot;text&quot;:&quot;周衡出生于1998年，出生地点是青云市。&quot;}</span></pre>
+        <pre class="clean-view" id="raw-reconstruct" hidden>你是文本重建专家，需要根据输入的三元组生成一段通顺中文，完整且忠实地覆盖每条三元组的主体、关系、方向和限定词，只输出 {&quot;text&quot;:&quot;重建文本&quot;}。
+按给定三元组重建一段通顺中文。
+执行步骤：
+1. 逐条分辨三元组的主体（头实体）是否相同。
+2. 合并相同主体的三元组：以同一主语带出对应的“关系+客体”，按关系语义和方向写成自然中文；不同主体分成不同句子。
+3. 复核每条输入三元组的主体、客体和关系方向是否都已被准确表达，确认没有遗漏、篡改或额外增写。
+注意要点：
+1. 忠实保留三元组中的实体名称、限定词（如“原/现任”）、范围、数量与单位。
+2. 保留原有的模态与选择表达（如“有可能”“或”“其中”“之一”），不要把可能性改写成确定事实。
+3. 严格以输入三元组为范围，不补充原文常识或输入中不存在的信息。
+4. 只输出 {&quot;text&quot;:&quot;重建文本&quot;}，顶层键仅为 text，值为非空字符串。
+示例：
+- 输入 [{&quot;head&quot;:&quot;林砚秋&quot;,&quot;relation&quot;:&quot;职务&quot;,&quot;tail&quot;:&quot;云州书法协会原副主席&quot;}] → {&quot;text&quot;:&quot;林砚秋是云州书法协会原副主席。&quot;}
+- 输入 [{&quot;head&quot;:&quot;寒溪热&quot;,&quot;relation&quot;:&quot;可能后果&quot;,&quot;tail&quot;:&quot;感染消化道或呼吸道&quot;}] → {&quot;text&quot;:&quot;寒溪热有可能感染消化道或呼吸道。&quot;}
+- 输入 [{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生日期&quot;,&quot;tail&quot;:&quot;1998年&quot;},{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;}] → {&quot;text&quot;:&quot;周衡出生于1998年，出生地点是青云市。&quot;}</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板（与现有管线完全兼容）</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+三元组
+{{三元组}}</pre>
+      </section>
+    </div>
+  </div>
+</article>
+<article class="panel" id="compare">
+  <div class="intro">
+    <div class="intro-head">
+      <div>
+        <span class="pill g-rev">反馈阶段（已修订） · 阶段 4/8</span>
+        <h2><code>compare</code> · 对比诊断</h2>
+      </div>
+      <div class="meta-right">
+        <span class="len-chip">System 字符：1871 → 2321（+450）</span>
+        <button class="copy-btn" data-copy="compare">复制当前 System</button>
+      </div>
+    </div>
+    <p class="stage-desc">对照原文、重建文本与编号基线，输出四类结构化差异 JSON。</p>
+    <ul class="change-list"><li><span class="tag ">保留重建先行主线</span> 保留原 7 步结构（第 2 步先按主体提取重建句逐句对照原文），并补上空基线跳过分支与步骤 4/5 清晰分流（仅重建漏说只记重建错误，不重复记漏抽）。</li>
+<li><span class="tag ">清除泄露</span> 替换 dev-437/453（勃艮第）与 holdout-442（三边委员会）为 0 泄露虚构示例，补全示例 2 的完整 JSON。</li>
+<li><span class="tag ">防校验崩溃</span> 显式约束 漏抽.relation 严格在规则内、triple 仅含 head/relation/tail 三键（不含 baseline_index）。</li>
+<li><span class="tag ">修正标点诊断</span> 基线实体最外层多带《》或引号时记入错误配对建议去除（不再重复记为漏抽）。</li>
+<li><span class="tag ">消除先后歧义</span> 将“按先后顺序记录”改为“仅有先后顺序不能支持导致/起因/创建时间，仅按规则允许的时间关系检查”。</li></ul>
+  </div>
+  <div class="cols">
+    <div class="side old">
+      <div class="side-head"><small>修改前 · 用户提供 md 版</small><h3><code>compare</code> 原 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln eq">你是信息抽取质量检查专家，需要对照原文、重建文本和编号基线，找出漏抽、错误配对、重建错误和范围外信息，只输出这四类差异的 JSON。</span>
+<span class="ln chg-old">对照原文、重建文本与编号基线逐项<mark class="del-inline">检查</mark>，输出漏抽、错误配对、重建错误和范围外四类差异。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-old">1. 按主体（头实体）建立原文事实清单：对基线中出现的每个主体，以及原文中能作为<mark class="del-inline">当前</mark>主题规则关系主体的实体，找出原文中与该主体有关的表述。</span>
+<span class="ln chg-old">2. 按主体提取重建文本中的对应句子，逐句对照原文事实清单，标出重建文本未覆盖的原文事实。</span>
+<span class="ln chg-old">3. 逐条核对基线<mark class="del-inline">配对</mark>：检查 relation、head、tail 是否有原文依据，关系语义、<mark class="del-inline">指称和</mark>方向是否正确<mark class="del-inline">；错误配对</mark>记入“错误配对”，baseline_index <mark class="del-inline">用该条在编号基线中的下标，</mark>triple<mark class="del-inline"> 逐字复制</mark>。</span>
+<span class="ln chg-old">4. 核对重建覆盖：基线配对本身正确<mark class="del-inline">、</mark>但重建文本<mark class="del-inline">没有表达</mark>或<mark class="del-inline">表达错误时</mark>，记入“重建错误”，<mark class="del-inline">同样</mark>填写 baseline_index <mark class="del-inline">和</mark> triple。</span>
+<span class="ln chg-old">5. <mark class="del-inline">在</mark>原文事实清单<mark class="del-inline">中</mark>，按<mark class="del-inline">当前</mark>主题<mark class="del-inline">的</mark>每条关系<mark class="del-inline">继续查</mark>找未被基线<mark class="del-inline">和重建</mark>覆盖<mark class="del-inline">的事实；只有</mark>原文直接支持<mark class="del-inline">、</mark>且关系名属于<mark class="del-inline">当前</mark>主题的<mark class="del-inline">关系才</mark>记入“漏抽”。</span>
+<span class="ln chg-old">6. 原文中<mark class="del-inline">与当前</mark>主题规则无关的信息记入“范围外”<mark class="del-inline">，只列原文片段或简短说明</mark>。</span>
+<span class="ln chg-old">7. 漏抽按 (head, relation, tail) 去重；错误配对<mark class="del-inline">和</mark>重建错误按 baseline_index 去重<mark class="del-inline">；输出四类结果</mark>。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-old">1. 事件头：优先取命名事件（战役、赛事、选举、会议、空难、条约、展览等<mark class="del-inline">专名</mark>），其次取紧凑<mark class="del-inline">的</mark>名词化事件（“成立”“灭亡”“结束”等）；叙述小句、人物经历句<mark class="del-inline">和</mark>同一命名事件的子事件<mark class="del-inline">按“头实体过粗”</mark>记入“错误配对”，suggestion 写<mark class="del-inline">合</mark>并到哪个命名事件<mark class="del-inline">，或</mark>改写为紧凑名词短语<mark class="del-inline">/</mark>删除。</span>
+<span class="ln chg-old">2. 嵌套地点：当<mark class="del-inline">前</mark>主题包含“位于”<mark class="del-inline">关系、</mark>且原文<mark class="del-inline">分别表达两层地点关系</mark>时，分开<mark class="del-inline">检查</mark>；主题<mark class="del-inline">没有</mark>“位于”时<mark class="del-inline">，</mark>不新增该关系<mark class="del-inline">。</mark>复合专名<mark class="del-inline">中的</mark>地名<mark class="del-inline">作为名称信息，</mark>单独证明所在地<mark class="del-inline">需要原文明确表述</mark>。</span>
+<span class="ln chg-old">3. 类型名：官方类型名仅作角色参考；原文支持且类型名称不贴切时保留该配对。</span>
+<span class="ln chg-old">4. 同义与标点：同义改写按同一含义处理；书名号、引号差异按同一名称处理。</span>
+<span class="ln chg-old">5. 代词与归属：代词、简称按原文已出现的完整名称对齐；主体归属按原文中的实际执行者判断。</span>
+<span class="ln chg-old">6. 因果与时间：“导致/起因/创建时间”按原文明确表述判断；原文只写先后顺序时，按先后顺序记录。</span>
+<span class="ln chg-old">7. 输出结构：只返回 {&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}；键名逐字复制，各值为数组，无差异填 []。</span>
+<span class="ln chg-old">8. 条目格式：</span>
+<span class="ln chg-old">- 漏抽：{&quot;relation&quot;:&quot;主题关系名&quot;,&quot;head&quot;:&quot;主体&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;evidence&quot;:&quot;原文依据&quot;}；不确定的端点填空字符串。</span>
+<span class="ln chg-old">- 错误配对：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;issue&quot;:&quot;具体问题&quot;,&quot;evidence&quot;:&quot;有关原文片段&quot;,&quot;suggestion&quot;:&quot;修正建议&quot;}。</span>
+<span class="ln chg-old">- 重建错误：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;note&quot;:&quot;重建偏差&quot;}。</span>
+<span class="ln chg-old">- 范围外：[&quot;原文片段&quot;, ...]。</span>
+<span class="ln chg-old">- 错误配对和重建错误的 baseline_index 从 0 开始，triple 逐字复制对应基线三元组。</span>
+<span class="ln chg-old">示例：原文“勃艮第出现了继承危机被法奥两国趁机瓜分。”基线第 0 条为“勃艮第出现了继承危机—导致—法奥两国趁机瓜分勃艮第”。输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;勃艮第出现了继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;法奥两国趁机瓜分勃艮第&quot;},&quot;issue&quot;:&quot;原文“趁机”只表示机会，不表示因果&quot;,&quot;evidence&quot;:&quot;被法奥两国趁机瓜分&quot;,&quot;suggestion&quot;:&quot;删除该导致关系&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}。</span>
+<span class="ln del">示例：原文“1973年10月，在东京的三边委员会启用了一年两次会议的时间表。”基线为空时，仍应从原文扫描出“一年两次会议时间表启用—发生时间—1973年10月”“一年两次会议时间表启用—发生地点—东京”“一年两次会议时间表启用—参与者—三边委员会”等漏抽。</span></pre>
+        <pre class="clean-view" hidden>你是信息抽取质量检查专家，需要对照原文、重建文本和编号基线，找出漏抽、错误配对、重建错误和范围外信息，只输出这四类差异的 JSON。
+对照原文、重建文本与编号基线逐项检查，输出漏抽、错误配对、重建错误和范围外四类差异。
+执行步骤：
+1. 按主体（头实体）建立原文事实清单：对基线中出现的每个主体，以及原文中能作为当前主题规则关系主体的实体，找出原文中与该主体有关的表述。
+2. 按主体提取重建文本中的对应句子，逐句对照原文事实清单，标出重建文本未覆盖的原文事实。
+3. 逐条核对基线配对：检查 relation、head、tail 是否有原文依据，关系语义、指称和方向是否正确；错误配对记入“错误配对”，baseline_index 用该条在编号基线中的下标，triple 逐字复制。
+4. 核对重建覆盖：基线配对本身正确、但重建文本没有表达或表达错误时，记入“重建错误”，同样填写 baseline_index 和 triple。
+5. 在原文事实清单中，按当前主题的每条关系继续查找未被基线和重建覆盖的事实；只有原文直接支持、且关系名属于当前主题的关系才记入“漏抽”。
+6. 原文中与当前主题规则无关的信息记入“范围外”，只列原文片段或简短说明。
+7. 漏抽按 (head, relation, tail) 去重；错误配对和重建错误按 baseline_index 去重；输出四类结果。
+注意要点：
+1. 事件头：优先取命名事件（战役、赛事、选举、会议、空难、条约、展览等专名），其次取紧凑的名词化事件（“成立”“灭亡”“结束”等）；叙述小句、人物经历句和同一命名事件的子事件按“头实体过粗”记入“错误配对”，suggestion 写合并到哪个命名事件，或改写为紧凑名词短语/删除。
+2. 嵌套地点：当前主题包含“位于”关系、且原文分别表达两层地点关系时，分开检查；主题没有“位于”时，不新增该关系。复合专名中的地名作为名称信息，单独证明所在地需要原文明确表述。
+3. 类型名：官方类型名仅作角色参考；原文支持且类型名称不贴切时保留该配对。
+4. 同义与标点：同义改写按同一含义处理；书名号、引号差异按同一名称处理。
+5. 代词与归属：代词、简称按原文已出现的完整名称对齐；主体归属按原文中的实际执行者判断。
+6. 因果与时间：“导致/起因/创建时间”按原文明确表述判断；原文只写先后顺序时，按先后顺序记录。
+7. 输出结构：只返回 {&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}；键名逐字复制，各值为数组，无差异填 []。
+8. 条目格式：
+- 漏抽：{&quot;relation&quot;:&quot;主题关系名&quot;,&quot;head&quot;:&quot;主体&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;evidence&quot;:&quot;原文依据&quot;}；不确定的端点填空字符串。
+- 错误配对：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;issue&quot;:&quot;具体问题&quot;,&quot;evidence&quot;:&quot;有关原文片段&quot;,&quot;suggestion&quot;:&quot;修正建议&quot;}。
+- 重建错误：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;note&quot;:&quot;重建偏差&quot;}。
+- 范围外：[&quot;原文片段&quot;, ...]。
+- 错误配对和重建错误的 baseline_index 从 0 开始，triple 逐字复制对应基线三元组。
+示例：原文“勃艮第出现了继承危机被法奥两国趁机瓜分。”基线第 0 条为“勃艮第出现了继承危机—导致—法奥两国趁机瓜分勃艮第”。输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;勃艮第出现了继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;法奥两国趁机瓜分勃艮第&quot;},&quot;issue&quot;:&quot;原文“趁机”只表示机会，不表示因果&quot;,&quot;evidence&quot;:&quot;被法奥两国趁机瓜分&quot;,&quot;suggestion&quot;:&quot;删除该导致关系&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}。
+示例：原文“1973年10月，在东京的三边委员会启用了一年两次会议的时间表。”基线为空时，仍应从原文扫描出“一年两次会议时间表启用—发生时间—1973年10月”“一年两次会议时间表启用—发生地点—东京”“一年两次会议时间表启用—参与者—三边委员会”等漏抽。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+重建
+{{重建}}
+
+编号基线三元组
+{{编号基线三元组}}</pre>
+      </section>
+    </div>
+    <div class="side new ">
+      <div class="side-head"><small>修改后 · 已落库生效版（agent.py）</small><h3><code>compare</code> 当前生效 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln eq">你是信息抽取质量检查专家，需要对照原文、重建文本和编号基线，找出漏抽、错误配对、重建错误和范围外信息，只输出这四类差异的 JSON。</span>
+<span class="ln chg-new">对照原文、重建文本与编号基线<mark class="add-inline">三元组</mark>逐项<mark class="add-inline">审计</mark>，输出漏抽、错误配对、重建错误和范围外四类差异。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-new">1. 按主体（头实体）建立原文事实清单：对基线中出现的每个主体，以及原文中能作为<mark class="add-inline">本</mark>主题规则关系主体的实体，找出原文中与该主体有关<mark class="add-inline">、有直接依据</mark>的<mark class="add-inline">规则内</mark>表述<mark class="add-inline">（当编号基线为空、重建为空文本时，跳过步骤 2～4，直接扫描原文找漏抽和范围外）</mark>。</span>
+<span class="ln chg-new">2. 按主体提取重建文本中的对应句子，逐句对照原文事实清单，标出重建文本未覆盖<mark class="add-inline">或表达有偏差</mark>的原文事实。</span>
+<span class="ln chg-new">3. 逐条核对<mark class="add-inline">编号</mark>基线：检查<mark class="add-inline">每条的</mark> relation、head、tail 是否有原文<mark class="add-inline">直接</mark>依据，关系语义、方向<mark class="add-inline">、称谓和粒度</mark>是否正确<mark class="add-inline">。有问题时</mark>记入“错误配对”，<mark class="add-inline">填写该条的 </mark>baseline_index <mark class="add-inline">并逐字复制 </mark>triple。</span>
+<span class="ln chg-new">4. 核对重建覆盖：<mark class="add-inline">结合步骤 2 标出的差异，若</mark>基线配对本身正确<mark class="add-inline">，</mark>但重建文本<mark class="add-inline">遗漏、增写</mark>或<mark class="add-inline">改歪了该条含义</mark>，<mark class="add-inline">只</mark>记入“重建错误”<mark class="add-inline">（不要同时记入“漏抽”）</mark>，填写 baseline_index <mark class="add-inline">并逐字复制</mark> triple。</span>
+<span class="ln chg-new">5. <mark class="add-inline">查找真实漏抽：结合步骤 2 标出的未覆盖事实和</mark>原文事实清单，按<mark class="add-inline">本</mark>主题每条关系找<mark class="add-inline">出确实</mark>未被<mark class="add-inline">正确</mark>基线覆盖<mark class="add-inline">、</mark>原文直接支持且关系名<mark class="add-inline">严格</mark>属于<mark class="add-inline">本</mark>主题<mark class="add-inline">规则</mark>的<mark class="add-inline">事实，</mark>记入“漏抽”。</span>
+<span class="ln chg-new">6. <mark class="add-inline">归类范围外：</mark>原文中<mark class="add-inline">在本</mark>主题规则<mark class="add-inline">下</mark>无<mark class="add-inline">对应</mark>关<mark class="add-inline">系</mark>的信息<mark class="add-inline">（如内部代码、评价、装饰、无关背景），简短</mark>记入“范围外”。</span>
+<span class="ln chg-new">7. <mark class="add-inline">去重后输出：</mark>漏抽按 (head, relation, tail) 去重；错误配对<mark class="add-inline">与</mark>重建错误按 baseline_index 去重。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-new">1. 事件头<mark class="add-inline">粒度</mark>：优先取命名事件<mark class="add-inline">专名</mark>（战役、赛事、选举、会议、空难、条约、展览等），其次取紧凑名词化事件（“成立”“灭亡”“结束”等）；叙述小句、人物经历句<mark class="add-inline">或</mark>同一命名事件的子事件记入“错误配对”<mark class="add-inline">（issue 标明头实体过粗/非命名事件</mark>，suggestion 写<mark class="add-inline">归</mark>并到哪个命名事件<mark class="add-inline">、</mark>改写为紧凑名词短语<mark class="add-inline">或</mark>删除<mark class="add-inline">）</mark>。</span>
+<span class="ln chg-new">2. 嵌套地点：<mark class="add-inline">仅</mark>当<mark class="add-inline">本</mark>主题包含“位于”且原文<mark class="add-inline">明示逐级归属</mark>时，分开<mark class="add-inline">核对各级“位于”</mark>；<mark class="add-inline">若基线把多层地名粘成一个客体，记入“错误配对”建议按由内到外拆分。</mark>主题<mark class="add-inline">不含</mark>“位于”时不新增该关系<mark class="add-inline">；</mark>复合专名<mark class="add-inline">含</mark>地名<mark class="add-inline">不能</mark>单独证明所在地<mark class="add-inline">或发生地点</mark>。</span>
+<span class="ln chg-new">3. 类型名与称谓：官方类型标签仅供参考，不能仅因类型名不贴切判错；代词/简称对齐到原文完整名称，行为归属到实际执行者；若基线实体最外层多带书名号《》或引号，记入“错误配对”建议去除外围标点（不要重复记为漏抽）。</span>
+<span class="ln chg-new">4. 因果与时间：“导致”“起因”“创建时间”须有原文明示；仅有先后顺序不能支持因果或创建时间，仅按规则允许的时间关系检查。</span>
+<span class="ln chg-new">5. 严格输出结构：只返回 {&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}，四个键名逐字一致，无差异填 []：</span>
+<span class="ln chg-new">- 漏抽：{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则内关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;evidence&quot;:&quot;原文依据&quot;}（relation 必须严格属于本主题关系名；不确定端点可填 &quot;&quot;）。</span>
+<span class="ln chg-new">- 错误配对：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;issue&quot;:&quot;具体问题&quot;,&quot;evidence&quot;:&quot;原文依据&quot;,&quot;suggestion&quot;:&quot;修正建议&quot;}。</span>
+<span class="ln chg-new">- 重建错误：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;note&quot;:&quot;重建偏差说明&quot;}。</span>
+<span class="ln chg-new">- 范围外：[&quot;原文片段或简短说明&quot;]（非空字符串数组）。</span>
+<span class="ln chg-new">- baseline_index 从 0 开始；triple 仅含 head/relation/tail 三键，逐字复制对应基线三元组。</span>
+<span class="ln chg-new">示例 1（因果误判）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”基线第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。</span>
+<span class="ln chg-new">输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;issue&quot;:&quot;原文“随后”“趁机”仅表示先后与时机，未明示因果，且头实体为叙述小句&quot;,&quot;evidence&quot;:&quot;随后被玄武联盟趁机吞并&quot;,&quot;suggestion&quot;:&quot;删除该导致关系&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}</span>
+<span class="ln chg-new">示例 2（空基线补漏）：原文“2018年9月，星海研究院在青云市召开云岭峰会。”编号基线为 []，重建为 &quot;&quot;。</span>
+<span class="ln chg-new">输出：{&quot;漏抽&quot;:[{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;2018年9月&quot;,&quot;evidence&quot;:&quot;2018年9月……召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;evidence&quot;:&quot;在青云市召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;星海研究院&quot;,&quot;evidence&quot;:&quot;星海研究院……召开云岭峰会&quot;}],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}</span></pre>
+        <pre class="clean-view" id="raw-compare" hidden>你是信息抽取质量检查专家，需要对照原文、重建文本和编号基线，找出漏抽、错误配对、重建错误和范围外信息，只输出这四类差异的 JSON。
+对照原文、重建文本与编号基线三元组逐项审计，输出漏抽、错误配对、重建错误和范围外四类差异。
+执行步骤：
+1. 按主体（头实体）建立原文事实清单：对基线中出现的每个主体，以及原文中能作为本主题规则关系主体的实体，找出原文中与该主体有关、有直接依据的规则内表述（当编号基线为空、重建为空文本时，跳过步骤 2～4，直接扫描原文找漏抽和范围外）。
+2. 按主体提取重建文本中的对应句子，逐句对照原文事实清单，标出重建文本未覆盖或表达有偏差的原文事实。
+3. 逐条核对编号基线：检查每条的 relation、head、tail 是否有原文直接依据，关系语义、方向、称谓和粒度是否正确。有问题时记入“错误配对”，填写该条的 baseline_index 并逐字复制 triple。
+4. 核对重建覆盖：结合步骤 2 标出的差异，若基线配对本身正确，但重建文本遗漏、增写或改歪了该条含义，只记入“重建错误”（不要同时记入“漏抽”），填写 baseline_index 并逐字复制 triple。
+5. 查找真实漏抽：结合步骤 2 标出的未覆盖事实和原文事实清单，按本主题每条关系找出确实未被正确基线覆盖、原文直接支持且关系名严格属于本主题规则的事实，记入“漏抽”。
+6. 归类范围外：原文中在本主题规则下无对应关系的信息（如内部代码、评价、装饰、无关背景），简短记入“范围外”。
+7. 去重后输出：漏抽按 (head, relation, tail) 去重；错误配对与重建错误按 baseline_index 去重。
+注意要点：
+1. 事件头粒度：优先取命名事件专名（战役、赛事、选举、会议、空难、条约、展览等），其次取紧凑名词化事件（“成立”“灭亡”“结束”等）；叙述小句、人物经历句或同一命名事件的子事件记入“错误配对”（issue 标明头实体过粗/非命名事件，suggestion 写归并到哪个命名事件、改写为紧凑名词短语或删除）。
+2. 嵌套地点：仅当本主题包含“位于”且原文明示逐级归属时，分开核对各级“位于”；若基线把多层地名粘成一个客体，记入“错误配对”建议按由内到外拆分。主题不含“位于”时不新增该关系；复合专名含地名不能单独证明所在地或发生地点。
+3. 类型名与称谓：官方类型标签仅供参考，不能仅因类型名不贴切判错；代词/简称对齐到原文完整名称，行为归属到实际执行者；若基线实体最外层多带书名号《》或引号，记入“错误配对”建议去除外围标点（不要重复记为漏抽）。
+4. 因果与时间：“导致”“起因”“创建时间”须有原文明示；仅有先后顺序不能支持因果或创建时间，仅按规则允许的时间关系检查。
+5. 严格输出结构：只返回 {&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}，四个键名逐字一致，无差异填 []：
+- 漏抽：{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则内关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;evidence&quot;:&quot;原文依据&quot;}（relation 必须严格属于本主题关系名；不确定端点可填 &quot;&quot;）。
+- 错误配对：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;issue&quot;:&quot;具体问题&quot;,&quot;evidence&quot;:&quot;原文依据&quot;,&quot;suggestion&quot;:&quot;修正建议&quot;}。
+- 重建错误：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;note&quot;:&quot;重建偏差说明&quot;}。
+- 范围外：[&quot;原文片段或简短说明&quot;]（非空字符串数组）。
+- baseline_index 从 0 开始；triple 仅含 head/relation/tail 三键，逐字复制对应基线三元组。
+示例 1（因果误判）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”基线第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。
+输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;issue&quot;:&quot;原文“随后”“趁机”仅表示先后与时机，未明示因果，且头实体为叙述小句&quot;,&quot;evidence&quot;:&quot;随后被玄武联盟趁机吞并&quot;,&quot;suggestion&quot;:&quot;删除该导致关系&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}
+示例 2（空基线补漏）：原文“2018年9月，星海研究院在青云市召开云岭峰会。”编号基线为 []，重建为 &quot;&quot;。
+输出：{&quot;漏抽&quot;:[{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;2018年9月&quot;,&quot;evidence&quot;:&quot;2018年9月……召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;evidence&quot;:&quot;在青云市召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;星海研究院&quot;,&quot;evidence&quot;:&quot;星海研究院……召开云岭峰会&quot;}],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板（与现有管线完全兼容）</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+重建
+{{重建}}
+
+编号基线三元组
+{{编号基线三元组}}</pre>
+      </section>
+    </div>
+  </div>
+</article>
+<article class="panel" id="revise_entities">
+  <div class="intro">
+    <div class="intro-head">
+      <div>
+        <span class="pill g-rev">反馈阶段（已修订） · 阶段 5/8</span>
+        <h2><code>revise_entities</code> · 复核候选实体</h2>
+      </div>
+      <div class="meta-right">
+        <span class="len-chip">System 字符：551 → 630（+79）</span>
+        <button class="copy-btn" data-copy="revise_entities">复制当前 System</button>
+      </div>
+    </div>
+    <p class="stage-desc">结合原文、基线与差异诊断补漏纠错，输出复核后的候选数组。</p>
+    <ul class="change-list"><li><span class="tag ">条件化嵌套地名</span> 仅当主题含“位于”时逐级拆出独立地名并去掉粘连整串；不含“位于”时保留原文地点表达。</li>
+<li><span class="tag ">统一标点口径</span> 统一为去除最外层书名号《》和引号、保留内部原有标点，与下游三步完全一致。</li>
+<li><span class="tag ">保留有效候选</span> 显式保留基线有效候选、清理叙述整句或拼接错误项，禁止输出 | / — 拼接串。</li></ul>
+  </div>
+  <div class="cols">
+    <div class="side old">
+      <div class="side-head"><small>修改前 · 用户提供 md 版</small><h3><code>revise_entities</code> 原 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-old">你是实体候选复核专家，需要结合原文、初抽候选和对比差异，补全<mark class="del-inline">或</mark>纠正<mark class="del-inline">主体和客体</mark>候选<mark class="del-inline">（包括命名事件、嵌套地点和作品名）</mark>，供后续<mark class="del-inline">补入和替换使用</mark>，只输出<mark class="del-inline">候选</mark>字符串 JSON 数组，无候选返回 []。</span>
+<span class="ln chg-old">结合原文、<mark class="del-inline">漏</mark>抽<mark class="del-inline">/错配</mark>诊断<mark class="del-inline">和现有候选</mark>，复核并<mark class="del-inline">补全</mark>候选实体。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-old">1. 按当前主题的每条关系检查主体和客体是否齐全，补全缺失的候选。</span>
+<span class="ln chg-old">2. 补回被粘连、遗漏或误认的实体和数值；代词、简称改为原文已出现的完整名称，并把被指代实体加入候选。</span>
+<span class="ln chg-old">3. 嵌套或复合地名按层级加入候选；作品名按原文文字加入，去掉《》、书名号或引号。</span>
+<span class="ln chg-old">4. 把原文中的命名事件加入候选；同一命名事件的子事件和句子级短语不作为独立候选，能归并的归并到命名事件。</span>
+<span class="ln chg-old">5. 去重后输出完整候选数组；无候选返回 []。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-old">1. 候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与关系就列出。</span>
+<span class="ln chg-old">2. 保留原文措辞；可结合全文消解指代。</span>
+<span class="ln chg-old">3. 嵌套地名逐级列出，例如“清风阁、青云市、北辰国”，供后续“位于”拆分。</span>
+<span class="ln del">4. 命名事件优先取战役、赛事、选举、会议、空难、条约、展览等专名；其次取紧凑的名词化事件（“成立”“灭亡”“结束”等）。</span>
+<span class="ln del">5. 输出完整候选字符串 JSON 数组；去重；无候选返回 []。</span></pre>
+        <pre class="clean-view" hidden>你是实体候选复核专家，需要结合原文、初抽候选和对比差异，补全或纠正主体和客体候选（包括命名事件、嵌套地点和作品名），供后续补入和替换使用，只输出候选字符串 JSON 数组，无候选返回 []。
+结合原文、漏抽/错配诊断和现有候选，复核并补全候选实体。
+执行步骤：
+1. 按当前主题的每条关系检查主体和客体是否齐全，补全缺失的候选。
+2. 补回被粘连、遗漏或误认的实体和数值；代词、简称改为原文已出现的完整名称，并把被指代实体加入候选。
+3. 嵌套或复合地名按层级加入候选；作品名按原文文字加入，去掉《》、书名号或引号。
+4. 把原文中的命名事件加入候选；同一命名事件的子事件和句子级短语不作为独立候选，能归并的归并到命名事件。
+5. 去重后输出完整候选数组；无候选返回 []。
+注意要点：
+1. 候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与关系就列出。
+2. 保留原文措辞；可结合全文消解指代。
+3. 嵌套地名逐级列出，例如“清风阁、青云市、北辰国”，供后续“位于”拆分。
+4. 命名事件优先取战役、赛事、选举、会议、空难、条约、展览等专名；其次取紧凑的名词化事件（“成立”“灭亡”“结束”等）。
+5. 输出完整候选字符串 JSON 数组；去重；无候选返回 []。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+三元组
+{{三元组}}
+
+差异
+{{差异}}</pre>
+      </section>
+    </div>
+    <div class="side new ">
+      <div class="side-head"><small>修改后 · 已落库生效版（agent.py）</small><h3><code>revise_entities</code> 当前生效 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-new">你是实体候选复核专家，需要结合原文、初抽候选<mark class="add-inline">、当前三元组</mark>和对比差异，补全<mark class="add-inline">遗漏并</mark>纠正<mark class="add-inline">误认的</mark>候选，供后续<mark class="add-inline">编辑参考</mark>，只输出<mark class="add-inline">扁平</mark>字符串 JSON 数组，无候选返回 []。</span>
+<span class="ln chg-new">结合原文、<mark class="add-inline">初</mark>抽<mark class="add-inline">候选、基线三元组和差异</mark>诊断，复核并<mark class="add-inline">输出完整的</mark>候选实体<mark class="add-inline">数组</mark>。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-new">1. 保留现有候选中有效、能参与本主题关系的实体与原文值，删除叙述性整句、规则外噪声或拼接错误项。</span>
+<span class="ln chg-new">2. 对照原文和差异中的“漏抽”“错误配对”，补全被遗漏或粘连拆开的主体和客体（包括时间、日期、人物、机构、作品、生物分类、数量、度量和短文本）。</span>
+<span class="ln chg-new">3. 规范名称边界：代词或简称指向原文已出现的完整名称时改为完整名称；去除包在名称最外层的书名号《》和引号，保留内部原有标点。</span>
+<span class="ln chg-new">4. 校验两类边界：</span>
+<span class="ln chg-new">- 多层地名：仅当本主题包含“位于”且原文明示逐级归属时，逐级列出独立地名（如“清风阁”“青云市”“松石省”“北辰国”）并去掉粘连整串；主题不含“位于”时保留原文地点表达。</span>
+<span class="ln add">- 事件头：仅保留命名事件专名（战役、赛事、选举、会议、空难、条约、展览等）或紧凑名词化事件；同一命名事件的子事件和句子级叙述短语不作为独立候选。</span>
+<span class="ln add">5. 去重后输出完整候选数组。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-new">1. 官方候选类型仅作常见参考，以本主题关系名的实际语义为准。</span>
+<span class="ln chg-new">2. 严禁输出三元组对象或用“|”“—”拼接的字符串。</span>
+<span class="ln chg-new">3. 完整回复只写一个扁平 JSON 数组，每项为非空字符串，例如 [&quot;清风阁&quot;,&quot;青云市&quot;,&quot;北辰国&quot;]；无候选返回 []。</span></pre>
+        <pre class="clean-view" id="raw-revise_entities" hidden>你是实体候选复核专家，需要结合原文、初抽候选、当前三元组和对比差异，补全遗漏并纠正误认的候选，供后续编辑参考，只输出扁平字符串 JSON 数组，无候选返回 []。
+结合原文、初抽候选、基线三元组和差异诊断，复核并输出完整的候选实体数组。
+执行步骤：
+1. 保留现有候选中有效、能参与本主题关系的实体与原文值，删除叙述性整句、规则外噪声或拼接错误项。
+2. 对照原文和差异中的“漏抽”“错误配对”，补全被遗漏或粘连拆开的主体和客体（包括时间、日期、人物、机构、作品、生物分类、数量、度量和短文本）。
+3. 规范名称边界：代词或简称指向原文已出现的完整名称时改为完整名称；去除包在名称最外层的书名号《》和引号，保留内部原有标点。
+4. 校验两类边界：
+- 多层地名：仅当本主题包含“位于”且原文明示逐级归属时，逐级列出独立地名（如“清风阁”“青云市”“松石省”“北辰国”）并去掉粘连整串；主题不含“位于”时保留原文地点表达。
+- 事件头：仅保留命名事件专名（战役、赛事、选举、会议、空难、条约、展览等）或紧凑名词化事件；同一命名事件的子事件和句子级叙述短语不作为独立候选。
+5. 去重后输出完整候选数组。
+注意要点：
+1. 官方候选类型仅作常见参考，以本主题关系名的实际语义为准。
+2. 严禁输出三元组对象或用“|”“—”拼接的字符串。
+3. 完整回复只写一个扁平 JSON 数组，每项为非空字符串，例如 [&quot;清风阁&quot;,&quot;青云市&quot;,&quot;北辰国&quot;]；无候选返回 []。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板（与现有管线完全兼容）</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+三元组
+{{三元组}}
+
+差异
+{{差异}}</pre>
+      </section>
+    </div>
+  </div>
+</article>
+<article class="panel" id="add">
+  <div class="intro">
+    <div class="intro-head">
+      <div>
+        <span class="pill g-rev">反馈阶段（已修订） · 阶段 6/8</span>
+        <h2><code>add</code> · Add · 补入缺失事实</h2>
+      </div>
+      <div class="meta-right">
+        <span class="len-chip">System 字符：1327 → 1499（+172）</span>
+        <button class="copy-btn" data-copy="add">复制当前 System</button>
+      </div>
+    </div>
+    <p class="stage-desc">仅向当前集合补入原文直接支持、当前完全缺失的规则内三元组。</p>
+    <ul class="change-list"><li><span class="tag ">保留原第 2 步</span> 保留按每个头实体对照 schema 关系回原文逐项查找补漏的第 2 步，并在步骤 2/3 补上“须有原文直接依据、不推断、不重复”护栏及空集合补漏说明。</li>
+<li><span class="tag ">厘清四类差异</span> 明确区分：漏抽主线索、错误配对留给 replace、重建错误绝不重复 add、范围外直接忽略。</li>
+<li><span class="tag ">清除泄露与占位符</span> 替换 dev-453（大胆查理/南锡战役）为虚构白河战役/沈毅，将 &quot;reason&quot;:&quot;差异内容&quot; 改为具体原文依据并补齐完整 JSON。</li>
+<li><span class="tag ">消除先后歧义与柔化保底</span> 明确仅有先后顺序时不补因果/创建时间；空集合时重点找齐原文直接依据而不无依据硬凑。</li></ul>
+  </div>
+  <div class="cols">
+    <div class="side old">
+      <div class="side-head"><small>修改前 · 用户提供 md 版</small><h3><code>add</code> 原 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-old">你是三元组<mark class="del-inline">抽取</mark>专家，需要根据对比差异和 schema 规则，补入<mark class="del-inline">原文中有依据、</mark>当前集合缺失的三元组，只输出 {&quot;add&quot;:[...]}。</span>
+<span class="ln chg-old">根据对比差异和 schema 规则，补入原文中有依据、当前集合缺失的三元组。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-old">1. <mark class="del-inline">根据</mark>差异<mark class="del-inline">和</mark>原文<mark class="del-inline">，</mark>找出当前<mark class="del-inline">集合</mark>缺失、但原文有直接依据的独立事实，并按 schema 规则<mark class="del-inline">中对应的形式</mark>构建三元组。</span>
+<span class="ln chg-old">2. 根据每一个三元组的头实体，按照 schema 规则中的关系，一一在原文中寻找这个头实体是否存在相应的关系；若<mark class="del-inline">存在</mark>，则构造相应的三元组。</span>
+<span class="ln chg-old">3. 判断新构建的三元组是否符合本主题 schema：关系名在规则内，主体、客体<mark class="del-inline">和</mark>方向与原文一致。</span>
+<span class="ln chg-old">4. <mark class="del-inline">将符合要求的新增三元组</mark>输出<mark class="del-inline">为</mark> {&quot;add&quot;:[<mark class="del-inline">{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;reason&quot;:&quot;差异内容&quot;}</mark>]}；没有可补条目返回 {&quot;add&quot;:[]}。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-old">1. 差异中的漏抽、错误配对、重建错误、范围外都可以作为线索；本阶段解决的是“缺失事实”这一类问题，输出新增三元组。</span>
+<span class="ln chg-old">2. 每条 add 都要能回到原文找到直接依据；端点被提到、关系靠推断时不补；行为归属到原文中的实际执行者。</span>
+<span class="ln chg-old">3. 已有集合中已存在的三元组不重复添加；本阶段输出 add 操作，不输出 replace/remove 操作。</span>
+<span class="ln chg-old">4. 事件头：优先取命名事件<mark class="del-inline">（战役、赛事、选举、会议、空难、条约、展览等</mark>专名<mark class="del-inline">）</mark>，其次取紧凑<mark class="del-inline">的</mark>名词化事件<mark class="del-inline">（“成立”“灭亡”“结束”等）</mark>；叙述小句、人物经历句<mark class="del-inline">和</mark>同一命名事件的子事件<mark class="del-inline">不</mark>单独作为事件头<mark class="del-inline">，必要时合并到命名事件</mark>。</span>
+<span class="ln chg-old">5. 嵌套地名：当<mark class="del-inline">前</mark>主题包含“位于”<mark class="del-inline">关系、</mark>且<mark class="del-inline">尾实体是嵌套或复合地名</mark>时，按由内到外<mark class="del-inline">拆成多条</mark>“位于”关系<mark class="del-inline">，逐级实体作尾实体</mark>；主题<mark class="del-inline">没有</mark>“位于”时<mark class="del-inline">，保留完整地名，</mark>不新增该关系<mark class="del-inline">。</mark>复合专名<mark class="del-inline">中的</mark>地名<mark class="del-inline">作为名称信息，</mark>单独证明所在地<mark class="del-inline">需要原文明确表述</mark>。</span>
+<span class="ln chg-old">6. “导致<mark class="del-inline">/</mark>起因<mark class="del-inline">/</mark>创建时间”<mark class="del-inline">按</mark>原文明<mark class="del-inline">确表述</mark>；<mark class="del-inline">原文只写</mark>先后顺序时，<mark class="del-inline">按先后顺序</mark>补<mark class="del-inline">充</mark>。</span>
+<span class="ln chg-old">7. 当前集合为空时，至少补一条有原文直接依据的三元组；最终至少保留一条。</span>
+<span class="ln chg-old">8. 字段格式：head、relation、tail 不带书名号；作品名保留原文文字；引号和其他标点按原文保留。</span>
+<span class="ln chg-old">9. reason 写差异内容；每条 head、relation、tail、reason 都不为空。</span>
+<span class="ln chg-old">10. 代码、评价、装饰、序号、活动等规则外信息不进入 add。</span>
+<span class="ln chg-old">示例：差异漏抽 {&quot;relation&quot;:&quot;位于&quot;,&quot;head&quot;:&quot;清风阁&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;evidence&quot;:&quot;原文明确给出&quot;} → {&quot;add&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;reason&quot;:&quot;差异内容&quot;}]}。</span>
+<span class="ln chg-old">示例：差异漏抽 {&quot;relation&quot;:&quot;位于&quot;,&quot;head&quot;:&quot;清风阁&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;} → 按嵌套地名拆成 清风阁—位于—青云市、青云市—位于—北辰国。</span>
+<span class="ln del">示例：原文“1477年，大胆查理于南锡战役战死。”差异漏抽 南锡战役—参与者—大胆查理 → 直接补入；不要用“大胆查理战死”作事件头。</span></pre>
+        <pre class="clean-view" hidden>你是三元组抽取专家，需要根据对比差异和 schema 规则，补入原文中有依据、当前集合缺失的三元组，只输出 {&quot;add&quot;:[...]}。
+根据对比差异和 schema 规则，补入原文中有依据、当前集合缺失的三元组。
+执行步骤：
+1. 根据差异和原文，找出当前集合缺失、但原文有直接依据的独立事实，并按 schema 规则中对应的形式构建三元组。
+2. 根据每一个三元组的头实体，按照 schema 规则中的关系，一一在原文中寻找这个头实体是否存在相应的关系；若存在，则构造相应的三元组。
+3. 判断新构建的三元组是否符合本主题 schema：关系名在规则内，主体、客体和方向与原文一致。
+4. 将符合要求的新增三元组输出为 {&quot;add&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;reason&quot;:&quot;差异内容&quot;}]}；没有可补条目返回 {&quot;add&quot;:[]}。
+注意要点：
+1. 差异中的漏抽、错误配对、重建错误、范围外都可以作为线索；本阶段解决的是“缺失事实”这一类问题，输出新增三元组。
+2. 每条 add 都要能回到原文找到直接依据；端点被提到、关系靠推断时不补；行为归属到原文中的实际执行者。
+3. 已有集合中已存在的三元组不重复添加；本阶段输出 add 操作，不输出 replace/remove 操作。
+4. 事件头：优先取命名事件（战役、赛事、选举、会议、空难、条约、展览等专名），其次取紧凑的名词化事件（“成立”“灭亡”“结束”等）；叙述小句、人物经历句和同一命名事件的子事件不单独作为事件头，必要时合并到命名事件。
+5. 嵌套地名：当前主题包含“位于”关系、且尾实体是嵌套或复合地名时，按由内到外拆成多条“位于”关系，逐级实体作尾实体；主题没有“位于”时，保留完整地名，不新增该关系。复合专名中的地名作为名称信息，单独证明所在地需要原文明确表述。
+6. “导致/起因/创建时间”按原文明确表述；原文只写先后顺序时，按先后顺序补充。
+7. 当前集合为空时，至少补一条有原文直接依据的三元组；最终至少保留一条。
+8. 字段格式：head、relation、tail 不带书名号；作品名保留原文文字；引号和其他标点按原文保留。
+9. reason 写差异内容；每条 head、relation、tail、reason 都不为空。
+10. 代码、评价、装饰、序号、活动等规则外信息不进入 add。
+示例：差异漏抽 {&quot;relation&quot;:&quot;位于&quot;,&quot;head&quot;:&quot;清风阁&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;evidence&quot;:&quot;原文明确给出&quot;} → {&quot;add&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;reason&quot;:&quot;差异内容&quot;}]}。
+示例：差异漏抽 {&quot;relation&quot;:&quot;位于&quot;,&quot;head&quot;:&quot;清风阁&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;} → 按嵌套地名拆成 清风阁—位于—青云市、青云市—位于—北辰国。
+示例：原文“1477年，大胆查理于南锡战役战死。”差异漏抽 南锡战役—参与者—大胆查理 → 直接补入；不要用“大胆查理战死”作事件头。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+差异
+{{差异}}
+
+当前编号三元组
+{{当前编号三元组}}
+
+已执行修改记录
+{{已执行修改记录}}</pre>
+      </section>
+    </div>
+    <div class="side new ">
+      <div class="side-head"><small>修改后 · 已落库生效版（agent.py）</small><h3><code>add</code> 当前生效 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-new">你是三元组<mark class="add-inline">补漏</mark>专家，需要根据<mark class="add-inline">原文、</mark>对比差异和 schema 规则，<mark class="add-inline">仅</mark>补入当前集合<mark class="add-inline">完全</mark>缺失<mark class="add-inline">且有原文直接依据</mark>的三元组，只输出 {&quot;add&quot;:[...]}。</span>
+<span class="ln chg-new">补充原文直接支持、当前编号三元组中缺失的独立事实。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-new">1. <mark class="add-inline">优先核验“</mark>差异<mark class="add-inline">.漏抽”中的每条候选，结合</mark>原文找出当前<mark class="add-inline">编号三元组中</mark>缺失、但原文有直接依据的独立事实，并按 schema 规则构建三元组。</span>
+<span class="ln chg-new">2. 根据每一个三元组的头实体，按照 schema 规则中的关系，一一在原文中寻找这个头实体是否存在相应的关系；若<mark class="add-inline">原文有直接依据且当前集合缺失</mark>，则构造相应的三元组<mark class="add-inline">（当前编号三元组为空时，直接按本主题关系逐句扫描原文补漏）</mark>。</span>
+<span class="ln chg-new">3. 判断新构建的三元组是否符合本主题 schema：关系名<mark class="add-inline">严格</mark>在规则内，主体、客体<mark class="add-inline">、</mark>方向与原文<mark class="add-inline">直接依据</mark>一致<mark class="add-inline">（端点出现但关系需推断的不补），且未在当前集合中重复出现</mark>。</span>
+<span class="ln chg-new">4. <mark class="add-inline">按字段规范整理后</mark>输出 {&quot;add&quot;:[<mark class="add-inline">...</mark>]}；没有可补条目<mark class="add-inline">时</mark>返回 {&quot;add&quot;:[]}。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-new">1. 四类差异的边界：“漏抽”是主要线索；“错误配对”中对已有条目的纠错/拆分留给 replace，本步只做纯新增；“重建错误”说明集合里已有该条，绝不重复新增；“范围外”直接忽略。</span>
+<span class="ln chg-new">2. 候选池仅作名称参考，允许补用原文中其他有直接依据的实体；代词/简称对齐为原文完整名称，行为归属到原文实际执行者。</span>
+<span class="ln chg-new">3. 官方类型标签仅供参考，只要关系名在规则内且原文直接支持语义和方向即可补入。</span>
+<span class="ln chg-new">4. 事件头<mark class="add-inline">粒度</mark>：优先取命名事件专名，其次取紧凑名词化事件；<mark class="add-inline">不把</mark>叙述小句、人物经历句<mark class="add-inline">或</mark>同一命名事件的子事件单独作为事件头。</span>
+<span class="ln chg-new">5. 嵌套地名：<mark class="add-inline">仅</mark>当<mark class="add-inline">本</mark>主题包含“位于”且<mark class="add-inline">原文明示逐级归属</mark>时，按由内到外<mark class="add-inline">逐级补全独立</mark>“位于”关系<mark class="add-inline">（不补整串粘连地名）</mark>；主题<mark class="add-inline">不含</mark>“位于”时不新增该关系<mark class="add-inline">；</mark>复合专名<mark class="add-inline">含</mark>地名<mark class="add-inline">不能</mark>单独证明所在地<mark class="add-inline">或发生地点</mark>。</span>
+<span class="ln chg-new">6. <mark class="add-inline">因果与时间：</mark>“导致<mark class="add-inline">”“</mark>起因<mark class="add-inline">”“</mark>创建时间”<mark class="add-inline">须有</mark>原文明<mark class="add-inline">示</mark>；<mark class="add-inline">仅有</mark>先后顺序时<mark class="add-inline">不补因果或创建时间</mark>，<mark class="add-inline">仅</mark>补<mark class="add-inline">原文直接支持且规则允许的时间事实</mark>。</span>
+<span class="ln chg-new">7. 格式与防重：已存在的事实不重复添加；去除包在实体最外层的书名号《》和引号，保留内部原有标点；本步只输出 add，不输出 replace/remove。</span>
+<span class="ln chg-new">8. 输出协议：{&quot;add&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;reason&quot;:&quot;支持该配对的原文依据&quot;}]}，四字段均须为非空字符串；无操作返回 {&quot;add&quot;:[]}。</span>
+<span class="ln chg-new">示例 1（嵌套地名拆分，主题含“位于”，当前列表为空）：原文“清风阁位于北辰国松石省青云市。”</span>
+<span class="ln chg-new">输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;reason&quot;:&quot;清风阁位于……青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;松石省&quot;,&quot;reason&quot;:&quot;松石省青云市&quot;},{&quot;head&quot;:&quot;松石省&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;,&quot;reason&quot;:&quot;北辰国松石省&quot;}]}</span>
+<span class="ln chg-new">示例 2（命名事件头，主题为“事件”）：原文“1482年，统帅沈毅在白河战役中阵亡。”当前列表为空。</span>
+<span class="ln chg-new">输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;沈毅&quot;,&quot;reason&quot;:&quot;统帅沈毅在白河战役中阵亡&quot;},{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;1482年&quot;,&quot;reason&quot;:&quot;1482年……白河战役&quot;}]}</span></pre>
+        <pre class="clean-view" id="raw-add" hidden>你是三元组补漏专家，需要根据原文、对比差异和 schema 规则，仅补入当前集合完全缺失且有原文直接依据的三元组，只输出 {&quot;add&quot;:[...]}。
+补充原文直接支持、当前编号三元组中缺失的独立事实。
+执行步骤：
+1. 优先核验“差异.漏抽”中的每条候选，结合原文找出当前编号三元组中缺失、但原文有直接依据的独立事实，并按 schema 规则构建三元组。
+2. 根据每一个三元组的头实体，按照 schema 规则中的关系，一一在原文中寻找这个头实体是否存在相应的关系；若原文有直接依据且当前集合缺失，则构造相应的三元组（当前编号三元组为空时，直接按本主题关系逐句扫描原文补漏）。
+3. 判断新构建的三元组是否符合本主题 schema：关系名严格在规则内，主体、客体、方向与原文直接依据一致（端点出现但关系需推断的不补），且未在当前集合中重复出现。
+4. 按字段规范整理后输出 {&quot;add&quot;:[...]}；没有可补条目时返回 {&quot;add&quot;:[]}。
+注意要点：
+1. 四类差异的边界：“漏抽”是主要线索；“错误配对”中对已有条目的纠错/拆分留给 replace，本步只做纯新增；“重建错误”说明集合里已有该条，绝不重复新增；“范围外”直接忽略。
+2. 候选池仅作名称参考，允许补用原文中其他有直接依据的实体；代词/简称对齐为原文完整名称，行为归属到原文实际执行者。
+3. 官方类型标签仅供参考，只要关系名在规则内且原文直接支持语义和方向即可补入。
+4. 事件头粒度：优先取命名事件专名，其次取紧凑名词化事件；不把叙述小句、人物经历句或同一命名事件的子事件单独作为事件头。
+5. 嵌套地名：仅当本主题包含“位于”且原文明示逐级归属时，按由内到外逐级补全独立“位于”关系（不补整串粘连地名）；主题不含“位于”时不新增该关系；复合专名含地名不能单独证明所在地或发生地点。
+6. 因果与时间：“导致”“起因”“创建时间”须有原文明示；仅有先后顺序时不补因果或创建时间，仅补原文直接支持且规则允许的时间事实。
+7. 格式与防重：已存在的事实不重复添加；去除包在实体最外层的书名号《》和引号，保留内部原有标点；本步只输出 add，不输出 replace/remove。
+8. 输出协议：{&quot;add&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;reason&quot;:&quot;支持该配对的原文依据&quot;}]}，四字段均须为非空字符串；无操作返回 {&quot;add&quot;:[]}。
+示例 1（嵌套地名拆分，主题含“位于”，当前列表为空）：原文“清风阁位于北辰国松石省青云市。”
+输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;reason&quot;:&quot;清风阁位于……青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;松石省&quot;,&quot;reason&quot;:&quot;松石省青云市&quot;},{&quot;head&quot;:&quot;松石省&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;,&quot;reason&quot;:&quot;北辰国松石省&quot;}]}
+示例 2（命名事件头，主题为“事件”）：原文“1482年，统帅沈毅在白河战役中阵亡。”当前列表为空。
+输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;沈毅&quot;,&quot;reason&quot;:&quot;统帅沈毅在白河战役中阵亡&quot;},{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;1482年&quot;,&quot;reason&quot;:&quot;1482年……白河战役&quot;}]}</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板（与现有管线完全兼容）</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+差异
+{{差异}}
+
+当前编号三元组
+{{当前编号三元组}}
+
+已执行修改记录
+{{已执行修改记录}}</pre>
+      </section>
+    </div>
+  </div>
+</article>
+<article class="panel" id="replace">
+  <div class="intro">
+    <div class="intro-head">
+      <div>
+        <span class="pill g-rev">反馈阶段（已修订） · 阶段 7/8</span>
+        <h2><code>replace</code> · Replace · 改写与拆分</h2>
+      </div>
+      <div class="meta-right">
+        <span class="len-chip">System 字符：1633 → 1908（+275）</span>
+        <button class="copy-btn" data-copy="replace">复制当前 System</button>
+      </div>
+    </div>
+    <p class="stage-desc">对当前集合中存在错误的单条三元组进行纠偏改写或一拆多。</p>
+    <ul class="change-list"><li><span class="tag ">防整批拒绝</span> 删除程序不支持的“合并”要求；强制 new_triples 非空（&gt;=1 条）、严禁 []、同一 index 不可重复。</li>
+<li><span class="tag ">纠偏越界步骤</span> 删除从 add 误拷过来的步骤 2，严格聚焦于修正当前已有问题条目本身。</li>
+<li><span class="tag ">解绑候选池强依赖</span> 改为参考候选池但始终以原文直接依据为准，兼容 --skip-revise-entities 消融。</li>
+<li><span class="tag ">清除泄露与补 JSON</span> 替换 dev-453 与 dev-860 为虚构示例，全部展示含 index/before/new_triples/reason 的完整合法 JSON。</li></ul>
+  </div>
+  <div class="cols">
+    <div class="side old">
+      <div class="side-head"><small>修改前 · 用户提供 md 版</small><h3><code>replace</code> 原 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-old">你是三元组修订专家，需要根据原文、对比差异和 schema 规则，对<mark class="del-inline">现有</mark>三元组<mark class="del-inline">纠错、合并</mark>或拆分，只输出 {&quot;replace&quot;:[...]}。</span>
+<span class="ln chg-old">根据对比差异和 schema 规则，对现有三元组纠错或拆分。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-old">1. 根据差异和原文，找出当前集合中需要改写、拆分或合并的条目：baseline_index 用于定位基线，按 before 的 head、relation、tail 匹配当前编号三元组；核对后已经正确、不需要修改的条目不输出 replace。</span>
+<span class="ln chg-old">2. 根据每一个三元组的头实体，按照 schema 规则中的关系，一一在原文中寻找这个头实体是否存在相应的关系；若存在，则构造相应的三元组。</span>
+<span class="ln chg-old">3. 根据原文和 schema 规则改写、合并或拆分该条目，保持关系、方向和限定词。</span>
+<span class="ln chg-old">4. 输出 {&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}],&quot;reason&quot;:&quot;差异内容&quot;}]}；无操作返回 {&quot;replace&quot;:[]}。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-old">1. 差异中的漏抽、错误配对、重建错误、范围外都可以作为线索；本阶段解决的是“现有条目需要改写/拆分/合并”这一类问题，输出 replace 操作。</span>
+<span class="ln chg-old">2. index 用当前编号三元组的下标，before 逐字复制该下标的三条字段；差异里的 baseline_index 只用于定位，不直接当 index。</span>
+<span class="ln chg-old">3. 事件头：优先取命名事件（战役、赛事、选举、会议、空难、条约、展览等专名），其次取紧凑的名词化事件（“成立”“灭亡”“结束”等）；叙述小句、人物经历句和同一命名事件的子事件改为命名事件或紧凑名词短语，不保留主谓结构和状语。</span>
+<span class="ln chg-old">4. 嵌套地名：当<mark class="del-inline">前</mark>主题包含“位于”<mark class="del-inline">关系、</mark>且<mark class="del-inline">尾实体是嵌套或复合</mark>地名<mark class="del-inline">时，按</mark>由内到外<mark class="del-inline">拆成</mark>多条“位于”<mark class="del-inline">关系，逐级实体作尾实体</mark>；主题<mark class="del-inline">没有</mark>“位于”时<mark class="del-inline">，保留完整地名，</mark>不新增<mark class="del-inline">该关系。</mark>复合专名<mark class="del-inline">中的</mark>地名<mark class="del-inline">作为名称信息，</mark>单独证明所在地<mark class="del-inline">需要原文明确表述</mark>。</span>
+<span class="ln chg-old">5. 方向：父母、子组织等按原文实际关系判断；例如“B 是 A 的分支频道”输出 A—子组织—B。</span>
+<span class="ln chg-old">6. 主体、关系、客体三者都以原文直接依据为准；行为归属到原文中的实际执行者。</span>
+<span class="ln chg-old">7. “导致/起因/创建时间”按原文明确表述；原文只写先后顺序时，按先后顺序保留对应事实。</span>
+<span class="ln chg-old">8. 主体和客体使用复核后的候选名称；名称规范化以候选池为准，本阶段直接使用。</span>
+<span class="ln chg-old">9. 类型标签仅供参考；原文支持且类型名称不贴切时保留该配对。</span>
+<span class="ln chg-old">10. 不需要修改的条目不输出 replace；本阶段输出 replace 操作，不输出 add/remove 操作；每个实际输出的 replace 项都要给出 new_triples；字段格式：new_triples 的 head、relation、tail 不带书名号；before 逐字复制当前三元组；引号和其他标点按原文保留。</span>
+<span class="ln chg-old">11. reason 写差异内容；每条 index、before、new_triples、reason 都必须完整。</span>
+<span class="ln chg-old">示例：差异错误配对 {&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;},&quot;issue&quot;:&quot;尾实体粘连&quot;} → 当前编号中对应条目的 before 为同一三元组，new_triples 输出 清风阁—位于—青云市、青云市—位于—北辰国。</span>
+<span class="ln del">示例：原文“1477年，大胆查理于南锡战役战死。”错误配对是句子级事件头时，改为 南锡战役—参与者—大胆查理。</span>
+<span class="ln del">示例：原文“泰国广播电台国际台是泰国广播电台的其中一个分支频道。” → 泰国广播电台—子组织—泰国广播电台国际台。</span></pre>
+        <pre class="clean-view" hidden>你是三元组修订专家，需要根据原文、对比差异和 schema 规则，对现有三元组纠错、合并或拆分，只输出 {&quot;replace&quot;:[...]}。
+根据对比差异和 schema 规则，对现有三元组纠错或拆分。
+执行步骤：
+1. 根据差异和原文，找出当前集合中需要改写、拆分或合并的条目：baseline_index 用于定位基线，按 before 的 head、relation、tail 匹配当前编号三元组；核对后已经正确、不需要修改的条目不输出 replace。
+2. 根据每一个三元组的头实体，按照 schema 规则中的关系，一一在原文中寻找这个头实体是否存在相应的关系；若存在，则构造相应的三元组。
+3. 根据原文和 schema 规则改写、合并或拆分该条目，保持关系、方向和限定词。
+4. 输出 {&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}],&quot;reason&quot;:&quot;差异内容&quot;}]}；无操作返回 {&quot;replace&quot;:[]}。
+注意要点：
+1. 差异中的漏抽、错误配对、重建错误、范围外都可以作为线索；本阶段解决的是“现有条目需要改写/拆分/合并”这一类问题，输出 replace 操作。
+2. index 用当前编号三元组的下标，before 逐字复制该下标的三条字段；差异里的 baseline_index 只用于定位，不直接当 index。
+3. 事件头：优先取命名事件（战役、赛事、选举、会议、空难、条约、展览等专名），其次取紧凑的名词化事件（“成立”“灭亡”“结束”等）；叙述小句、人物经历句和同一命名事件的子事件改为命名事件或紧凑名词短语，不保留主谓结构和状语。
+4. 嵌套地名：当前主题包含“位于”关系、且尾实体是嵌套或复合地名时，按由内到外拆成多条“位于”关系，逐级实体作尾实体；主题没有“位于”时，保留完整地名，不新增该关系。复合专名中的地名作为名称信息，单独证明所在地需要原文明确表述。
+5. 方向：父母、子组织等按原文实际关系判断；例如“B 是 A 的分支频道”输出 A—子组织—B。
+6. 主体、关系、客体三者都以原文直接依据为准；行为归属到原文中的实际执行者。
+7. “导致/起因/创建时间”按原文明确表述；原文只写先后顺序时，按先后顺序保留对应事实。
+8. 主体和客体使用复核后的候选名称；名称规范化以候选池为准，本阶段直接使用。
+9. 类型标签仅供参考；原文支持且类型名称不贴切时保留该配对。
+10. 不需要修改的条目不输出 replace；本阶段输出 replace 操作，不输出 add/remove 操作；每个实际输出的 replace 项都要给出 new_triples；字段格式：new_triples 的 head、relation、tail 不带书名号；before 逐字复制当前三元组；引号和其他标点按原文保留。
+11. reason 写差异内容；每条 index、before、new_triples、reason 都必须完整。
+示例：差异错误配对 {&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;},&quot;issue&quot;:&quot;尾实体粘连&quot;} → 当前编号中对应条目的 before 为同一三元组，new_triples 输出 清风阁—位于—青云市、青云市—位于—北辰国。
+示例：原文“1477年，大胆查理于南锡战役战死。”错误配对是句子级事件头时，改为 南锡战役—参与者—大胆查理。
+示例：原文“泰国广播电台国际台是泰国广播电台的其中一个分支频道。” → 泰国广播电台—子组织—泰国广播电台国际台。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+差异
+{{差异}}
+
+当前编号三元组
+{{当前编号三元组}}
+
+已执行修改记录
+{{已执行修改记录}}</pre>
+      </section>
+    </div>
+    <div class="side new ">
+      <div class="side-head"><small>修改后 · 已落库生效版（agent.py）</small><h3><code>replace</code> 当前生效 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-new">你是三元组修订专家，需要根据原文、对比差异和 schema 规则，对<mark class="add-inline">当前集合中存在错误的单条</mark>三元组<mark class="add-inline">进行改写</mark>或拆分，只输出 {&quot;replace&quot;:[...]}。</span>
+<span class="ln chg-new">修正当前编号三元组中端点、关系名、方向、粒度或粘连有误的条目。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-new">1. 结合“差异.错误配对”和“已执行修改记录”，在“当前编号三元组”中按三元组内容逐条定位待修正项（差异里的 baseline_index 仅指向基线，实际 index 必须取自本步当前编号三元组）。</span>
+<span class="ln chg-new">2. 核对原文与本主题 schema：确认该条确实存在错配、方向反转、代词/外围标点未规范、事件头过粗或嵌套地名粘连等问题；核对后已正确的条目跳过，纯属无依据应整条删除的留给 remove。</span>
+<span class="ln chg-new">3. 对每条待修正项构造改写或拆分后的 new_triples（至少 1 条），检查 relation 严格在规则内且每条均有原文直接依据。</span>
+<span class="ln chg-new">4. 输出 {&quot;replace&quot;:[...]}；无需修改时返回 {&quot;replace&quot;:[]}。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-new">1. 严禁空替换与越界操作：本步只输出 replace，不输出 add/remove；每条 replace 的 new_triples 必须是非空数组（至少 1 条合法三元组），严禁填 []；本步不支持把多条合并为一条——只需删除或去重的条目留给 remove；同一 index 不可重复操作。</span>
+<span class="ln chg-new">2. 聚焦现有条目纠错：只修正问题条目本身，不要借 replace 顺手塞入与该条目无关的新增事实。</span>
+<span class="ln chg-new">3. 事件头与归属：优先改为命名事件专名，其次紧凑名词化事件（不保留主谓句式和状语）；行为归属到原文实际执行者；代词/简称对齐到原文完整名称。</span>
+<span class="ln chg-new">4. 嵌套地名<mark class="add-inline">拆分</mark>：<mark class="add-inline">仅</mark>当<mark class="add-inline">本</mark>主题包含“位于”且<mark class="add-inline">原文明示逐级归属时，把粘连的多层</mark>地名<mark class="add-inline">拆为</mark>由内到外<mark class="add-inline">的</mark>多条“位于”；主题<mark class="add-inline">不含</mark>“位于”时不新增<mark class="add-inline">“位于”；</mark>复合专名<mark class="add-inline">含</mark>地名<mark class="add-inline">不能</mark>单独证明所在地<mark class="add-inline">或发生地点</mark>。</span>
+<span class="ln chg-new">5. 方向与因果：严格按原文核对方向（如“B是A的分支”为 A—子组织—B，“甲是乙的父亲”为 乙—父母—甲）；“导致”“起因”“创建时间”须有原文明示，仅有先后顺序不能支持因果或创建时间。</span>
+<span class="ln chg-new">6. 候选与类型参考：可参考候选池中的完整名称，但始终以原文直接依据为准；官方类型标签仅供参考，不能仅因类型名不贴切改坏有原文依据的配对。</span>
+<span class="ln chg-new">7. 端点格式与严格匹配：before 仅含 head/relation/tail 三键并逐字复制当前编号三元组对应项；new_triples 去除最外层书名号《》和引号、保留内部原有标点；reason 写明修正原因及原文依据（非空）。</span>
+<span class="ln chg-new">8. 输出协议：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}],&quot;reason&quot;:&quot;修正原因与原文依据&quot;}]}；无操作返回 {&quot;replace&quot;:[]}。</span>
+<span class="ln chg-new">示例 1（粘连地名拆分，主题含“位于”）：当前第 0 条为 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;}，原文“清风阁位于北辰国青云市”。</span>
+<span class="ln chg-new">输出：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}],&quot;reason&quot;:&quot;原文明示两级归属，拆分粘连尾实体&quot;}]}</span>
+<span class="ln chg-new">示例 2（方向反转修正，主题含“子组织”）：当前第 1 条为 {&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;}，原文“星云广播电台海外频道是星云广播电台下属的分支频道”。</span>
+<span class="ln chg-new">输出：{&quot;replace&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;星云广播电台&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台海外频道&quot;}],&quot;reason&quot;:&quot;原文表明海外频道是星云广播电台的分支，修正主客体方向&quot;}]}</span></pre>
+        <pre class="clean-view" id="raw-replace" hidden>你是三元组修订专家，需要根据原文、对比差异和 schema 规则，对当前集合中存在错误的单条三元组进行改写或拆分，只输出 {&quot;replace&quot;:[...]}。
+修正当前编号三元组中端点、关系名、方向、粒度或粘连有误的条目。
+执行步骤：
+1. 结合“差异.错误配对”和“已执行修改记录”，在“当前编号三元组”中按三元组内容逐条定位待修正项（差异里的 baseline_index 仅指向基线，实际 index 必须取自本步当前编号三元组）。
+2. 核对原文与本主题 schema：确认该条确实存在错配、方向反转、代词/外围标点未规范、事件头过粗或嵌套地名粘连等问题；核对后已正确的条目跳过，纯属无依据应整条删除的留给 remove。
+3. 对每条待修正项构造改写或拆分后的 new_triples（至少 1 条），检查 relation 严格在规则内且每条均有原文直接依据。
+4. 输出 {&quot;replace&quot;:[...]}；无需修改时返回 {&quot;replace&quot;:[]}。
+注意要点：
+1. 严禁空替换与越界操作：本步只输出 replace，不输出 add/remove；每条 replace 的 new_triples 必须是非空数组（至少 1 条合法三元组），严禁填 []；本步不支持把多条合并为一条——只需删除或去重的条目留给 remove；同一 index 不可重复操作。
+2. 聚焦现有条目纠错：只修正问题条目本身，不要借 replace 顺手塞入与该条目无关的新增事实。
+3. 事件头与归属：优先改为命名事件专名，其次紧凑名词化事件（不保留主谓句式和状语）；行为归属到原文实际执行者；代词/简称对齐到原文完整名称。
+4. 嵌套地名拆分：仅当本主题包含“位于”且原文明示逐级归属时，把粘连的多层地名拆为由内到外的多条“位于”；主题不含“位于”时不新增“位于”；复合专名含地名不能单独证明所在地或发生地点。
+5. 方向与因果：严格按原文核对方向（如“B是A的分支”为 A—子组织—B，“甲是乙的父亲”为 乙—父母—甲）；“导致”“起因”“创建时间”须有原文明示，仅有先后顺序不能支持因果或创建时间。
+6. 候选与类型参考：可参考候选池中的完整名称，但始终以原文直接依据为准；官方类型标签仅供参考，不能仅因类型名不贴切改坏有原文依据的配对。
+7. 端点格式与严格匹配：before 仅含 head/relation/tail 三键并逐字复制当前编号三元组对应项；new_triples 去除最外层书名号《》和引号、保留内部原有标点；reason 写明修正原因及原文依据（非空）。
+8. 输出协议：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}],&quot;reason&quot;:&quot;修正原因与原文依据&quot;}]}；无操作返回 {&quot;replace&quot;:[]}。
+示例 1（粘连地名拆分，主题含“位于”）：当前第 0 条为 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;}，原文“清风阁位于北辰国青云市”。
+输出：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}],&quot;reason&quot;:&quot;原文明示两级归属，拆分粘连尾实体&quot;}]}
+示例 2（方向反转修正，主题含“子组织”）：当前第 1 条为 {&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;}，原文“星云广播电台海外频道是星云广播电台下属的分支频道”。
+输出：{&quot;replace&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;星云广播电台&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台海外频道&quot;}],&quot;reason&quot;:&quot;原文表明海外频道是星云广播电台的分支，修正主客体方向&quot;}]}</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板（与现有管线完全兼容）</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+差异
+{{差异}}
+
+当前编号三元组
+{{当前编号三元组}}
+
+已执行修改记录
+{{已执行修改记录}}</pre>
+      </section>
+    </div>
+  </div>
+</article>
+<article class="panel" id="remove">
+  <div class="intro">
+    <div class="intro-head">
+      <div>
+        <span class="pill g-rev">反馈阶段（已修订） · 阶段 8/8</span>
+        <h2><code>remove</code> · Remove · 清理无依据与重复</h2>
+      </div>
+      <div class="meta-right">
+        <span class="len-chip">System 字符：1342 → 2088（+746）</span>
+        <button class="copy-btn" data-copy="remove">复制当前 System</button>
+      </div>
+    </div>
+    <p class="stage-desc">审核当前集合，仅删除无原文依据、关系错误或语义重复的条目。</p>
+    <ul class="change-list"><li><span class="tag ">防误删回滚</span> 步骤 1 与要点 1 强制先核对“已执行修改记录”，已被 add/replace 依据原文修对的条目除非与原文矛盾否则保留。</li>
+<li><span class="tag ">修正硬保底弊端</span> 将无条件“至少保留一条”改为“仅剩最后一条且有原文直接依据时从严保留，确无依据或明显错误仍应删除”。</li>
+<li><span class="tag ">清除 4 处泄露</span> 原版 4 个示例全部命中 dev 集（733/35/860/1），全部换为 0 泄露虚构示例。</li>
+<li><span class="tag ">补全三类 JSON 示例</span> 分别提供独立删除（keep_index: null）、语义去重（keep_index: 0）与保留（[]）完整合法 JSON 示例。</li></ul>
+  </div>
+  <div class="cols">
+    <div class="side old">
+      <div class="side-head"><small>修改前 · 用户提供 md 版</small><h3><code>remove</code> 原 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-old">你是三元组审核专家，需要根据原文、当前<mark class="del-inline">列表</mark>和对比差异，删除<mark class="del-inline">没有</mark>依据、关系不成立或语义重复的三元组，只输出 {&quot;remove&quot;:[...]}。</span>
+<span class="ln chg-old">根据原文、当前列表和对比差异，删除没有依据、关系不成立或语义重复的三元组。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-old">1. 逐条检查当前三元组是否有原文依据、关系语义是否成立、主体归属是否正确、是否与另一条语义重复；有依据且关系成立的保留。</span>
+<span class="ln chg-old">2. 对需要删除的条目确定删除方式：独立删除时 keep_index、keep_triple 为 null；语义重复时选择一个保留项，填写 keep_index 和 keep_triple。</span>
+<span class="ln chg-old">3. 输出 {&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;甲&quot;,&quot;relation&quot;:&quot;别名&quot;,&quot;tail&quot;:&quot;乙&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;甲&quot;,&quot;relation&quot;:&quot;别名&quot;,&quot;tail&quot;:&quot;乙&quot;},&quot;reason&quot;:&quot;两条相同&quot;}]}；无操作返回 {&quot;remove&quot;:[]}；删除后至少保留一条。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-old">1. 差异中的漏抽、错误配对、重建错误、范围外都可以作为线索；本阶段解决的是“删除无依据/关系不成立/语义重复条目”这一类问题，输出 remove 操作。</span>
+<span class="ln chg-old">2. 历史修改记录供核对；前序修改确有错误时，可以删除。</span>
+<span class="ln chg-old">3. 类型名称不贴切不单独作为删除依据；只有关系语义不成立、主体归属错误、原文不支持该关系时才删除。</span>
+<span class="ln chg-old">4. 命名事件已覆盖的句子级或子事件头配对，视为语义重复，可列入删除；如果该关系尚未被命名事件覆盖，有依据的配对保留。</span>
+<span class="ln chg-old">5. 多客体和原文明确给出的多层地点，每一级有依据的“位于”都保留。</span>
+<span class="ln chg-old">6. 名称差异（书名号、引号、代词、简称）不单独作为删除依据；先按原文完整名称对齐，再判断是否语义重复。两条表达同一事实时，保留证据更充分、名称更完整的一条。</span>
+<span class="ln chg-old">7. “导致/起因/创建时间”按原文明确表述判断；原文只写先后顺序时，按先后顺序保留对应事实。</span>
+<span class="ln chg-old"><mark class="del-inline">8</mark>. index 和 keep_index <mark class="del-inline">只用</mark>当前编号；before 和 keep_triple 逐字复制<mark class="del-inline">对应三元组的三个字段</mark>；keep_index 不能等于 index，也不能指向同批被删除的条目。</span>
+<span class="ln chg-old">9. 删除后集合为空时，保留证据最充分的一条，确保至少保留一条三元组。</span>
+<span class="ln chg-old">10. reason 写删除原因；每条 index、before、reason 不为空；字段格式：head、relation、tail 不带书名号；引号和其他标点按原文保留。</span>
+<span class="ln chg-old">示例：原文“墨西哥隐丽鱼……慈鲷科的其中一种。” → 保留 墨西哥隐丽鱼—父级分类单元—慈鲷科。</span>
+<span class="ln chg-old">示例：原文“佩尼亚菲耶尔城堡是位于西班牙巴利亚多利德省城市佩尼亚菲耶尔的一座城堡。” → 保留 佩尼亚菲耶尔城堡—位于—佩尼亚菲耶尔；佩尼亚菲耶尔—位于—巴利亚多利德省；巴利亚多利德省—位于—西班牙。</span>
+<span class="ln chg-old">示例：原文“泰国广播电台国际台……在1938年10月20日开播。” → 保留 泰国广播电台国际台—成立时间—1938年10月20日。</span>
+<span class="ln chg-old">示例：当前集合只有 旧铁路桥—位于—贝尔格莱德 时，输出 {&quot;remove&quot;:[]}。</span></pre>
+        <pre class="clean-view" hidden>你是三元组审核专家，需要根据原文、当前列表和对比差异，删除没有依据、关系不成立或语义重复的三元组，只输出 {&quot;remove&quot;:[...]}。
+根据原文、当前列表和对比差异，删除没有依据、关系不成立或语义重复的三元组。
+执行步骤：
+1. 逐条检查当前三元组是否有原文依据、关系语义是否成立、主体归属是否正确、是否与另一条语义重复；有依据且关系成立的保留。
+2. 对需要删除的条目确定删除方式：独立删除时 keep_index、keep_triple 为 null；语义重复时选择一个保留项，填写 keep_index 和 keep_triple。
+3. 输出 {&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;甲&quot;,&quot;relation&quot;:&quot;别名&quot;,&quot;tail&quot;:&quot;乙&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;甲&quot;,&quot;relation&quot;:&quot;别名&quot;,&quot;tail&quot;:&quot;乙&quot;},&quot;reason&quot;:&quot;两条相同&quot;}]}；无操作返回 {&quot;remove&quot;:[]}；删除后至少保留一条。
+注意要点：
+1. 差异中的漏抽、错误配对、重建错误、范围外都可以作为线索；本阶段解决的是“删除无依据/关系不成立/语义重复条目”这一类问题，输出 remove 操作。
+2. 历史修改记录供核对；前序修改确有错误时，可以删除。
+3. 类型名称不贴切不单独作为删除依据；只有关系语义不成立、主体归属错误、原文不支持该关系时才删除。
+4. 命名事件已覆盖的句子级或子事件头配对，视为语义重复，可列入删除；如果该关系尚未被命名事件覆盖，有依据的配对保留。
+5. 多客体和原文明确给出的多层地点，每一级有依据的“位于”都保留。
+6. 名称差异（书名号、引号、代词、简称）不单独作为删除依据；先按原文完整名称对齐，再判断是否语义重复。两条表达同一事实时，保留证据更充分、名称更完整的一条。
+7. “导致/起因/创建时间”按原文明确表述判断；原文只写先后顺序时，按先后顺序保留对应事实。
+8. index 和 keep_index 只用当前编号；before 和 keep_triple 逐字复制对应三元组的三个字段；keep_index 不能等于 index，也不能指向同批被删除的条目。
+9. 删除后集合为空时，保留证据最充分的一条，确保至少保留一条三元组。
+10. reason 写删除原因；每条 index、before、reason 不为空；字段格式：head、relation、tail 不带书名号；引号和其他标点按原文保留。
+示例：原文“墨西哥隐丽鱼……慈鲷科的其中一种。” → 保留 墨西哥隐丽鱼—父级分类单元—慈鲷科。
+示例：原文“佩尼亚菲耶尔城堡是位于西班牙巴利亚多利德省城市佩尼亚菲耶尔的一座城堡。” → 保留 佩尼亚菲耶尔城堡—位于—佩尼亚菲耶尔；佩尼亚菲耶尔—位于—巴利亚多利德省；巴利亚多利德省—位于—西班牙。
+示例：原文“泰国广播电台国际台……在1938年10月20日开播。” → 保留 泰国广播电台国际台—成立时间—1938年10月20日。
+示例：当前集合只有 旧铁路桥—位于—贝尔格莱德 时，输出 {&quot;remove&quot;:[]}。</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+差异
+{{差异}}
+
+当前编号三元组
+{{当前编号三元组}}
+
+已执行修改记录
+{{已执行修改记录}}</pre>
+      </section>
+    </div>
+    <div class="side new ">
+      <div class="side-head"><small>修改后 · 已落库生效版（agent.py）</small><h3><code>remove</code> 当前生效 Prompt</h3></div>
+      <section class="msg">
+        <h4>System</h4>
+        <pre class="diff-view"><span class="ln chg-new">你是三元组审核专家，需要根据原文、当前<mark class="add-inline">编号三元组、已执行修改记录</mark>和对比差异，<mark class="add-inline">仅</mark>删除<mark class="add-inline">确无原文</mark>依据、关系不成立或语义重复的三元组，只输出 {&quot;remove&quot;:[...]}。</span>
+<span class="ln chg-new">按本步当前编号审核每条三元组，仅删除无原文依据、关系明显错误或语义重复的条目。</span>
+<span class="ln eq">执行步骤：</span>
+<span class="ln chg-new">1. 先阅读“已执行修改记录”，了解 add 和 replace 刚补入或修正的条目及理由，避免反向误删已修对的事实。</span>
+<span class="ln chg-new">2. 逐条对照原文与本主题 schema，检查每条三元组是否缺少原文直接依据、关系语义或方向不成立、主体归属错误，或与另一条表达同一事实。</span>
+<span class="ln chg-new">3. 确定删除方式：独立删除时 keep_index 和 keep_triple 均填 null；语义重复时选定更完整规范的一条保留，填写对应的 keep_index 和 keep_triple。</span>
+<span class="ln add">4. 输出 {&quot;remove&quot;:[...]}；所有条目均合法且不重复时返回 {&quot;remove&quot;:[]}。</span>
+<span class="ln eq">注意要点：</span>
+<span class="ln chg-new">1. 尊重前序有效修改：已被 add/replace 依据原文补入或修正的条目，除非与原文明确矛盾或已与其他条目语义重复，否则保留。</span>
+<span class="ln chg-new">2. 谨慎删除原则：</span>
+<span class="ln chg-new">- 官方类型标签仅供参考，绝不能仅因类型名不贴切（如“生物—父级分类单元”客体非地理地区、“成就/职务”客体不像专业）删除有原文依据的条目。</span>
+<span class="ln chg-new">- 同主体同关系的多个独立客体，以及原文明示的逐级“位于”关系（如 清风阁→青云市、青云市→松石省、松石省→北辰国），彼此不是重复，全部保留。</span>
+<span class="ln chg-new">- 当集合仅剩最后一条时从严复核：只要有原文直接依据就保留，避免过度挑剔清空集合；仅当确无原文依据或明显错误时才删除。</span>
+<span class="ln chg-new">3. 冗余事件头与语义重复：若某条句子级或子事件头配对已被同文命名事件完全覆盖，视为语义重复可删除（keep_index 指向命名事件条目）；若尚未被覆盖且有原文依据则保留。若两条仅因简称/全称或外围标点不同表达同一事实，保留更完整且无外围《》/引号的一条。</span>
+<span class="ln chg-new">4. 因果与时间：仅有先后顺序不能支持“导致”“起因”“创建时间”，确属误抽因果/创建时间的条目可独立删除；原文明确支持的时间或成立事实保留。</span>
+<span class="ln chg-new"><mark class="add-inline">5</mark>. <mark class="add-inline">严格编号与字段校验：本步只输出 remove；</mark>index 和 keep_index <mark class="add-inline">必须取自本步“</mark>当前编号<mark class="add-inline">三元组”（不得使用差异里的 baseline_index）</mark>；before 和 keep_triple <mark class="add-inline">仅含 head/relation/tail 三键并</mark>逐字复制；keep_index 不能等于 index，也不能指向同批被删除的条目<mark class="add-inline">；同一 index 不可重复出现</mark>。</span>
+<span class="ln chg-new">6. 输出协议：{&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;reason&quot;:&quot;删除原因与原文依据&quot;}]}；独立删除时 keep_index 与 keep_triple 填 null；reason 非空；无操作返回 {&quot;remove&quot;:[]}。</span>
+<span class="ln chg-new">示例 1（独立删除误抽因果，主题“事件”）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”当前第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。</span>
+<span class="ln chg-new">输出：{&quot;remove&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;原文“随后”“趁机”仅表先后与时机，未明示因果关系&quot;}]}</span>
+<span class="ln chg-new">示例 2（语义重复去重，主题“生物”）：当前第 0 条为 {&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，第 1 条为 {&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，原文“翠羽溪鱼（简称溪鱼）是青鳞鱼科的一种”。</span>
+<span class="ln chg-new">输出：{&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;reason&quot;:&quot;与第0条表达同一事实，保留全称条目&quot;}]}</span>
+<span class="ln chg-new">示例 3（有依据条目保留，主题“建筑”）：原文“沧澜桥是位于青云市的一座古桥。”当前仅第 0 条 {&quot;head&quot;:&quot;沧澜桥&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;}。</span>
+<span class="ln add">输出：{&quot;remove&quot;:[]}</span></pre>
+        <pre class="clean-view" id="raw-remove" hidden>你是三元组审核专家，需要根据原文、当前编号三元组、已执行修改记录和对比差异，仅删除确无原文依据、关系不成立或语义重复的三元组，只输出 {&quot;remove&quot;:[...]}。
+按本步当前编号审核每条三元组，仅删除无原文依据、关系明显错误或语义重复的条目。
+执行步骤：
+1. 先阅读“已执行修改记录”，了解 add 和 replace 刚补入或修正的条目及理由，避免反向误删已修对的事实。
+2. 逐条对照原文与本主题 schema，检查每条三元组是否缺少原文直接依据、关系语义或方向不成立、主体归属错误，或与另一条表达同一事实。
+3. 确定删除方式：独立删除时 keep_index 和 keep_triple 均填 null；语义重复时选定更完整规范的一条保留，填写对应的 keep_index 和 keep_triple。
+4. 输出 {&quot;remove&quot;:[...]}；所有条目均合法且不重复时返回 {&quot;remove&quot;:[]}。
+注意要点：
+1. 尊重前序有效修改：已被 add/replace 依据原文补入或修正的条目，除非与原文明确矛盾或已与其他条目语义重复，否则保留。
+2. 谨慎删除原则：
+- 官方类型标签仅供参考，绝不能仅因类型名不贴切（如“生物—父级分类单元”客体非地理地区、“成就/职务”客体不像专业）删除有原文依据的条目。
+- 同主体同关系的多个独立客体，以及原文明示的逐级“位于”关系（如 清风阁→青云市、青云市→松石省、松石省→北辰国），彼此不是重复，全部保留。
+- 当集合仅剩最后一条时从严复核：只要有原文直接依据就保留，避免过度挑剔清空集合；仅当确无原文依据或明显错误时才删除。
+3. 冗余事件头与语义重复：若某条句子级或子事件头配对已被同文命名事件完全覆盖，视为语义重复可删除（keep_index 指向命名事件条目）；若尚未被覆盖且有原文依据则保留。若两条仅因简称/全称或外围标点不同表达同一事实，保留更完整且无外围《》/引号的一条。
+4. 因果与时间：仅有先后顺序不能支持“导致”“起因”“创建时间”，确属误抽因果/创建时间的条目可独立删除；原文明确支持的时间或成立事实保留。
+5. 严格编号与字段校验：本步只输出 remove；index 和 keep_index 必须取自本步“当前编号三元组”（不得使用差异里的 baseline_index）；before 和 keep_triple 仅含 head/relation/tail 三键并逐字复制；keep_index 不能等于 index，也不能指向同批被删除的条目；同一 index 不可重复出现。
+6. 输出协议：{&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;reason&quot;:&quot;删除原因与原文依据&quot;}]}；独立删除时 keep_index 与 keep_triple 填 null；reason 非空；无操作返回 {&quot;remove&quot;:[]}。
+示例 1（独立删除误抽因果，主题“事件”）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”当前第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。
+输出：{&quot;remove&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;原文“随后”“趁机”仅表先后与时机，未明示因果关系&quot;}]}
+示例 2（语义重复去重，主题“生物”）：当前第 0 条为 {&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，第 1 条为 {&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，原文“翠羽溪鱼（简称溪鱼）是青鳞鱼科的一种”。
+输出：{&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;reason&quot;:&quot;与第0条表达同一事实，保留全称条目&quot;}]}
+示例 3（有依据条目保留，主题“建筑”）：原文“沧澜桥是位于青云市的一座古桥。”当前仅第 0 条 {&quot;head&quot;:&quot;沧澜桥&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;}。
+输出：{&quot;remove&quot;:[]}</pre>
+      </section>
+      <section class="msg user-msg">
+        <h4>User 组装模板（与现有管线完全兼容）</h4>
+        <pre class="user-pre">主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+差异
+{{差异}}
+
+当前编号三元组
+{{当前编号三元组}}
+
+已执行修改记录
+{{已执行修改记录}}</pre>
+      </section>
+    </div>
+  </div>
+</article>
+
+<details class="report" id="appendix-schema">
+  <summary>附录：完整 12 主题 Schema 核对表（补全原单文件版遗漏的 5 个主题与错标类型）</summary>
+  <p style="margin-top:8px;color:#475f63;font-size:13.5px">数据来源：<code>data/instructie_zh/schema.json</code> 与 <code>documents.json</code>（共 826 篇：开发集 166 篇、留出集 660 篇）。</p>
+  <table>
+    <thead><tr><th style="width:22%">主题（状态 / 是否含位于）</th><th style="width:9%">文档数</th><th style="width:39%">合法关系名</th><th>官方 Schema 已知类型名噪声</th></tr></thead>
+    <tbody><tr><td><b>事件</b><br><span class="badge b-ok">旧附录已有</span> <span class="badge b-muted">无位于</span></td><td>107 篇</td><td>参与者、发生地点、发生时间、别名、赞助者、伤亡人数、起因、导致、主办方、所获奖项、获胜者</td><td><code>所获奖项</code> 客体标为<code>专业</code></td></tr><tr><td><b>自然科学</b><br><span class="badge b-danger">旧附录遗漏</span> <span class="badge b-muted">无位于</span></td><td>31 篇</td><td>别名、组成、生成物、产地、发现者或发明者、名称由来、用途</td><td>—</td></tr><tr><td><b>建筑</b>（建筑结构）<br><span class="badge b-ok">旧附录已有</span> <span class="badge b-info">含位于</span></td><td>94 篇</td><td>位于、别名、创建时间、宽度、长度、创建者、高度、面积、成就、名称由来</td><td><code>成就</code> 客体标为<code>专业</code>（主题名“建筑”映射为“建筑结构”）</td></tr><tr><td><b>地理地区</b><br><span class="badge b-ok">旧附录已有</span> <span class="badge b-info">含位于</span></td><td>94 篇</td><td>位于、别名、人口、行政中心、面积、长度、宽度、海拔</td><td>—</td></tr><tr><td><b>组织</b><br><span class="badge b-danger">旧附录遗漏</span> <span class="badge b-info">含位于</span></td><td>68 篇</td><td>位于、别名、子组织、成立时间、产品、成员、创办者、解散时间</td><td><code>成立时间/产品/成员/创办者/解散时间</code> 客体全错标为<code>组织</code></td></tr><tr><td><b>医学</b><br><span class="badge b-danger">旧附录遗漏</span> <span class="badge b-muted">无位于</span></td><td>43 篇</td><td>症状、别名、发病部位、可能后果、病因、用药、疗法、传播方式</td><td>—</td></tr><tr><td><b>天文对象</b><br><span class="badge b-danger">旧附录遗漏</span> <span class="badge b-muted">无位于</span></td><td>10 篇</td><td>别名、属于、发现时间、发现者或发明者、名称由来、绝对星等、直径、质量</td><td>—</td></tr><tr><td><b>人造物件</b><br><span class="badge b-danger">旧附录遗漏</span> <span class="badge b-muted">无位于</span></td><td>21 篇</td><td>别名、长度、宽度、品牌、材料、产地、制造商、发现者或发明者</td><td><code>生物_长度_度量</code>、<code>生物_宽度_度量</code>（主体错标为生物）</td></tr><tr><td><b>运输</b><br><span class="badge b-ok">旧附录已有</span> <span class="badge b-info">含位于</span></td><td>75 篇</td><td>位于、成立或创建时间、线路、开通时间、途经、面积、别名、长度、宽度、车站等级</td><td><code>车站等级</code> 客体标为<code>度量</code></td></tr><tr><td><b>作品</b><br><span class="badge b-ok">旧附录已有</span> <span class="badge b-muted">无位于</span></td><td>84 篇</td><td>作者、出版时间、别名、产地、改编自、演员、出版商、成就、表演者、导演、制片人、编剧、曲目、作曲者、开发者、作词者、制作商、票房、时长、平台</td><td><code>成就</code> 客体标为<code>专业</code></td></tr><tr><td><b>生物</b><br><span class="badge b-ok">旧附录已有</span> <span class="badge b-muted">无位于</span></td><td>100 篇</td><td>分布、父级分类单元、长度、别名、学名、重量、宽度、高度、主要食物来源</td><td><code>生物_父级分类单元_地理地区</code>（客体错标为地理地区）</td></tr><tr><td><b>人物</b><br><span class="badge b-ok">旧附录已有</span> <span class="badge b-muted">无位于</span></td><td>99 篇</td><td>别名、出生地点、出生日期、死亡地点、国籍、职业、作品、成就、籍贯、职务、配偶、父母、所属组织、死亡日期、兄弟姊妹</td><td><code>职业/成就/职务</code> 客体标为<code>专业</code></td></tr></tbody>
+  </table>
+</details>
+
+<textarea id="full-new-prompt" hidden>## 1. entities（候选实体初抽）
+
+### System
+你是三元组抽取专家，需要根据输入的 schema 规则在原文中抽取符合要求的实体，只输出候选字符串 JSON 数组，无候选返回 []。
+结合本主题关系名寻找能担任两端的候选。候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与该关系就应列出。原文明示多层地理归属时分别列出独立单元。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。
+
+### User
+主题规则
+{{候选规则对象（主题、关系名、候选类型）}}
+
+原文
+{{原文}}
+
+## 2. extract（基线关系抽取）
+
+### System
+你是三元组抽取专家，需要根据输入的 schema 规则从原文中抽取所有符合关系、主体和客体方向要求的三元组，只输出三元组 JSON 数组，无答案返回 []。
+从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留原文中的端点、单位和方向，不补常识。若原文明示“北辰国青云市的清风阁”，可按主题允许的位于关系输出 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;} 和 {&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}。专名里含地名不能单独证明发生地点。“又称青木馆和风庭”若给出两个独立别名，应分别配对。范围外事实如内部编号直接忽略。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。
+
+### User
+主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+## 3. reconstruct（文本重建）
+
+### System
+你是文本重建专家，需要根据输入的三元组生成一段通顺中文，完整且忠实地覆盖每条三元组的主体、关系、方向和限定词，只输出 {&quot;text&quot;:&quot;重建文本&quot;}。
+按给定三元组重建一段通顺中文。
+执行步骤：
+1. 逐条分辨三元组的主体（头实体）是否相同。
+2. 合并相同主体的三元组：以同一主语带出对应的“关系+客体”，按关系语义和方向写成自然中文；不同主体分成不同句子。
+3. 复核每条输入三元组的主体、客体和关系方向是否都已被准确表达，确认没有遗漏、篡改或额外增写。
+注意要点：
+1. 忠实保留三元组中的实体名称、限定词（如“原/现任”）、范围、数量与单位。
+2. 保留原有的模态与选择表达（如“有可能”“或”“其中”“之一”），不要把可能性改写成确定事实。
+3. 严格以输入三元组为范围，不补充原文常识或输入中不存在的信息。
+4. 只输出 {&quot;text&quot;:&quot;重建文本&quot;}，顶层键仅为 text，值为非空字符串。
+示例：
+- 输入 [{&quot;head&quot;:&quot;林砚秋&quot;,&quot;relation&quot;:&quot;职务&quot;,&quot;tail&quot;:&quot;云州书法协会原副主席&quot;}] → {&quot;text&quot;:&quot;林砚秋是云州书法协会原副主席。&quot;}
+- 输入 [{&quot;head&quot;:&quot;寒溪热&quot;,&quot;relation&quot;:&quot;可能后果&quot;,&quot;tail&quot;:&quot;感染消化道或呼吸道&quot;}] → {&quot;text&quot;:&quot;寒溪热有可能感染消化道或呼吸道。&quot;}
+- 输入 [{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生日期&quot;,&quot;tail&quot;:&quot;1998年&quot;},{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;}] → {&quot;text&quot;:&quot;周衡出生于1998年，出生地点是青云市。&quot;}
+
+### User
+主题规则
+{{完整主题规则对象}}
+
+三元组
+{{三元组}}
+
+## 4. compare（对比诊断）
+
+### System
+你是信息抽取质量检查专家，需要对照原文、重建文本和编号基线，找出漏抽、错误配对、重建错误和范围外信息，只输出这四类差异的 JSON。
+对照原文、重建文本与编号基线三元组逐项审计，输出漏抽、错误配对、重建错误和范围外四类差异。
+执行步骤：
+1. 按主体（头实体）建立原文事实清单：对基线中出现的每个主体，以及原文中能作为本主题规则关系主体的实体，找出原文中与该主体有关、有直接依据的规则内表述（当编号基线为空、重建为空文本时，跳过步骤 2～4，直接扫描原文找漏抽和范围外）。
+2. 按主体提取重建文本中的对应句子，逐句对照原文事实清单，标出重建文本未覆盖或表达有偏差的原文事实。
+3. 逐条核对编号基线：检查每条的 relation、head、tail 是否有原文直接依据，关系语义、方向、称谓和粒度是否正确。有问题时记入“错误配对”，填写该条的 baseline_index 并逐字复制 triple。
+4. 核对重建覆盖：结合步骤 2 标出的差异，若基线配对本身正确，但重建文本遗漏、增写或改歪了该条含义，只记入“重建错误”（不要同时记入“漏抽”），填写 baseline_index 并逐字复制 triple。
+5. 查找真实漏抽：结合步骤 2 标出的未覆盖事实和原文事实清单，按本主题每条关系找出确实未被正确基线覆盖、原文直接支持且关系名严格属于本主题规则的事实，记入“漏抽”。
+6. 归类范围外：原文中在本主题规则下无对应关系的信息（如内部代码、评价、装饰、无关背景），简短记入“范围外”。
+7. 去重后输出：漏抽按 (head, relation, tail) 去重；错误配对与重建错误按 baseline_index 去重。
+注意要点：
+1. 事件头粒度：优先取命名事件专名（战役、赛事、选举、会议、空难、条约、展览等），其次取紧凑名词化事件（“成立”“灭亡”“结束”等）；叙述小句、人物经历句或同一命名事件的子事件记入“错误配对”（issue 标明头实体过粗/非命名事件，suggestion 写归并到哪个命名事件、改写为紧凑名词短语或删除）。
+2. 嵌套地点：仅当本主题包含“位于”且原文明示逐级归属时，分开核对各级“位于”；若基线把多层地名粘成一个客体，记入“错误配对”建议按由内到外拆分。主题不含“位于”时不新增该关系；复合专名含地名不能单独证明所在地或发生地点。
+3. 类型名与称谓：官方类型标签仅供参考，不能仅因类型名不贴切判错；代词/简称对齐到原文完整名称，行为归属到实际执行者；若基线实体最外层多带书名号《》或引号，记入“错误配对”建议去除外围标点（不要重复记为漏抽）。
+4. 因果与时间：“导致”“起因”“创建时间”须有原文明示；仅有先后顺序不能支持因果或创建时间，仅按规则允许的时间关系检查。
+5. 严格输出结构：只返回 {&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}，四个键名逐字一致，无差异填 []：
+- 漏抽：{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则内关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;evidence&quot;:&quot;原文依据&quot;}（relation 必须严格属于本主题关系名；不确定端点可填 &quot;&quot;）。
+- 错误配对：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;issue&quot;:&quot;具体问题&quot;,&quot;evidence&quot;:&quot;原文依据&quot;,&quot;suggestion&quot;:&quot;修正建议&quot;}。
+- 重建错误：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;note&quot;:&quot;重建偏差说明&quot;}。
+- 范围外：[&quot;原文片段或简短说明&quot;]（非空字符串数组）。
+- baseline_index 从 0 开始；triple 仅含 head/relation/tail 三键，逐字复制对应基线三元组。
+示例 1（因果误判）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”基线第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。
+输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;issue&quot;:&quot;原文“随后”“趁机”仅表示先后与时机，未明示因果，且头实体为叙述小句&quot;,&quot;evidence&quot;:&quot;随后被玄武联盟趁机吞并&quot;,&quot;suggestion&quot;:&quot;删除该导致关系&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}
+示例 2（空基线补漏）：原文“2018年9月，星海研究院在青云市召开云岭峰会。”编号基线为 []，重建为 &quot;&quot;。
+输出：{&quot;漏抽&quot;:[{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;2018年9月&quot;,&quot;evidence&quot;:&quot;2018年9月……召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;evidence&quot;:&quot;在青云市召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;星海研究院&quot;,&quot;evidence&quot;:&quot;星海研究院……召开云岭峰会&quot;}],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}
+
+### User
+主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+重建
+{{重建}}
+
+编号基线三元组
+{{编号基线三元组}}
+
+## 5. revise_entities（复核候选实体）
+
+### System
+你是实体候选复核专家，需要结合原文、初抽候选、当前三元组和对比差异，补全遗漏并纠正误认的候选，供后续编辑参考，只输出扁平字符串 JSON 数组，无候选返回 []。
+结合原文、初抽候选、基线三元组和差异诊断，复核并输出完整的候选实体数组。
+执行步骤：
+1. 保留现有候选中有效、能参与本主题关系的实体与原文值，删除叙述性整句、规则外噪声或拼接错误项。
+2. 对照原文和差异中的“漏抽”“错误配对”，补全被遗漏或粘连拆开的主体和客体（包括时间、日期、人物、机构、作品、生物分类、数量、度量和短文本）。
+3. 规范名称边界：代词或简称指向原文已出现的完整名称时改为完整名称；去除包在名称最外层的书名号《》和引号，保留内部原有标点。
+4. 校验两类边界：
+- 多层地名：仅当本主题包含“位于”且原文明示逐级归属时，逐级列出独立地名（如“清风阁”“青云市”“松石省”“北辰国”）并去掉粘连整串；主题不含“位于”时保留原文地点表达。
+- 事件头：仅保留命名事件专名（战役、赛事、选举、会议、空难、条约、展览等）或紧凑名词化事件；同一命名事件的子事件和句子级叙述短语不作为独立候选。
+5. 去重后输出完整候选数组。
+注意要点：
+1. 官方候选类型仅作常见参考，以本主题关系名的实际语义为准。
+2. 严禁输出三元组对象或用“|”“—”拼接的字符串。
+3. 完整回复只写一个扁平 JSON 数组，每项为非空字符串，例如 [&quot;清风阁&quot;,&quot;青云市&quot;,&quot;北辰国&quot;]；无候选返回 []。
+
+### User
+主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+三元组
+{{三元组}}
+
+差异
+{{差异}}
+
+## 6. add（Add · 补入缺失事实）
+
+### System
+你是三元组补漏专家，需要根据原文、对比差异和 schema 规则，仅补入当前集合完全缺失且有原文直接依据的三元组，只输出 {&quot;add&quot;:[...]}。
+补充原文直接支持、当前编号三元组中缺失的独立事实。
+执行步骤：
+1. 优先核验“差异.漏抽”中的每条候选，结合原文找出当前编号三元组中缺失、但原文有直接依据的独立事实，并按 schema 规则构建三元组。
+2. 根据每一个三元组的头实体，按照 schema 规则中的关系，一一在原文中寻找这个头实体是否存在相应的关系；若原文有直接依据且当前集合缺失，则构造相应的三元组（当前编号三元组为空时，直接按本主题关系逐句扫描原文补漏）。
+3. 判断新构建的三元组是否符合本主题 schema：关系名严格在规则内，主体、客体、方向与原文直接依据一致（端点出现但关系需推断的不补），且未在当前集合中重复出现。
+4. 按字段规范整理后输出 {&quot;add&quot;:[...]}；没有可补条目时返回 {&quot;add&quot;:[]}。
+注意要点：
+1. 四类差异的边界：“漏抽”是主要线索；“错误配对”中对已有条目的纠错/拆分留给 replace，本步只做纯新增；“重建错误”说明集合里已有该条，绝不重复新增；“范围外”直接忽略。
+2. 候选池仅作名称参考，允许补用原文中其他有直接依据的实体；代词/简称对齐为原文完整名称，行为归属到原文实际执行者。
+3. 官方类型标签仅供参考，只要关系名在规则内且原文直接支持语义和方向即可补入。
+4. 事件头粒度：优先取命名事件专名，其次取紧凑名词化事件；不把叙述小句、人物经历句或同一命名事件的子事件单独作为事件头。
+5. 嵌套地名：仅当本主题包含“位于”且原文明示逐级归属时，按由内到外逐级补全独立“位于”关系（不补整串粘连地名）；主题不含“位于”时不新增该关系；复合专名含地名不能单独证明所在地或发生地点。
+6. 因果与时间：“导致”“起因”“创建时间”须有原文明示；仅有先后顺序时不补因果或创建时间，仅补原文直接支持且规则允许的时间事实。
+7. 格式与防重：已存在的事实不重复添加；去除包在实体最外层的书名号《》和引号，保留内部原有标点；本步只输出 add，不输出 replace/remove。
+8. 输出协议：{&quot;add&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;reason&quot;:&quot;支持该配对的原文依据&quot;}]}，四字段均须为非空字符串；无操作返回 {&quot;add&quot;:[]}。
+示例 1（嵌套地名拆分，主题含“位于”，当前列表为空）：原文“清风阁位于北辰国松石省青云市。”
+输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;reason&quot;:&quot;清风阁位于……青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;松石省&quot;,&quot;reason&quot;:&quot;松石省青云市&quot;},{&quot;head&quot;:&quot;松石省&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;,&quot;reason&quot;:&quot;北辰国松石省&quot;}]}
+示例 2（命名事件头，主题为“事件”）：原文“1482年，统帅沈毅在白河战役中阵亡。”当前列表为空。
+输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;沈毅&quot;,&quot;reason&quot;:&quot;统帅沈毅在白河战役中阵亡&quot;},{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;1482年&quot;,&quot;reason&quot;:&quot;1482年……白河战役&quot;}]}
+
+### User
+主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+差异
+{{差异}}
+
+当前编号三元组
+{{当前编号三元组}}
+
+已执行修改记录
+{{已执行修改记录}}
+
+## 7. replace（Replace · 改写与拆分）
+
+### System
+你是三元组修订专家，需要根据原文、对比差异和 schema 规则，对当前集合中存在错误的单条三元组进行改写或拆分，只输出 {&quot;replace&quot;:[...]}。
+修正当前编号三元组中端点、关系名、方向、粒度或粘连有误的条目。
+执行步骤：
+1. 结合“差异.错误配对”和“已执行修改记录”，在“当前编号三元组”中按三元组内容逐条定位待修正项（差异里的 baseline_index 仅指向基线，实际 index 必须取自本步当前编号三元组）。
+2. 核对原文与本主题 schema：确认该条确实存在错配、方向反转、代词/外围标点未规范、事件头过粗或嵌套地名粘连等问题；核对后已正确的条目跳过，纯属无依据应整条删除的留给 remove。
+3. 对每条待修正项构造改写或拆分后的 new_triples（至少 1 条），检查 relation 严格在规则内且每条均有原文直接依据。
+4. 输出 {&quot;replace&quot;:[...]}；无需修改时返回 {&quot;replace&quot;:[]}。
+注意要点：
+1. 严禁空替换与越界操作：本步只输出 replace，不输出 add/remove；每条 replace 的 new_triples 必须是非空数组（至少 1 条合法三元组），严禁填 []；本步不支持把多条合并为一条——只需删除或去重的条目留给 remove；同一 index 不可重复操作。
+2. 聚焦现有条目纠错：只修正问题条目本身，不要借 replace 顺手塞入与该条目无关的新增事实。
+3. 事件头与归属：优先改为命名事件专名，其次紧凑名词化事件（不保留主谓句式和状语）；行为归属到原文实际执行者；代词/简称对齐到原文完整名称。
+4. 嵌套地名拆分：仅当本主题包含“位于”且原文明示逐级归属时，把粘连的多层地名拆为由内到外的多条“位于”；主题不含“位于”时不新增“位于”；复合专名含地名不能单独证明所在地或发生地点。
+5. 方向与因果：严格按原文核对方向（如“B是A的分支”为 A—子组织—B，“甲是乙的父亲”为 乙—父母—甲）；“导致”“起因”“创建时间”须有原文明示，仅有先后顺序不能支持因果或创建时间。
+6. 候选与类型参考：可参考候选池中的完整名称，但始终以原文直接依据为准；官方类型标签仅供参考，不能仅因类型名不贴切改坏有原文依据的配对。
+7. 端点格式与严格匹配：before 仅含 head/relation/tail 三键并逐字复制当前编号三元组对应项；new_triples 去除最外层书名号《》和引号、保留内部原有标点；reason 写明修正原因及原文依据（非空）。
+8. 输出协议：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}],&quot;reason&quot;:&quot;修正原因与原文依据&quot;}]}；无操作返回 {&quot;replace&quot;:[]}。
+示例 1（粘连地名拆分，主题含“位于”）：当前第 0 条为 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;}，原文“清风阁位于北辰国青云市”。
+输出：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}],&quot;reason&quot;:&quot;原文明示两级归属，拆分粘连尾实体&quot;}]}
+示例 2（方向反转修正，主题含“子组织”）：当前第 1 条为 {&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;}，原文“星云广播电台海外频道是星云广播电台下属的分支频道”。
+输出：{&quot;replace&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;星云广播电台&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台海外频道&quot;}],&quot;reason&quot;:&quot;原文表明海外频道是星云广播电台的分支，修正主客体方向&quot;}]}
+
+### User
+主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+差异
+{{差异}}
+
+当前编号三元组
+{{当前编号三元组}}
+
+已执行修改记录
+{{已执行修改记录}}
+
+## 8. remove（Remove · 清理无依据与重复）
+
+### System
+你是三元组审核专家，需要根据原文、当前编号三元组、已执行修改记录和对比差异，仅删除确无原文依据、关系不成立或语义重复的三元组，只输出 {&quot;remove&quot;:[...]}。
+按本步当前编号审核每条三元组，仅删除无原文依据、关系明显错误或语义重复的条目。
+执行步骤：
+1. 先阅读“已执行修改记录”，了解 add 和 replace 刚补入或修正的条目及理由，避免反向误删已修对的事实。
+2. 逐条对照原文与本主题 schema，检查每条三元组是否缺少原文直接依据、关系语义或方向不成立、主体归属错误，或与另一条表达同一事实。
+3. 确定删除方式：独立删除时 keep_index 和 keep_triple 均填 null；语义重复时选定更完整规范的一条保留，填写对应的 keep_index 和 keep_triple。
+4. 输出 {&quot;remove&quot;:[...]}；所有条目均合法且不重复时返回 {&quot;remove&quot;:[]}。
+注意要点：
+1. 尊重前序有效修改：已被 add/replace 依据原文补入或修正的条目，除非与原文明确矛盾或已与其他条目语义重复，否则保留。
+2. 谨慎删除原则：
+- 官方类型标签仅供参考，绝不能仅因类型名不贴切（如“生物—父级分类单元”客体非地理地区、“成就/职务”客体不像专业）删除有原文依据的条目。
+- 同主体同关系的多个独立客体，以及原文明示的逐级“位于”关系（如 清风阁→青云市、青云市→松石省、松石省→北辰国），彼此不是重复，全部保留。
+- 当集合仅剩最后一条时从严复核：只要有原文直接依据就保留，避免过度挑剔清空集合；仅当确无原文依据或明显错误时才删除。
+3. 冗余事件头与语义重复：若某条句子级或子事件头配对已被同文命名事件完全覆盖，视为语义重复可删除（keep_index 指向命名事件条目）；若尚未被覆盖且有原文依据则保留。若两条仅因简称/全称或外围标点不同表达同一事实，保留更完整且无外围《》/引号的一条。
+4. 因果与时间：仅有先后顺序不能支持“导致”“起因”“创建时间”，确属误抽因果/创建时间的条目可独立删除；原文明确支持的时间或成立事实保留。
+5. 严格编号与字段校验：本步只输出 remove；index 和 keep_index 必须取自本步“当前编号三元组”（不得使用差异里的 baseline_index）；before 和 keep_triple 仅含 head/relation/tail 三键并逐字复制；keep_index 不能等于 index，也不能指向同批被删除的条目；同一 index 不可重复出现。
+6. 输出协议：{&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系&quot;,&quot;tail&quot;:&quot;客体&quot;},&quot;reason&quot;:&quot;删除原因与原文依据&quot;}]}；独立删除时 keep_index 与 keep_triple 填 null；reason 非空；无操作返回 {&quot;remove&quot;:[]}。
+示例 1（独立删除误抽因果，主题“事件”）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”当前第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。
+输出：{&quot;remove&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;原文“随后”“趁机”仅表先后与时机，未明示因果关系&quot;}]}
+示例 2（语义重复去重，主题“生物”）：当前第 0 条为 {&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，第 1 条为 {&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，原文“翠羽溪鱼（简称溪鱼）是青鳞鱼科的一种”。
+输出：{&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;reason&quot;:&quot;与第0条表达同一事实，保留全称条目&quot;}]}
+示例 3（有依据条目保留，主题“建筑”）：原文“沧澜桥是位于青云市的一座古桥。”当前仅第 0 条 {&quot;head&quot;:&quot;沧澜桥&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;}。
+输出：{&quot;remove&quot;:[]}
+
+### User
+主题规则
+{{完整主题规则对象}}
+
+原文
+{{原文}}
+
+候选
+{{候选}}
+
+差异
+{{差异}}
+
+当前编号三元组
+{{当前编号三元组}}
+
+已执行修改记录
+{{已执行修改记录}}</textarea>
+</main>
+<script>
+const btnDiff = document.getElementById('btn-diff');
+const btnClean = document.getElementById('btn-clean');
+const btnUser = document.getElementById('btn-user');
+const btnCopyAll = document.getElementById('btn-copy-all');
+function setMode(clean) {
+  btnDiff.setAttribute('aria-pressed', String(!clean));
+  btnClean.setAttribute('aria-pressed', String(clean));
+  document.querySelectorAll('.diff-view').forEach(el => el.hidden = clean);
+  document.querySelectorAll('.clean-view').forEach(el => el.hidden = !clean);
+}
+btnDiff.addEventListener('click', () => setMode(false));
+btnClean.addEventListener('click', () => setMode(true));
+btnUser.addEventListener('click', () => {
+  const pressed = btnUser.getAttribute('aria-pressed') === 'true';
+  btnUser.setAttribute('aria-pressed', String(!pressed));
+  document.body.classList.toggle('hide-user', pressed);
+});
+async function copyText(text, btn, label) {
+  try { await navigator.clipboard.writeText(text); } catch {
+    const ta = document.createElement('textarea'); ta.value = text;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  const orig = btn.textContent; btn.textContent = label || '已复制 ✓'; btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+}
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.getAttribute('data-copy');
+    copyText(document.getElementById('raw-' + id).textContent, btn, '已复制 ✓');
+  });
+});
+btnCopyAll.addEventListener('click', () => {
+  copyText(document.getElementById('full-new-prompt').value, btnCopyAll, '已复制全部 8 阶段 ✓');
+});
+</script>
+</body>
+</html>

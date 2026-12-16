@@ -17,6 +17,8 @@ import csv
 from pathlib import Path
 from datetime import datetime
 
+import httpx
+
 # Edit this one value to switch API providers.
 # 0: current KARMA_* configuration using Chat Completions.
 # 1: KARMA_PROXY_API_* configuration using the Responses API.
@@ -49,6 +51,19 @@ def get_active_api_config():
             "api_mode": "responses",
         }
     raise ValueError("API_MODE must be 0 (Chat Completions) or 1 (Responses)")
+
+
+def build_http_client():
+    """Build the HTTP client for the configured API, with proxy/TLS overrides."""
+    verify = os.getenv("KARMA_SSL_VERIFY", "1") != "0"
+    if not verify:
+        print("WARNING: KARMA_SSL_VERIFY=0; TLS certificate verification is disabled")
+    return httpx.Client(
+        proxy=os.getenv("KARMA_PROXY") or None,
+        verify=verify,
+        timeout=httpx.Timeout(600.0, connect=30.0),
+        trust_env=False,
+    )
 
 
 def save_relationships_to_csv(result, csv_path, integration_threshold):
@@ -211,7 +226,8 @@ Examples:
                 if ids and not set(ids).issubset(selected):
                     raise ValueError('Selected IDs are outside the requested subset')
                 ids = ids or selected
-            with OpenAI(api_key=args.api_key, base_url=active_api['base_url'], max_retries=0) as client:
+            with OpenAI(api_key=args.api_key, base_url=active_api['base_url'], max_retries=0,
+                        http_client=build_http_client()) as client:
                 agent = InstructIEAgent(client, args.model)
                 agent.api_mode = active_api['api_mode']
                 info = run(agent, source=args.input or DATA / 'documents.json', output=args.output_dir,

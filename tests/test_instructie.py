@@ -323,3 +323,73 @@ class ParagraphTaskTest(unittest.TestCase):
         for d in docs:
             labels = rules_for(schema, d["cate"])["关系名"]
             self.assertTrue(all(t["relation"] in labels for t in gold[d["doc_id"]]))
+
+    def test_compare_fills_missing_keys_but_rejects_unknown_keys(self):
+        def missing_keys(user, *, system_prompt, **kwargs):
+            if system_prompt.endswith(TASKS["compare"][0]):
+                return json.dumps({"漏抽": []}), 0, 0, 0
+            return self.respond(user, system_prompt=system_prompt, **kwargs)
+        out = self.root / "cmp-missing"
+        with patch.object(self.agent, "_make_llm_call", side_effect=missing_keys):
+            info = run(self.agent, source=self.source, output=out, limit=1)
+        self.assertTrue(info["complete"], info)
+        diff = read_json(out / "documents/0.json")["audit"]["differences"]
+        self.assertEqual(diff, {k: [] for k in DIFFERENCES})
+
+        def unknown_key(user, *, system_prompt, **kwargs):
+            if system_prompt.endswith(TASKS["compare"][0]):
+                return json.dumps({"遗漏": []}), 0, 0, 0
+            return self.respond(user, system_prompt=system_prompt, **kwargs)
+        bad = self.root / "cmp-unknown"
+        with patch.object(self.agent, "_make_llm_call", side_effect=unknown_key):
+            info = run(self.agent, source=self.source, output=bad, limit=1)
+        self.assertFalse(info["complete"])
+        self.assertEqual(info["documents"][0]["failed_stage"], "compare")
+
+    def test_replace_ignores_extra_remove_key_and_audits_it(self):
+        def replace_with_remove(user, *, system_prompt, **kwargs):
+            if system_prompt.endswith(TASKS["replace"][0]):
+                return json.dumps({
+                    "replace": [{"index": 2, "before": WRONG, "new_triples": [OPENED], "reason": "修订日期"}],
+                    "remove": [{"index": 1, "before": EXTRA, "keep_index": None, "reason": "应在下步执行"}],
+                }, ensure_ascii=False), 0, 0, 0
+            return self.respond(user, system_prompt=system_prompt, **kwargs)
+        out = self.root / "rep-extra"
+        with patch.object(self.agent, "_make_llm_call", side_effect=replace_with_remove):
+            info = run(self.agent, source=self.source, output=out, limit=1)
+        self.assertTrue(info["complete"], info)
+        doc = read_json(out / "documents/0.json")
+        self.assertEqual(doc["stages"]["final"], [FACT, OPENED])
+        self.assertEqual(doc["audit"]["ignored_keys"], [
+            {"stage": "replace", "keys": ["remove"], "reason": "remove is applied in its own stage"}
+        ])
+
+    def test_chinese_quote_unterminated_string_json_repair(self):
+        rules = rules_for(read_json(DATA / "schema.json"), "运输")
+        broken = '{"text":"甲站位于乙区。”}'
+        with patch.object(self.agent, "_make_llm_call", return_value=(broken, 10, 5, 0.1)):
+            result = self.agent.process("reconstruct", rules, {"三元组": [FACT]})
+        self.assertEqual(result, {"text": "甲站位于乙区。”"})
+        self.assertTrue(self.agent.calls[-1].get("json_repaired"))
+
+    def test_build_http_client_and_fifty_each_subsets(self):
+        console = StringIO()
+        with redirect_stdout(console), patch.dict("os.environ", {"KARMA_SSL_VERIFY": "0", "KARMA_PROXY": ""}):
+            client = main.build_http_client()
+            try:
+                self.assertEqual(client.timeout.read, 600.0)
+                self.assertEqual(client.timeout.connect, 30.0)
+            finally:
+                client.close()
+        self.assertIn("KARMA_SSL_VERIFY=0", console.getvalue())
+
+        for name, expected_count in [("four_topics_50_each", 200), ("three_topics_50_each", 150),
+                                     ("seven_topics_50_each", 350)]:
+            folder = DATA / "subsets" / name
+            docs = documents_from(folder / "documents.json")
+            split = read_json(folder / "splits.json")
+            schema = read_json(folder / "schema.json")
+            self.assertEqual(len(docs), expected_count)
+            self.assertCountEqual(split["dev"] + split["holdout"], [d["doc_id"] for d in docs])
+            for d in docs:
+                rules_for(schema, d["cate"])

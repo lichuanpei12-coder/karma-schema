@@ -157,6 +157,8 @@ def revise(doc, agent, rules, stages, audit, skip_review=False, comparison=None)
     else:
         rebuilt, diff = comparison
         audit["comparison_replayed"] = True
+    if isinstance(diff, dict) and set(diff).issubset(DIFFERENCES):
+        diff = {key: diff.get(key, []) for key in DIFFERENCES}
     validate_diff(diff, prior, rules["关系名"])
     audit.update(reconstruction=rebuilt, differences=diff)
     candidates = doc["candidates"]
@@ -172,7 +174,13 @@ def revise(doc, agent, rules, stages, audit, skip_review=False, comparison=None)
                    "已执行修改记录": history}
         reply = agent.process(stage, rules, context)
         if set(reply) != {stage}:
-            raise ValueError(f"Expected only {stage} operations")
+            extra = set(reply) - {stage}
+            if stage == "replace" and extra == {"remove"}:
+                audit.setdefault("ignored_keys", []).append(
+                    {"stage": stage, "keys": sorted(extra), "reason": "remove is applied in its own stage"})
+                reply = {stage: reply.get(stage, [])}
+            else:
+                raise ValueError(f"Expected only {stage} operations")
         validate_reply(reply, stage, current, [])
         current, changes = apply_operations(stage, current, reply, rules["关系名"], make_triple=paragraph_triple, verify_targets=True)
         history.append({"stage": stage, "status": changes["status"], "accepted": [

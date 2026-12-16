@@ -241,7 +241,17 @@ class InstructIEAgent(BaseAgent):
         try:
             value = response.strip()
             fence = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", value, re.IGNORECASE | re.DOTALL)
-            result = json.loads(fence.group(1) if fence else value)
+            payload = fence.group(1) if fence else value
+            try:
+                result = json.loads(payload)
+            except json.JSONDecodeError as exc:
+                if "Unterminated string" not in str(exc):
+                    raise
+                repaired = re.sub(r'([”’])\s*}', r'\1"}', payload)
+                if repaired == payload:
+                    raise
+                result = json.loads(repaired)
+                record["json_repaired"] = True
             if not isinstance(result, root):
                 raise ValueError(f"{stage} expected {root.__name__}")
             if stage in ("entities", "revise_entities"):

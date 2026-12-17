@@ -19,10 +19,12 @@ from karma.core.instructie import (
     align_facts_whitespace,
     align_source_whitespace,
     documents_from,
+    finalize_facts,
     read_json,
     rules_for,
     run,
     save_package,
+    strip_outer_book_marks,
 )
 
 
@@ -540,3 +542,76 @@ class ParagraphTaskTest(unittest.TestCase):
         self.assertEqual(set(seen_diffs), {"revise_entities", "add", "replace", "remove"})
         for stage, payload in seen_diffs.items():
             self.assertEqual(payload, expected_downstream, stage)
+
+    def test_strip_outer_book_marks_and_finalize_facts(self):
+        # Outer single pair stripped; internal or multi-pair or quote marks preserved
+        self.assertEqual(strip_outer_book_marks("《青石记》"), "青石记")
+        self.assertEqual(strip_outer_book_marks("〈流云赋〉"), "流云赋")
+        self.assertEqual(strip_outer_book_marks("登上《公告牌》百强榜第85位"), "登上《公告牌》百强榜第85位")
+        self.assertEqual(strip_outer_book_marks("《甲》与《乙》"), "《甲》与《乙》")
+        self.assertEqual(strip_outer_book_marks("“流云”纪念赛"), "“流云”纪念赛")
+        self.assertEqual(strip_outer_book_marks("《》"), "《》")
+
+        rows = [
+            {"head": "《青石记》", "relation": "作者", "tail": "林砚"},
+            {"head": "青石记", "relation": "作者", "tail": "林砚"},
+            {"head": "《青石记》", "relation": "别名", "tail": "青石记"},
+            {"head": "青石记", "relation": "成就", "tail": "登上《公告牌》百强榜第85位"},
+            {"head": "《N. burbidgeae》", "relation": "别名", "tail": "豹斑种"},
+        ]
+        source = "林砚著《青石记》，学名《N.\u00a0burbidgeae》又称豹斑种。"
+        self.assertEqual(
+            finalize_facts(rows, source),
+            [
+                {"head": "青石记", "relation": "作者", "tail": "林砚"},
+                {"head": "青石记", "relation": "成就", "tail": "登上《公告牌》百强榜第85位"},
+                {"head": "N.\u00a0burbidgeae", "relation": "别名", "tail": "豹斑种"},
+            ],
+        )
+
+        # End-to-end revise() keeps baseline unmutated and cleans outer book marks + self-alias in final
+        work_text = "林砚执导了电影《青石记》，别名青石记，曾登上《风雅榜》前十。"
+        work_baseline = [
+            {"head": "《青石记》", "relation": "导演", "tail": "林砚"},
+            {"head": "《青石记》", "relation": "别名", "tail": "青石记"},
+            {"head": "《青石记》", "relation": "成就", "tail": "登上《风雅榜》前十"},
+        ]
+        baseline_file = self.root / "work_baseline.json"
+        save_package(baseline_file, {
+            "format": "instructie_baseline_v1",
+            "schema": read_json(DATA / "schema.json"),
+            "integration_threshold": 0,
+            "documents": [{
+                "doc_id": "work-1",
+                "cate": "作品",
+                "text": work_text,
+                "candidates": ["《青石记》", "林砚"],
+                "initial": work_baseline,
+                "baseline": work_baseline,
+                "initial_rejections": [],
+            }],
+        })
+
+        def noop_revise(user, *, system_prompt, **kwargs):
+            stage = next(s for s, (inst, _) in TASKS.items() if system_prompt.endswith(inst))
+            if stage == "reconstruct":
+                return json.dumps({"text": "《青石记》的导演是林砚。"}, ensure_ascii=False), 0, 0, 0
+            if stage == "compare":
+                return json.dumps({k: [] for k in DIFFERENCES}, ensure_ascii=False), 0, 0, 0
+            if stage == "revise_entities":
+                return json.dumps(["青石记", "林砚"], ensure_ascii=False), 0, 0, 0
+            return json.dumps({stage: []}, ensure_ascii=False), 0, 0, 0
+
+        out = self.root / "work-revise"
+        with patch.object(self.agent, "_make_llm_call", side_effect=noop_revise):
+            info = run(self.agent, source=None, baseline=baseline_file, output=out, stage="revise")
+        self.assertTrue(info["complete"], info)
+        doc = read_json(out / "documents/0.json")
+        self.assertEqual(doc["stages"]["baseline"][0]["head"], "《青石记》")
+        self.assertEqual(
+            doc["stages"]["final"],
+            [
+                {"head": "青石记", "relation": "导演", "tail": "林砚"},
+                {"head": "青石记", "relation": "成就", "tail": "登上《风雅榜》前十"},
+            ],
+        )

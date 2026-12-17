@@ -21,6 +21,7 @@ DATA = Path(__file__).resolve().parents[2] / "data" / "instructie_zh"
 FIELDS = ("head", "relation", "tail")
 DIFFERENCES = ("漏抽", "错误配对", "重建错误", "范围外")
 EDIT_DIFFERENCES = ("漏抽", "错误配对")
+OUTER_BOOK_MARKS = (("《", "》"), ("〈", "〉"))
 
 
 def read_json(path):
@@ -101,6 +102,36 @@ def align_facts_whitespace(rows, source_text, *, unique=False):
     if unique:
         return [dict(zip(FIELDS, key)) for key in dict.fromkeys(tuple(r[k] for k in FIELDS) for r in aligned)]
     return aligned
+
+
+def strip_outer_book_marks(value):
+    """Strip a single outermost pair of 《...》 or 〈...〉 marks, preserving internal marks."""
+    text = value.strip()
+    for open_ch, close_ch in OUTER_BOOK_MARKS:
+        if (
+            len(text) >= 3
+            and text.startswith(open_ch)
+            and text.endswith(close_ch)
+            and open_ch not in text[1:-1]
+            and close_ch not in text[1:-1]
+        ):
+            inner = text[1:-1].strip()
+            if inner:
+                return inner
+    return value
+
+
+def finalize_facts(rows, source_text):
+    """Deterministic final cleanup: strip outer book marks, restore source whitespace, drop self-aliases, dedup."""
+    cleaned = []
+    for row in rows:
+        head = align_source_whitespace(strip_outer_book_marks(row["head"]), source_text)
+        tail = align_source_whitespace(strip_outer_book_marks(row["tail"]), source_text)
+        relation = row["relation"]
+        if relation == "别名" and head == tail:
+            continue
+        cleaned.append({"head": head, "relation": relation, "tail": tail})
+    return [dict(zip(FIELDS, key)) for key in dict.fromkeys(tuple(r[k] for k in FIELDS) for r in cleaned)]
 
 
 def initial(doc, agent, rules, audit):
@@ -215,7 +246,7 @@ def revise(doc, agent, rules, stages, audit, skip_review=False, comparison=None)
             for a in changes["accepted"]], "rejected": changes["rejected"]})
         audit[stage] = changes
         stages["after_" + stage] = facts(current)
-    stages["final"] = align_facts_whitespace(facts(current, unique=True), doc["text"], unique=True)
+    stages["final"] = finalize_facts(facts(current, unique=True), doc["text"])
 
 
 def save_package(path, package):

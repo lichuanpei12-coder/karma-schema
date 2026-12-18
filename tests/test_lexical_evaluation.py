@@ -356,6 +356,103 @@ class InputAndExportTests(unittest.TestCase):
         self.assertEqual(bad.returncode, 1)
         self.assertIn("Evaluation error", bad.stderr)
 
+    def test_scoped_cli_four_angles_and_variants(self):
+        self.write(self.gold, {"doc": [triple("三室户寺", "位于", "宇治市")]})
+        self.manifest("revise", [dict(
+            doc_id="doc", source_index=0,
+            rounds={
+                "1": [
+                    triple("三室户寺", "位于", "宇治市"),
+                    triple("三室户寺", "别名", "明星山"),
+                    triple("宇治市", "位于", "京都府"),
+                ],
+                "2": [
+                    triple("三室户寺", "位于", "宇治市"),
+                    triple("宇治市", "位于", "京都府"),
+                ],
+            },
+        )])
+        for script, flags, label in (
+            ("evaluate_scoped.py", [], "four_angles"),
+            ("evaluate_scoped.py", ["--metrics", "scoped"], "scoped"),
+            ("evaluate_scoped.py", ["--metrics", "scoped_strict", "--detailed-csv"], "scoped_strict"),
+            ("evaluate_lenient.py", ["--four-angles"], "four_angles"),
+        ):
+            out = self.root / (label + "_" + script.replace(".py", ""))
+            process = subprocess.run(
+                [sys.executable, str(ROOT / script), str(self.results), str(self.gold),
+                 "--output-dir", str(out), *flags],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(process.returncode, 0, process.stderr)
+            report = ev.read_json(out / f"eval_{label}.json")
+            self.assertTrue(report["csv_verified"])
+            if label == "four_angles":
+                self.assertEqual(list(report["metrics"]), list(ev.FOUR_ANGLES))
+                self.assertAlmostEqual(report["metrics"]["scoped_strict"]["R1"]["micro"]["precision"], 0.5)
+                self.assertAlmostEqual(report["metrics"]["scoped_strict"]["R2"]["micro"]["precision"], 1.0)
+                self.assertEqual(report["metrics"]["scoped_strict"]["R1"]["micro"]["out_of_scope_pred"], 1)
+
+
+class ScopedEvaluationTests(unittest.TestCase):
+    def test_scoped_strict_and_lenient_keep_in_scope_errors_and_preserve_recall(self):
+        gold = [
+            triple("三室户寺", "位于", "宇治市"),
+            triple("唐昭宗李晔", "职务", "皇帝"),
+        ]
+        pred = [
+            triple("三室户寺", "位于", "宇治市"),        # TP
+            triple("三室户寺", "别名", "明星山"),        # in-scope FP (same Gold head!)
+            triple("唐昭宗", "职务", "皇帝"),            # OOS under strict, in-scope lenient match
+            triple("无关实体", "位于", "东京"),          # OOS under both strict and lenient
+            triple("  ", "位于", "宇治市"),              # empty head -> OOS
+        ]
+        samples = [sample(gold, pred, "d1"), sample([], [triple("闲杂", "关系", "值")], "d2")]
+        report, rows = ev.evaluate_samples(samples, list(ev.FOUR_ANGLES), {})
+        ev.validate_rows(rows, report)
+
+        m = {k: report["metrics"][k]["R1"]["micro"] for k in ev.FOUR_ANGLES}
+        # Mathematical invariants: Recall identical, Precision >= full
+        self.assertAlmostEqual(m["scoped_strict"]["recall"], m["strict"]["recall"])
+        self.assertAlmostEqual(m["scoped_lenient"]["recall"], m["lenient"]["recall"])
+        self.assertGreaterEqual(m["scoped_strict"]["precision"], m["strict"]["precision"])
+        self.assertGreaterEqual(m["scoped_lenient"]["precision"], m["lenient"]["precision"])
+
+        # Strict: d1 has 2 in-scope preds (1 TP + 1 FP) and 3 OOS; d2 has 0 in-scope and 1 OOS
+        self.assertEqual(m["scoped_strict"]["tp"], 1)
+        self.assertEqual(m["scoped_strict"]["fp"], 1)
+        self.assertEqual(m["scoped_strict"]["out_of_scope_pred"], 4)
+        self.assertEqual(m["scoped_strict"]["total_pred"], 6)
+        self.assertAlmostEqual(m["scoped_strict"]["precision"], 0.5)
+
+        # Lenient: d1 has 3 in-scope preds (including 唐昭宗 overlapping 唐昭宗李晔) and 2 OOS; d2 has 1 OOS
+        self.assertEqual(m["scoped_lenient"]["num_pred"], 3)
+        self.assertEqual(m["scoped_lenient"]["out_of_scope_pred"], 3)
+        self.assertEqual(m["scoped_lenient"]["selected_pairs"], m["lenient"]["selected_pairs"])
+
+    def test_scoped_csv_roundtrip_and_tamper_detection(self):
+        gold = [triple("三室户寺", "位于", "宇治市")]
+        pred = [triple("三室户寺", "别名", "明星山"), triple("宇治市", "位于", "京都府")]
+        report, rows = ev.evaluate_samples([sample(gold, pred, "doc")], ["scoped_strict", "scoped_lenient"], {})
+        ev.validate_rows(rows, report)
+
+        # Flipping pred_out_of_scope <-> pred_unmatched must be caught by validate_rows
+        bad = copy.deepcopy(rows)
+        for row in bad:
+            if row["metric"] == "scoped_strict" and row["status"] == "pred_out_of_scope":
+                row["status"] = "pred_unmatched"
+                break
+        with self.assertRaisesRegex(ValueError, "Out-of-scope prediction marked in-scope"):
+            ev.validate_rows(bad, report)
+
+        bad2 = copy.deepcopy(rows)
+        for row in bad2:
+            if row["metric"] == "scoped_strict" and row["status"] == "pred_unmatched":
+                row["status"] = "pred_out_of_scope"
+                break
+        with self.assertRaisesRegex(ValueError, "In-scope prediction marked pred_out_of_scope"):
+            ev.validate_rows(bad2, report)
+
 
 if __name__ == "__main__":
     unittest.main()

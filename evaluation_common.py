@@ -24,15 +24,57 @@ from lexical_tokens import HAN_RE, overlap_tokens
 
 
 FIELDS = ("head", "relation", "tail")
+BASE_MODES = ("strict", "lenient")
+SCOPED_MODES = ("scoped_strict", "scoped_lenient")
+FOUR_ANGLES = ("strict", "lenient", "scoped_strict", "scoped_lenient")
 PROTOCOL = "lexical-one-to-one-v1"
 HAN_PROTOCOL = "lexical-one-to-one-han-v2"
 
 
+def parse_mode(mode):
+    if mode in BASE_MODES:
+        return mode, False
+    if mode in SCOPED_MODES:
+        return mode[len("scoped_"):], True
+    raise ValueError("Unknown metric: " + str(mode))
+
+
 def normalize(text, mode):
-    if mode not in ("strict", "lenient"):
-        raise ValueError("Unknown metric: " + mode)
+    base_mode, _ = parse_mode(mode)
     text = " ".join(text.split())
-    return text.lower() if mode == "lenient" else text
+    return text.lower() if base_mode == "lenient" else text
+
+
+def gold_head_scope(gold, mode):
+    """Build the pre-matching Gold head scope for a document."""
+    base_mode, _ = parse_mode(mode)
+    if base_mode == "strict":
+        heads = {normalize(g["head"], "strict") for g in gold}
+        heads.discard("")
+        return heads
+    return [set(overlap_tokens(g["head"])) for g in gold if overlap_tokens(g["head"])]
+
+
+def head_in_gold_scope(triple, scope_data, mode):
+    """Check whether a prediction's head falls inside the document's Gold head scope."""
+    base_mode, _ = parse_mode(mode)
+    if base_mode == "strict":
+        head = normalize(triple["head"], "strict")
+        return bool(head and head in scope_data)
+    tokens = set(overlap_tokens(triple["head"]))
+    return bool(tokens and any(tokens & gold_tokens for gold_tokens in scope_data))
+
+
+def partition_by_gold_scope(gold, pred, mode):
+    """Partition indexed predictions into (in_scope, out_of_scope) before matching."""
+    scope_data = gold_head_scope(gold, mode)
+    in_scope, out_of_scope = [], []
+    for index, triple in enumerate(pred):
+        if head_in_gold_scope(triple, scope_data, mode):
+            in_scope.append((index, triple))
+        else:
+            out_of_scope.append((index, triple))
+    return in_scope, out_of_scope
 
 
 def triple_key(triple, mode):
@@ -45,9 +87,8 @@ def harmonic(p, r):
 
 def pair_details(gold, pred, mode):
     """Return score plus auditable token counts; missing sides are empty tokens."""
-    if mode not in ("strict", "lenient"):
-        raise ValueError("Unknown metric: " + mode)
-    tokenize = overlap_tokens if mode == "lenient" else str.split
+    base_mode, _ = parse_mode(mode)
+    tokenize = overlap_tokens if base_mode == "lenient" else str.split
     details = {}
     for field in FIELDS:
         g = Counter(tokenize(gold[field])) if gold else Counter()
@@ -62,7 +103,7 @@ def pair_details(gold, pred, mode):
         }
     eligible = bool(gold and pred and all(details[f]["overlap_count"] for f in FIELDS))
     exact = bool(eligible and triple_key(gold, "strict") == triple_key(pred, "strict"))
-    if mode == "strict":
+    if base_mode == "strict":
         eligible = exact
         precision = recall = float(exact)
     elif eligible:
@@ -136,21 +177,20 @@ def maximum_weight_pairs(weights):
 
 def select_pairs(gold, pred, mode):
     """Strict uses FIFO equality groups; lenient uses maximum weight assignment."""
-    if mode == "strict":
+    base_mode, _ = parse_mode(mode)
+    if base_mode == "strict":
         buckets = defaultdict(deque)
         for gi, triple in enumerate(gold):
-            key = triple_key(triple, mode)
+            key = triple_key(triple, base_mode)
             if all(key):
                 buckets[key].append(gi)
         pairs = []
         for pi, triple in enumerate(pred):
-            bucket = buckets.get(triple_key(triple, mode))
+            bucket = buckets.get(triple_key(triple, base_mode))
             if bucket:
                 pairs.append((bucket.popleft(), pi))
         return sorted(pairs)
-    if mode != "lenient":
-        raise ValueError("Unknown metric: " + mode)
-    weights = [[pair_details(g, p, mode)["f1"] for p in pred] for g in gold]
+    weights = [[pair_details(g, p, base_mode)["f1"] for p in pred] for g in gold]
     return maximum_weight_pairs(weights)
 
 
@@ -161,22 +201,27 @@ def item_id(doc_id, round_label, side, index):
 
 def duplicate_groups(triples, mode):
     """Report equality groups without dropping ANY original rows."""
+    base_mode, _ = parse_mode(mode)
     groups = defaultdict(list)
     for index, triple in enumerate(triples):
-        key = triple_key(triple, mode)
-        if mode == "lenient":
+        key = triple_key(triple, base_mode)
+        if base_mode == "lenient":
             key = tuple(tuple(sorted(Counter(overlap_tokens(text)).items())) for text in key)
         groups[key].append(index)
     return [indices for indices in groups.values() if len(indices) > 1]
 
 
-def match_row(doc_id, round_label, mode, gold, pred, gi, pi):
+def match_row(doc_id, round_label, mode, gold, pred, gi, pi, *, status_override=None):
+    base_mode, _ = parse_mode(mode)
     g, p = gold[gi] if gi is not None else None, pred[pi] if pi is not None else None
-    score = pair_details(g, p, mode)
+    score = pair_details(g, p, base_mode)
+    status = status_override or (
+        "matched" if g is not None and p is not None else (
+            "gold_unmatched" if g is not None else "pred_unmatched")
+    )
     row = {
         "metric": mode, "doc": doc_id, "round": round_label,
-        "status": "matched" if g is not None and p is not None else (
-            "gold_unmatched" if g is not None else "pred_unmatched"),
+        "status": status,
         "gold_id": item_id(doc_id, round_label, "gold", gi) if gi is not None else "",
         "pred_id": item_id(doc_id, round_label, "pred", pi) if pi is not None else "",
         "gold_index": gi if gi is not None else "", "pred_index": pi if pi is not None else "",
@@ -187,7 +232,7 @@ def match_row(doc_id, round_label, mode, gold, pred, gi, pi):
         for side, triple in (("gold", g), ("pred", p)):
             text = triple[field] if triple is not None else ""
             row[f"{side}_{field}"] = text
-            row[f"{side}_{field}_normalized"] = normalize(text, mode)
+            row[f"{side}_{field}_normalized"] = normalize(text, base_mode)
         for name, value in score["fields"][field].items():
             row[f"{field}_{name}"] = (
                 json.dumps(value, ensure_ascii=False, sort_keys=True) if isinstance(value, dict) else value
@@ -231,7 +276,8 @@ def validate_compact_rows(rows, reference_rows, report):
     validate_rows(restored, report)
 
 
-def summary(p_sum, r_sum, num_pred, num_gold, pairs, mode):
+def summary(p_sum, r_sum, num_pred, num_gold, pairs, mode, *, total_pred=None, out_of_scope_pred=None):
+    base_mode, scoped = parse_mode(mode)
     p = p_sum / num_pred if num_pred else 0.0
     r = r_sum / num_gold if num_gold else 0.0
     result = {"precision": p, "recall": r, "f1": harmonic(p, r),
@@ -239,35 +285,69 @@ def summary(p_sum, r_sum, num_pred, num_gold, pairs, mode):
               "num_pred": num_pred, "num_gold": num_gold,
               "selected_pairs": pairs, "unmatched_pred": num_pred - pairs,
               "unmatched_gold": num_gold - pairs}
-    if mode == "strict":
+    if base_mode == "strict":
         result.update(tp=pairs, fp=num_pred - pairs, fn=num_gold - pairs)
+    if scoped:
+        all_pred = total_pred if total_pred is not None else num_pred + (out_of_scope_pred or 0)
+        oos = out_of_scope_pred if out_of_scope_pred is not None else all_pred - num_pred
+        result.update(total_pred=all_pred, out_of_scope_pred=oos,
+                      in_scope_ratio=num_pred / all_pred if all_pred else 0.0)
     return result
 
 
 def evaluate_round(samples, round_label, mode):
+    base_mode, scoped = parse_mode(mode)
     per_doc, rows = [], []
     for sample in samples:
         doc_id, gold = sample["doc_id"], sample["gold"]
         pred = sample["rounds"][round_label]
-        pairs = select_pairs(gold, pred, mode)
-        used_g, used_p = {g for g, _ in pairs}, {p for _, p in pairs}
-        selected_rows = [match_row(doc_id, round_label, mode, gold, pred, g, p) for g, p in pairs]
-        rows.extend(selected_rows)
-        rows.extend(match_row(doc_id, round_label, mode, gold, pred, g, None)
-                    for g in range(len(gold)) if g not in used_g)
-        rows.extend(match_row(doc_id, round_label, mode, gold, pred, None, p)
-                    for p in range(len(pred)) if p not in used_p)
-        result = summary(math.fsum(r["pair_precision"] for r in selected_rows),
-                         math.fsum(r["pair_recall"] for r in selected_rows),
-                         len(pred), len(gold), len(pairs), mode)
+        if scoped:
+            in_scope, out_of_scope = partition_by_gold_scope(gold, pred, base_mode)
+            in_scope_triples = [triple for _, triple in in_scope]
+            local_pairs = select_pairs(gold, in_scope_triples, base_mode)
+            pairs = [(g, in_scope[lp][0]) for g, lp in local_pairs]
+            used_g, used_p = {g for g, _ in pairs}, {p for _, p in pairs}
+            selected_rows = [match_row(doc_id, round_label, mode, gold, pred, g, p) for g, p in pairs]
+            rows.extend(selected_rows)
+            rows.extend(match_row(doc_id, round_label, mode, gold, pred, g, None)
+                        for g in range(len(gold)) if g not in used_g)
+            rows.extend(match_row(doc_id, round_label, mode, gold, pred, None, orig_pi)
+                        for orig_pi, _ in in_scope if orig_pi not in used_p)
+            rows.extend(match_row(doc_id, round_label, mode, gold, pred, None, orig_pi,
+                                  status_override="pred_out_of_scope")
+                        for orig_pi, _ in out_of_scope)
+            result = summary(math.fsum(r["pair_precision"] for r in selected_rows),
+                             math.fsum(r["pair_recall"] for r in selected_rows),
+                             len(in_scope), len(gold), len(pairs), mode,
+                             total_pred=len(pred), out_of_scope_pred=len(out_of_scope))
+        else:
+            pairs = select_pairs(gold, pred, base_mode)
+            used_g, used_p = {g for g, _ in pairs}, {p for _, p in pairs}
+            selected_rows = [match_row(doc_id, round_label, mode, gold, pred, g, p) for g, p in pairs]
+            rows.extend(selected_rows)
+            rows.extend(match_row(doc_id, round_label, mode, gold, pred, g, None)
+                        for g in range(len(gold)) if g not in used_g)
+            rows.extend(match_row(doc_id, round_label, mode, gold, pred, None, p)
+                        for p in range(len(pred)) if p not in used_p)
+            result = summary(math.fsum(r["pair_precision"] for r in selected_rows),
+                             math.fsum(r["pair_recall"] for r in selected_rows),
+                             len(pred), len(gold), len(pairs), mode)
         result.update(doc=doc_id, gold_key=sample["gold_key"],
-                      gold_duplicate_groups=duplicate_groups(gold, mode),
-                      pred_duplicate_groups=duplicate_groups(pred, mode))
+                      gold_duplicate_groups=duplicate_groups(gold, base_mode),
+                      pred_duplicate_groups=duplicate_groups(pred, base_mode))
         per_doc.append(result)
-    micro = summary(math.fsum(d["precision_sum"] for d in per_doc),
-                    math.fsum(d["recall_sum"] for d in per_doc),
-                    sum(d["num_pred"] for d in per_doc), sum(d["num_gold"] for d in per_doc),
-                    sum(d["selected_pairs"] for d in per_doc), mode)
+    if scoped:
+        micro = summary(math.fsum(d["precision_sum"] for d in per_doc),
+                        math.fsum(d["recall_sum"] for d in per_doc),
+                        sum(d["num_pred"] for d in per_doc), sum(d["num_gold"] for d in per_doc),
+                        sum(d["selected_pairs"] for d in per_doc), mode,
+                        total_pred=sum(d["total_pred"] for d in per_doc),
+                        out_of_scope_pred=sum(d["out_of_scope_pred"] for d in per_doc))
+    else:
+        micro = summary(math.fsum(d["precision_sum"] for d in per_doc),
+                        math.fsum(d["recall_sum"] for d in per_doc),
+                        sum(d["num_pred"] for d in per_doc), sum(d["num_gold"] for d in per_doc),
+                        sum(d["selected_pairs"] for d in per_doc), mode)
     macro_p = math.fsum(d["precision"] for d in per_doc) / len(per_doc) if per_doc else 0.0
     macro_r = math.fsum(d["recall"] for d in per_doc) / len(per_doc) if per_doc else 0.0
     return {"micro": micro, "macro": {"precision": macro_p, "recall": macro_r,
@@ -278,6 +358,8 @@ def evaluate_round(samples, round_label, mode):
 def evaluate_samples(samples, modes, input_info):
     if not samples:
         raise ValueError("No documents to evaluate")
+    for mode in modes:
+        parse_mode(mode)
     rounds = list(samples[0]["rounds"])
     report = {
         "protocol": PROTOCOL, "input": input_info,
@@ -294,7 +376,14 @@ def evaluate_samples(samples, modes, input_info):
         },
         "document_ids": [s["doc_id"] for s in samples], "metrics": {},
     }
-    if "lenient" in modes and any(
+    if any(parse_mode(m)[1] for m in modes):
+        report["rules"]["scoped"] = (
+            "Pre-matching Gold-head scope filter (Scheme A): keep predictions whose head matches any Gold head "
+            "in the same document (scoped_strict: exact normalized head; scoped_lenient: positive token overlap "
+            "with any Gold head). Out-of-scope predictions are audited as pred_out_of_scope and excluded from the "
+            "scoped precision denominator; in-scope errors remain penalized as FP, and recall is invariant to full mode."
+        )
+    if any(parse_mode(m)[0] == "lenient" for m in modes) and any(
         HAN_RE.search(triple[field])
         for sample in samples
         for triples in (sample["gold"], *sample["rounds"].values())
@@ -498,22 +587,26 @@ def validate_rows(rows, report):
         groups[(row["metric"], row["round"], row["doc"])].append(row)
     allowed = set()
     for mode, mode_results in report["metrics"].items():
+        base_mode, scoped = parse_mode(mode)
         for round_label, result in mode_results.items():
             if round_label not in ("R1", "R2"):
                 continue
             round_p, round_r, round_pairs = [], [], 0
-            round_np = round_ng = 0
+            round_np = round_ng = round_total_pred = round_oos = 0
             for doc in result["per_doc"]:
                 key = (mode, round_label, doc["doc"])
                 allowed.add(key)
                 doc_rows = groups[key]
                 gold_ids, pred_ids, p_scores, r_scores = [], [], [], []
+                doc_gold, in_scope_preds, oos_preds = [], [], []
                 matched = 0
+                expected_sides = {"matched": (True, True), "gold_unmatched": (True, False),
+                                  "pred_unmatched": (False, True)}
+                if scoped:
+                    expected_sides["pred_out_of_scope"] = (False, True)
                 for row in doc_rows:
                     status = row["status"]
                     has_g, has_p = bool(row["gold_id"]), bool(row["pred_id"])
-                    expected_sides = {"matched": (True, True), "gold_unmatched": (True, False),
-                                      "pred_unmatched": (False, True)}
                     if status not in expected_sides or (has_g, has_p) != expected_sides[status]:
                         raise ValueError(f"Invalid CSV status/IDs: {key}")
                     for side, present, ids in (("gold", has_g, gold_ids), ("pred", has_p, pred_ids)):
@@ -524,7 +617,14 @@ def validate_rows(rows, report):
                             ids.append(row[side + "_id"])
                     g = {f: row["gold_" + f] for f in FIELDS} if has_g else None
                     p = {f: row["pred_" + f] for f in FIELDS} if has_p else None
-                    score = pair_details(g, p, mode)
+                    if g is not None:
+                        doc_gold.append(g)
+                    if p is not None:
+                        if status == "pred_out_of_scope":
+                            oos_preds.append(p)
+                        else:
+                            in_scope_preds.append(p)
+                    score = pair_details(g, p, base_mode)
                     if status == "matched":
                         if not score["eligible"]:
                             raise ValueError(f"Ineligible CSV pair selected: {key}")
@@ -534,7 +634,7 @@ def validate_rows(rows, report):
                     _check_number(row["exact_after_whitespace_cleanup"], int(score["exact"]), "exact")
                     for field in FIELDS:
                         for side, triple in (("gold", g), ("pred", p)):
-                            expected = normalize(triple[field], mode) if triple is not None else ""
+                            expected = normalize(triple[field], base_mode) if triple is not None else ""
                             if row[f"{side}_{field}_normalized"] != expected:
                                 raise ValueError(f"CSV normalization mismatch: {key}")
                         for name, expected in score["fields"][field].items():
@@ -546,21 +646,39 @@ def validate_rows(rows, report):
                                 _check_number(actual, expected, name)
                     p_scores.append(float(row["pair_precision"]))
                     r_scores.append(float(row["pair_recall"]))
+                expected_pred_total = doc["total_pred"] if scoped else doc["num_pred"]
                 for side, ids, count in (("gold", gold_ids, doc["num_gold"]),
-                                         ("pred", pred_ids, doc["num_pred"])):
+                                         ("pred", pred_ids, expected_pred_total)):
                     expected_ids = {item_id(doc["doc"], round_label, side, i) for i in range(count)}
                     if len(ids) != len(set(ids)) or set(ids) != expected_ids:
                         raise ValueError(f"CSV missing/repeated {side} IDs: {key}")
-                reconstructed = summary(math.fsum(p_scores), math.fsum(r_scores), len(pred_ids),
-                                        len(gold_ids), matched, mode)
+                if scoped:
+                    scope_data = gold_head_scope(doc_gold, base_mode)
+                    if any(not head_in_gold_scope(p, scope_data, base_mode) for p in in_scope_preds):
+                        raise ValueError(f"Out-of-scope prediction marked in-scope: {key}")
+                    if any(head_in_gold_scope(p, scope_data, base_mode) for p in oos_preds):
+                        raise ValueError(f"In-scope prediction marked pred_out_of_scope: {key}")
+                    reconstructed = summary(math.fsum(p_scores), math.fsum(r_scores), len(in_scope_preds),
+                                            len(gold_ids), matched, mode,
+                                            total_pred=len(pred_ids), out_of_scope_pred=len(oos_preds))
+                else:
+                    reconstructed = summary(math.fsum(p_scores), math.fsum(r_scores), len(pred_ids),
+                                            len(gold_ids), matched, mode)
                 for name, value in reconstructed.items():
                     _check_number(doc[name], value, f"{key}:{name}")
                 round_p.append(reconstructed["precision_sum"])
                 round_r.append(reconstructed["recall_sum"])
                 round_pairs += matched
-                round_np += len(pred_ids)
+                round_np += reconstructed["num_pred"]
                 round_ng += len(gold_ids)
-            reconstructed = summary(math.fsum(round_p), math.fsum(round_r), round_np, round_ng, round_pairs, mode)
+                if scoped:
+                    round_total_pred += reconstructed["total_pred"]
+                    round_oos += reconstructed["out_of_scope_pred"]
+            if scoped:
+                reconstructed = summary(math.fsum(round_p), math.fsum(round_r), round_np, round_ng,
+                                        round_pairs, mode, total_pred=round_total_pred, out_of_scope_pred=round_oos)
+            else:
+                reconstructed = summary(math.fsum(round_p), math.fsum(round_r), round_np, round_ng, round_pairs, mode)
             for name, value in reconstructed.items():
                 _check_number(result["micro"][name], value, f"{mode}/{round_label}:{name}")
             count = len(result["per_doc"])
@@ -631,9 +749,27 @@ def run_cli(mode, argv=None):
                         default="baseline-final", help="Checkpoints to compare; R1/R2 slots are labelled in report input metadata")
     if mode == "lenient":
         parser.add_argument("--compare-strict", action="store_true", help="Evaluate both modes and save ONE comparison CSV/JSON")
+    if mode in ("strict", "lenient"):
+        parser.add_argument("--four-angles", action="store_true",
+                            help="Evaluate all 4 angles (strict, lenient, scoped_strict, scoped_lenient) together")
+    if mode == "four_angles":
+        parser.add_argument("--metrics", choices=("four_angles", "scoped", "scoped_strict", "scoped_lenient"),
+                            default="four_angles", help="Metric set to run (default: all 4 angles)")
     args = parser.parse_args(argv)
-    modes = ["strict", "lenient"] if getattr(args, "compare_strict", False) else [mode]
-    label = "comparison" if len(modes) == 2 else mode
+    if mode == "four_angles":
+        metric_choice = args.metrics
+        if metric_choice == "four_angles":
+            modes, label = list(FOUR_ANGLES), "four_angles"
+        elif metric_choice == "scoped":
+            modes, label = list(SCOPED_MODES), "scoped"
+        else:
+            modes, label = [metric_choice], metric_choice
+    elif getattr(args, "four_angles", False):
+        modes, label = list(FOUR_ANGLES), "four_angles"
+    elif getattr(args, "compare_strict", False):
+        modes, label = ["strict", "lenient"], "comparison"
+    else:
+        modes, label = [mode], mode
     try:
         samples, info = load_inputs(args.result_dir, args.gold_source, args.allow_legacy_prefix, args.comparison)
         for warning in info["warnings"]:
@@ -648,10 +784,12 @@ def run_cli(mode, argv=None):
             for round_label in ("R1", "R2"):
                 if round_label in results:
                     s = results[round_label]["micro"]
-                    print(f"{metric} {round_label}: P={s['precision']:.6f} R={s['recall']:.6f} F1={s['f1']:.6f} "
-                          f"pairs={s['selected_pairs']} pred={s['num_pred']} gold={s['num_gold']}")
+                    extra = (f" oos={s['out_of_scope_pred']}/{s['total_pred']}"
+                             if "out_of_scope_pred" in s else "")
+                    print(f"{metric:14s} {round_label}: P={s['precision']:.6f} R={s['recall']:.6f} F1={s['f1']:.6f} "
+                          f"pairs={s['selected_pairs']} pred={s['num_pred']} gold={s['num_gold']}{extra}")
             if "delta_micro" in results:
-                print(f"{metric} R2-R1: {results['delta_micro']}")
+                print(f"{metric:14s} R2-R1: {results['delta_micro']}")
         print(f"JSON: {json_path.resolve()}\nCSV (verified): {csv_path.resolve()}")
     except (ValueError, OSError, csv.Error) as exc:
         print(f"Evaluation error: {exc}", file=sys.stderr)

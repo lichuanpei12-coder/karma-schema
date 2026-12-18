@@ -269,6 +269,12 @@ class ParagraphTaskTest(unittest.TestCase):
         self.assertEqual(result["stage_deltas"]["baseline_to_final"]["added_tp"], 1)
         self.assertEqual(result["stage_deltas"]["baseline_to_final"]["added_fp"], 0)
         self.assertEqual(result["stage_deltas"]["after_add"]["added_fp"], 1)
+        self.assertEqual(list(result["four_angles"]), ["strict", "lenient", "scoped_strict", "scoped_lenient"])
+        self.assertEqual(result["four_angles"]["scoped_strict"]["final"]["micro"]["recall"],
+                         result["four_angles"]["strict"]["final"]["micro"]["recall"])
+        self.assertEqual(result["four_angles"]["scoped_lenient"]["final"]["micro"]["recall"],
+                         result["four_angles"]["lenient"]["final"]["micro"]["recall"])
+        self.assertIn("运输", result["topics_four_angles"])
 
     def test_baseline_and_revision_can_resume_without_rerunning_successes(self):
         package = self.root/"base/baseline.json"

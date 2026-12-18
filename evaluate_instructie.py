@@ -4,8 +4,44 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import evaluation_common as lexical_eval
 from karma.core.instructie import DATA, FIELDS, read_json
 from karma.core.run_artifacts import write_json
+
+
+def _ordered_fact_dicts(items):
+    """Deduplicate validated triples while preserving order for four-angle lexical scoring."""
+    seen = set()
+    result = []
+    for item in items:
+        key = tuple(item[k].strip() for k in FIELDS)
+        if key not in seen:
+            seen.add(key)
+            result.append(dict(zip(FIELDS, key)))
+    return result
+
+
+def _score_four_angles(samples, stages):
+    """Evaluate all four angles (Full + Gold-head Scoped x Strict/Lenient) across stages."""
+    result = {}
+    for angle in lexical_eval.FOUR_ANGLES:
+        stage_scores = {}
+        for stage in stages:
+            round_result, _ = lexical_eval.evaluate_round(samples, stage, angle)
+            stage_scores[stage] = {
+                "micro": round_result["micro"],
+                "macro": round_result["macro"],
+            }
+        if "baseline" in stage_scores and "final" in stage_scores:
+            stage_scores["delta_baseline_to_final"] = {
+                avg: {
+                    k: stage_scores["final"][avg][k] - stage_scores["baseline"][avg][k]
+                    for k in ("precision", "recall", "f1")
+                }
+                for avg in ("micro", "macro")
+            }
+        result[angle] = stage_scores
+    return result
 
 
 def fact_set(items):
@@ -61,6 +97,8 @@ def score(manifest_path, gold_path, *, dump_errors=False):
     stages = ["initial", "baseline"] if manifest.get("has_initial", True) else ["baseline"]
     if manifest["stage"] != "baseline":
         stages.extend(["after_add", "after_replace", "after_remove", "final"])
+    lexical_samples = []
+    topic_samples = defaultdict(list)
     for row in records:
         doc = read_json(manifest_path.parent / row["file"])
         key = doc["doc_id"]
@@ -74,9 +112,11 @@ def score(manifest_path, gold_path, *, dump_errors=False):
         empty_replacements += sum(r.get("item", {}).get("new_triples") == []
                                   for r in doc["audit"].get("replace", {}).get("rejected", []))
         previous = set()
+        stage_triples = {}
         for stage in stages:
             raw = doc["stages"][stage]
             pred = fact_set(raw)
+            stage_triples[stage] = _ordered_fact_dicts(raw)
             counts = dict(documents=1, tp=len(target & pred), fp=len(pred - target), fn=len(target - pred),
                           duplicates=len(raw) - len(pred), empty_gold=int(not target),
                           empty_gold_with_predictions=int(not target and bool(pred)))
@@ -94,6 +134,11 @@ def score(manifest_path, gold_path, *, dump_errors=False):
                 errors.append({"doc_id": key, "cate": doc["cate"], "stage": stage,
                                "fp": sorted(pred-target), "fn": sorted(target-pred)})
             previous = pred
+        sample = {"doc_id": key, "gold_key": key,
+                  "gold": [dict(zip(FIELDS, item)) for item in sorted(target)],
+                  "rounds": stage_triples}
+        lexical_samples.append(sample)
+        topic_samples[doc["cate"]].append(sample)
     for name, counts in deltas.items():
         stop = "final" if name == "baseline_to_final" else name
         start = "baseline" if name == "baseline_to_final" else stages[stages.index(stop)-1]
@@ -101,10 +146,14 @@ def score(manifest_path, gold_path, *, dump_errors=False):
         counts.update({"delta_"+k: new[k]-old[k] for k in ("tp", "fp", "fn", "f1")})
     if dump_errors:
         write_json(manifest_path.with_name("error_cases.json"), {"cases": errors, "edits": edits})
+    four_angles = _score_four_angles(lexical_samples, stages)
+    topics_four_angles = {cate: _score_four_angles(group, stages) for cate, group in topic_samples.items()}
     return {"scored_documents": len(selected), "available_gold_documents": len(gold),
             "baseline_sha256": manifest["baseline_sha256"], "config": manifest["config"],
             "stages": {s: metrics(c) for s, c in totals.items()},
             "topics": {t: {s: metrics(c) for s, c in group.items()} for t, group in topics.items()},
+            "four_angles": four_angles,
+            "topics_four_angles": topics_four_angles,
             "edits": edits, "stage_deltas": dict(deltas), "rejected_empty_replace": empty_replacements,
             "candidate_and_edit_seconds": revision_seconds}
 
@@ -115,7 +164,16 @@ if __name__ == "__main__":
     parser.add_argument("--gold", type=Path, default=DATA / "gold.jsonl")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--dump-errors", action="store_true", help="Write error_cases.json for development IDs")
+    parser.add_argument("--four-angles", action="store_true",
+                        help="Print four-angle summary (strict/lenient x full/scoped) instead of strict-only stages")
     args = parser.parse_args()
     report = score(args.manifest, args.gold, dump_errors=args.dump_errors)
     write_json(args.output or args.manifest.with_name("scores.json"), report)
-    print(json.dumps(report["stages"], ensure_ascii=False, indent=2))
+    if args.four_angles:
+        summary = {
+            angle: {stage: values["micro"] for stage, values in stages_map.items() if stage != "delta_baseline_to_final"}
+            for angle, stages_map in report["four_angles"].items()
+        }
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps(report["stages"], ensure_ascii=False, indent=2))

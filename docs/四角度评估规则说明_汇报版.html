@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>四角度离线评估规则说明（汇报版）</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #52606d;
+      --border: #dce3ec;
+      --navy: #0f3d5e;
+      --blue: #155eef;
+      --blue-bg: #eff4ff;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --green-border: #6ce9a6;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --code-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15.5px/1.75 "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    }
+
+    /* 左侧目录 */
+    aside {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 248px;
+      padding: 26px 18px 36px;
+      background: #102a43;
+      color: #e6eef7;
+      overflow-y: auto;
+    }
+    aside .brand {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    aside .sub {
+      font-size: 12.5px;
+      color: #9fb3c8;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    aside nav a {
+      display: block;
+      color: #d9e2ec;
+      text-decoration: none;
+      font-size: 13.5px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin: 3px 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    aside nav a:hover {
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+    }
+    aside .legend {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 12px;
+      color: #bcccdc;
+    }
+    aside .legend-title {
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    aside .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 5px 0;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex: 0 0 10px;
+    }
+
+    /* 主体内容 */
+    main {
+      margin-left: 248px;
+      max-width: 1080px;
+      padding: 28px 36px 80px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f3d5e 0%, #1d4e89 100%);
+      color: #ffffff;
+      padding: 26px 32px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 20px rgba(15, 61, 94, 0.14);
+    }
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.35;
+    }
+    header.hero p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 15px;
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(16, 42, 67, 0.04);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      color: var(--navy);
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e6edf5;
+    }
+    h3 {
+      margin: 20px 0 10px;
+      font-size: 16.5px;
+      color: #102a43;
+    }
+    p { margin: 9px 0; }
+    ul, ol { margin: 8px 0; padding-left: 22px; }
+    li { margin: 5px 0; }
+
+    /* 重点字体颜色 */
+    .hl-blue { color: var(--blue); font-weight: 700; }
+    .hl-green { color: var(--green); font-weight: 700; }
+    .hl-red { color: var(--red); font-weight: 700; }
+    .hl-amber { color: var(--amber); font-weight: 700; }
+    .hl-navy { color: var(--navy); font-weight: 700; }
+
+    /* 彩色重点框 */
+    .callout {
+      border-radius: 9px;
+      padding: 13px 18px;
+      margin: 12px 0 16px;
+      border-left: 5px solid;
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+    .callout.blue { background: var(--blue-bg); border-color: var(--blue); }
+    .callout.blue .callout-title { color: var(--blue); }
+    .callout.green { background: var(--green-bg); border-color: var(--green); }
+    .callout.green .callout-title { color: var(--green); }
+    .callout.red { background: var(--red-bg); border-color: var(--red); }
+    .callout.red .callout-title { color: var(--red); }
+    .callout.amber { background: var(--amber-bg); border-color: var(--amber); }
+    .callout.amber .callout-title { color: var(--amber); }
+
+    /* 数学公式块（纯 HTML/CSS 离线清晰渲染） */
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid #d5dee8;
+      border-radius: 9px;
+      padding: 14px 20px;
+      margin: 12px 0 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 22px 34px;
+      font-family: "Cambria Math", "Times New Roman", Georgia, "Microsoft YaHei", serif;
+      font-size: 16px;
+      color: #0f172a;
+    }
+    .formula-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.2;
+    }
+    .frac .num {
+      padding: 0 6px 3px;
+      border-bottom: 1.5px solid #0f172a;
+    }
+    .frac .den {
+      padding: 3px 6px 0;
+    }
+    .param-list {
+      background: #fbfdff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #334e68;
+    }
+    .param-list ul { margin: 4px 0; }
+
+    /* 基础概念条 */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .concept-pill {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafcff;
+      font-size: 14px;
+    }
+
+    /* 排列组合展示区 */
+    .combo-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .choice-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 18px;
+      background: #f8fafc;
+    }
+    .choice-card h4 {
+      margin: 0 0 10px;
+      font-size: 15.5px;
+      color: var(--navy);
+    }
+    .choice-item {
+      padding: 8px 11px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      margin: 8px 0;
+    }
+    .combo-times {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--blue);
+      padding: 0 4px;
+    }
+
+    .angles-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .angle-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+    .angle-card.featured {
+      border: 1.5px solid var(--green-border);
+      background: #f7fef9;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .badge.blue { background: var(--blue-bg); color: var(--blue); }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.gray { background: #eef2f6; color: #334e68; }
+
+    /* 表格 */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #d5dee8;
+      padding: 8px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #edf3f9;
+      color: #102a43;
+      font-weight: 700;
+    }
+    tr.highlight-row { background: #f0fdf4; }
+    tr.baseline-row { background: #f8fafc; }
+    .num-cell { text-align: center; white-space: nowrap; }
+
+    /* 手算案例框 */
+    .example-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 15px 18px;
+      background: #fcfdff;
+      margin: 12px 0;
+    }
+    .score-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .score-pill {
+      border-radius: 8px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    details {
+      border: 1px solid #d9e2ec;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 12px 0;
+      background: #f8fafc;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+      user-select: none;
+    }
+    details[open] summary {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; }
+    .muted { color: var(--muted); font-size: 13.5px; }
+
+    @media (max-width: 960px) {
+      aside { position: static; width: auto; }
+      main { margin-left: 0; padding: 18px; }
+      .combo-box, .angles-list, .score-compare, .concept-grid { grid-template-columns: 1fr; }
+      .combo-times { padding: 4px 0; }
+    }
+
+    @media print {
+      aside { display: none; }
+      main { margin-left: 0; max-width: 100%; padding: 0; }
+      body { background: #ffffff; font-size: 13px; }
+      section { box-shadow: none; break-inside: avoid-page; }
+      details { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">四角度评估规则说明</div>
+  <div class="sub">先看彩色重点，细读有公式与实例</div>
+  <nav>
+    <a href="#purpose">一、规则制定初衷与底线</a>
+    <a href="#basics">二、基础概念与指标定义</a>
+    <a href="#dim-scope">三、维度一：评估范围</a>
+    <a href="#dim-match">四、维度二：匹配松紧</a>
+    <a href="#four-rules">五、四套评估规则及各自含义</a>
+    <a href="#results">六、严谨性保障与实测参考</a>
+    <a href="#appendix">七、附录：技术边界与代码入口</a>
+  </nav>
+  <div class="legend">
+    <div class="legend-title">重点配色说明</div>
+    <div class="legend-item"><span class="dot" style="background:#155eef"></span><span>蓝色：核心结论与定义</span></div>
+    <div class="legend-item"><span class="dot" style="background:#067647"></span><span>绿色：规则保障与正向收益</span></div>
+    <div class="legend-item"><span class="dot" style="background:#b42318"></span><span>红色：不可用方案与禁区</span></div>
+    <div class="legend-item"><span class="dot" style="background:#b54708"></span><span>橙色：关键边界与优化重心</span></div>
+  </div>
+</aside>
+
+<main>
+  <header class="hero">
+    <h1>知识抽取「四角度离线评估规则」说明（汇报版）</h1>
+    <p>本项目从文本中自动抽取「头实体 — 关系 — 尾实体」三元组事实。本评估体系通过<strong>评估范围</strong>与<strong>匹配松紧</strong>两个维度排列组合，形成 4 套互相印证的离线评估规则。</p>
+  </header>
+
+  <!-- 一、初衷与底线 -->
+  <section id="purpose">
+    <h2>一、规则制定初衷与底线</h2>
+    <div class="callout blue">
+      <div class="callout-title">制定初衷</div>
+      由于评测数据集的 <strong>Ground Truth（标准答案）通常只围绕文章核心主角标注、存在遗漏</strong>，模型从原文正确抽取的配角事实会被全量规则一概计为错误（FP），导致评估<strong>精确率（P）偏低</strong>、无法反映真实业务可用度。
+    </div>
+    <p>例如一篇文章主要介绍某座寺庙，原文顺带提及所在城市的归属地<code>（宇治市，位于，京都府）</code>。该事实完全符合原文，但标准答案未标注配角“宇治市”，原全量规则只能将其判错，直接拉低精确率。</p>
+
+    <div class="callout red">
+      <div class="callout-title">设计底线：禁止采取“事后直接删除未匹配预测”的放水做法</div>
+      <ul>
+        <li><span class="hl-red">破坏精确率指标</span>：剔除全部未匹配项后，严格精确率恒等于 <code>TP / TP = 100%</code>，指标失灵；宽松模式下原始基线精确率也会虚高至 <code>96.57%</code>。</li>
+        <li><span class="hl-red">反向奖励乱抽</span>：350 篇实测中，去噪删除环节清掉 280 条真错误后原版严格 F1 提升 <strong>+5.50 pt</strong>，但在“删未匹配项”口径下，未去噪的中间版得分反而高于去噪后的最终版。</li>
+        <li><span class="hl-red">掩盖主角真错误</span>：未匹配项中混杂挂在核心主角身上的真错误（如把寺庙山号错当别名），一刀切忽略会在上线后直接暴露质量事故。</li>
+      </ul>
+    </div>
+    <p>因此，规则设计坚持<strong>从两个独立维度（评估范围、匹配松紧）分别约束</strong>：既消除配角漏标带来的误伤，又保留对核心主角错误的严格扣分，并保留全量口径做双线监控。</p>
+  </section>
+
+  <!-- 二、基础概念与指标定义 -->
+  <section id="basics">
+    <h2>二、基础概念与指标定义</h2>
+    <p>评估程序将模型输出的预测三元组集合与人工标注的 Ground Truth（标准答案集合）逐篇做<strong>一对一配对</strong>，每条预测和每条标准答案最多使用一次。基础计数与通用指标定义如下：</p>
+
+    <div class="concept-grid">
+      <div class="concept-pill"><span class="hl-green">TP（真阳性）</span><br>抽对且成功命中标准答案的条数。</div>
+      <div class="concept-pill"><span class="hl-red">FP（假阳性 / 误抽）</span><br>系统抽出但未命中标准答案的条数。</div>
+      <div class="concept-pill"><span class="hl-amber">FN（假阴性 / 漏抽）</span><br>标准答案中有、但系统未抽出的条数。</div>
+    </div>
+
+    <div class="formula-box">
+      <span class="formula-item">
+        <i>P</i> =
+        <span class="frac"><span class="num">TP</span><span class="den">TP + FP</span></span>
+        =
+        <span class="frac"><span class="num">TP</span><span class="den"><i>N</i><sub>pred</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>R</i> =
+        <span class="frac"><span class="num">TP</span><span class="den">TP + FN</span></span>
+        =
+        <span class="frac"><span class="num">TP</span><span class="den"><i>N</i><sub>gold</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>F</i><sub>1</sub> =
+        <span class="frac"><span class="num">2 · <i>P</i> · <i>R</i></span><span class="den"><i>P</i> + <i>R</i></span></span>
+      </span>
+    </div>
+    <div class="param-list">
+      <strong>参数含义与取值来源</strong>：
+      <ul>
+        <li><code>N_pred = TP + FP</code>：当前文档（或全集）参与评估的预测三元组总条数；</li>
+        <li><code>N_gold = TP + FN</code>：当前文档（或全集）标准答案三元组总条数；</li>
+        <li><code>P</code>（精确率）衡量抽出的结果里对多少，<code>R</code>（召回率）衡量标准答案里抽回多少，<code>F1</code> 为二者调和平均（任一项偏低都会显著拉低 F1）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 三、维度一：评估范围 -->
+  <section id="dim-scope">
+    <h2>三、维度一：评估范围（全量 vs 聚焦主角范围）</h2>
+    <div class="callout green">
+      <div class="callout-title">原理与程序实现：匹配之前先按标准答案头实体划范围</div>
+      本维度决定<strong>哪些预测三元组进入精确率的分母</strong>，包含两种范围：
+      <br>• <strong>全量范围（Full）</strong>：模型输出的全部预测均纳入打分，全面约束多抽噪声。
+      <br>• <strong>聚焦主角范围（Scoped）</strong>：程序在配对<strong>之前</strong>先遍历本篇标准答案，提取全部头实体组成“主角名单”；随后仅依据每条预测的头实体（不看关系和尾实体）将预测划分为<strong>域内（头实体属于主角名单）</strong>与<strong>域外（头实体不在主角名单内）</strong>两批，仅将域内批次送入匹配器参与精确率计分，域外条目仅单独计数为 <code>N_oos</code>，不计入范围精确率分母。
+    </div>
+
+    <h3>3.1 范围对比公式</h3>
+    <div class="formula-box">
+      <span class="formula-item">
+        <i>N</i><sub>pred</sub> = <i>N</i><sub>in_scope</sub> + <i>N</i><sub>oos</sub>
+      </span>
+      <span class="formula-item">
+        <i>P</i><sub>full</sub> =
+        <span class="frac"><span class="num">TP</span><span class="den"><i>N</i><sub>pred</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <span class="hl-green"><i>P</i><sub>scoped</sub></span> =
+        <span class="frac"><span class="num">TP</span><span class="den"><i>N</i><sub>in_scope</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>R</i><sub>scoped</sub> = <i>R</i><sub>full</sub> =
+        <span class="frac"><span class="num">TP</span><span class="den"><i>N</i><sub>gold</sub></span></span>
+      </span>
+    </div>
+    <div class="param-list">
+      <strong>参数含义与取值来源</strong>：
+      <ul>
+        <li><code>N_in_scope</code>：头实体落在主角名单内的域内预测条数（由范围过滤直接计数获得）；</li>
+        <li><code>N_oos</code>：头实体不在主角名单内的域外预测条数（<code>N_oos = N_pred − N_in_scope</code>）；</li>
+        <li>上述公式沿用第二节的 <code>TP</code> 记法（在第四节宽松匹配下，分子对应替换为各配对局部得分之和 <code>∑p_i</code> 与 <code>∑r_i</code>）。</li>
+      </ul>
+      <div class="muted">性质：因 <code>N_in_scope ≤ N_pred</code>，范围精确率恒 ≥ 全量精确率；又因任何原本能命中标准答案的预测其头实体必然属于主角名单，范围过滤不会误杀有效命中，召回率保持不变。</div>
+    </div>
+
+    <h3>3.2 范围过滤示例</h3>
+    <div class="example-box">
+      <p>某篇文档标准答案仅 1 条：<code>（三室户寺，位于，宇治市）</code> → 本篇主角名单 = <code>{"三室户寺"}</code>。模型输出 3 条预测：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>模型预测三元组</th>
+              <th>范围归属</th>
+              <th>计分判定</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num-cell">1</td>
+              <td><code>（三室户寺，位于，宇治市）</code></td>
+              <td><span class="hl-green">域内</span>（头实体在名单内）</td>
+              <td><span class="hl-green">命中（TP +1）</span></td>
+            </tr>
+            <tr>
+              <td class="num-cell">2</td>
+              <td><code>（三室户寺，别名，明星山）</code></td>
+              <td><span class="hl-green">域内</span>（头实体在名单内）</td>
+              <td><span class="hl-red">域内误抽（FP +1，照常扣 P）</span>——山号错当别名</td>
+            </tr>
+            <tr>
+              <td class="num-cell">3</td>
+              <td><code>（宇治市，位于，京都府）</code></td>
+              <td><span class="hl-amber">域外</span>（配角“宇治市”）</td>
+              <td><span class="hl-amber">域外计数（N_oos = 1）</span>——不计入范围 P 分母</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="score-compare">
+        <div class="score-pill">
+          <div class="hl-navy">全量范围（Full）</div>
+          <div><i>P</i> = 1 / 3 = <strong>33.3%</strong>，<i>R</i> = 1 / 1 = <strong>100%</strong></div>
+          <div class="muted">分母 <i>N</i><sub>pred</sub> = 3，配角事实直接拉低精确率。</div>
+        </div>
+        <div class="score-pill" style="border-color: var(--green-border); background: #f7fef9;">
+          <div class="hl-green">聚焦主角范围（Scoped）</div>
+          <div><i>P</i> = 1 / 2 = <strong>50.0%</strong>，<i>R</i> = 1 / 1 = <strong>100%</strong>（<code>N_oos = 1</code>）</div>
+          <div class="muted">分母 <i>N</i><sub>in_scope</sub> = 2，配角不再误伤，但第 2 条主角错误仍将 P 扣至 50%。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四、维度二：匹配松紧 -->
+  <section id="dim-match">
+    <h2>四、维度二：匹配松紧（严格 vs 宽松）</h2>
+    <p>本维度决定<strong>单条预测三元组与单条标准答案如何判定匹配及计算得分</strong>，包含严格与宽松两种口径。</p>
+
+    <h3>4.1 严格匹配（Strict）</h3>
+    <div class="callout blue">
+      <div class="callout-title">原理与程序实现：零容忍逐字完全一致</div>
+      程序先对每个字段去除首尾空白并将连续空白合并为单个空格，<strong>保留大小写、标点与词序</strong>。仅当头、关系、尾三个字段<strong>均非空且分别完全相等</strong>时记为命中（得 1 分），否则得 0 分。若存在完全相同的重复三元组，程序按原始出现顺序一对一消费，避免同一条标准答案被重复计分。
+    </div>
+    <div class="formula-box">
+      <span class="formula-item">
+        <i>P</i><sub>strict</sub> =
+        <span class="frac"><span class="num">TP</span><span class="den"><i>N</i><sub>eval</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>R</i><sub>strict</sub> =
+        <span class="frac"><span class="num">TP</span><span class="den"><i>N</i><sub>gold</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>F</i><sub>1</sub> =
+        <span class="frac"><span class="num">2 · <i>P</i> · <i>R</i></span><span class="den"><i>P</i> + <i>R</i></span></span>
+      </span>
+    </div>
+    <div class="param-list">
+      <strong>说明</strong>：<code>N_eval</code> 为当前评估范围对应的预测分母——全量模式下取 <code>N_pred</code>，聚焦主角范围模式下取 <code>N_in_scope</code>。
+    </div>
+
+    <h3>4.2 宽松匹配（Lenient）</h3>
+    <div class="callout amber">
+      <div class="callout-title">原理与程序实现：确定性字/词切分 + 三字段重合门槛 + 全局最优一对一配对</div>
+      宽松匹配用于容忍“简称 vs 全称”“轻微修饰差异”等字面偏差，程序采用纯离线确定性计算（不依赖外部中文分词器，不设主观相似度阈值）：
+      <br>1. <strong>统一分词</strong>：字母转小写；<strong>中文汉字按单字切分</strong>（每个汉字算 1 个单位）；<strong>非汉字（英文、数字、符号）</strong>按空白和汉字边界切分为连续词元（如 <code>"JR北海道"</code> → <code>{"jr","北","海","道"}</code>；<code>"《猴子审判》"</code> → <code>{"《","猴","子","审","判","》"}</code>）。
+      <br>2. <strong>逐字段重合与配对门槛</strong>：头对头、关系对关系、尾对尾分别计算重复词计数交集（同一词取两侧出现次数的较小值）。仅当<strong>三个字段的重合词数均 &gt; 0</strong> 时允许配对，任一字段零重合则得 0 分。
+      <br>3. <strong>全局最优一对一配对</strong>：同一文档内调用匈牙利算法选出配对集合 <code>M</code>，使选中各对的逐对 F1 之和最大（避免逐条贪心导致的局部错配）。
+    </div>
+
+    <div class="formula-box">
+      <span class="formula-item">
+        <i>C</i> = <i>C</i><sub>head</sub> + <i>C</i><sub>rel</sub> + <i>C</i><sub>tail</sub>
+      </span>
+      <span class="formula-item">
+        <i>p<sub>i</sub></i> =
+        <span class="frac"><span class="num"><i>C</i></span><span class="den"><i>L</i><sub>pred</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>r<sub>i</sub></i> =
+        <span class="frac"><span class="num"><i>C</i></span><span class="den"><i>L</i><sub>gold</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>f</i><sub>1,<i>i</i></sub> =
+        <span class="frac"><span class="num">2 · <i>p<sub>i</sub></i> · <i>r<sub>i</sub></i></span><span class="den"><i>p<sub>i</sub></i> + <i>r<sub>i</sub></i></span></span>
+      </span>
+    </div>
+    <div class="formula-box">
+      <span class="formula-item">
+        配对目标：max ∑<sub><i>i</i>∈<i>M</i></sub> <i>f</i><sub>1,<i>i</i></sub>
+      </span>
+      <span class="formula-item">
+        <i>P</i><sub>lenient</sub> =
+        <span class="frac"><span class="num">∑<sub><i>i</i>∈<i>M</i></sub> <i>p<sub>i</sub></i></span><span class="den"><i>N</i><sub>eval</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>R</i><sub>lenient</sub> =
+        <span class="frac"><span class="num">∑<sub><i>i</i>∈<i>M</i></sub> <i>r<sub>i</sub></i></span><span class="den"><i>N</i><sub>gold</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>F</i><sub>1</sub> =
+        <span class="frac"><span class="num">2 · <i>P</i> · <i>R</i></span><span class="den"><i>P</i> + <i>R</i></span></span>
+      </span>
+    </div>
+    <div class="param-list">
+      <strong>参数物理含义与取值来源</strong>：
+      <ul>
+        <li><code>C_head, C_rel, C_tail</code>：该对三元组在头、关系、尾三个字段上的重合字/词数，<code>C</code> 为三字段重合总数；</li>
+        <li><code>L_pred, L_gold</code>：该条预测三元组、标准答案三元组在三个字段上的总字/词数；</li>
+        <li><code>p_i, r_i, f_{1,i}</code>：第 <code>i</code> 对配对的局部精确率、局部召回率与局部 F1（范围均为 <code>0~1</code>）；</li>
+        <li><code>M</code>：匈牙利算法选出的最终一对一配对集合；整体汇总时累加各对的 <code>p_i</code> 与 <code>r_i</code> 再除以总数（未配对条目贡献 0 但留在分母中），<strong>不直接平均逐对 <code>f_{1,i}</code></strong>。</li>
+      </ul>
+    </div>
+
+    <h3>4.3 严格 vs 宽松单对计分示例</h3>
+    <div class="example-box">
+      <p>以一对存在轻微字面差异的三元组为例：标准答案 <code>（唐昭宗李晔，曾担任，皇帝）</code> vs 模型预测 <code>（唐昭宗，担任，皇帝）</code>。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>字段</th>
+              <th>标准答案（词数）</th>
+              <th>模型预测（词数）</th>
+              <th>重合字/词</th>
+              <th class="num-cell">重合数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>头实体</td><td>唐昭宗李晔（5）</td><td>唐昭宗（3）</td><td><code>唐、昭、宗</code></td><td class="num-cell">3</td></tr>
+            <tr><td>关系</td><td>曾担任（3）</td><td>担任（2）</td><td><code>担、任</code></td><td class="num-cell">2</td></tr>
+            <tr><td>尾实体</td><td>皇帝（2）</td><td>皇帝（2）</td><td><code>皇、帝</code></td><td class="num-cell">2</td></tr>
+            <tr class="highlight-row"><td><strong>合计</strong></td><td><strong>L<sub>gold</sub> = 10</strong></td><td><strong>L<sub>pred</sub> = 7</strong></td><td>三字段重合数均 &gt; 0，允许配对</td><td class="num-cell"><strong>C = 7</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="score-compare">
+        <div class="score-pill">
+          <div class="hl-navy">严格匹配（Strict）</div>
+          <div>头实体差“李晔”、关系差“曾” → <strong>得分 = 0</strong></div>
+        </div>
+        <div class="score-pill" style="border-color: var(--green-border); background: #f7fef9;">
+          <div class="hl-green">宽松匹配（Lenient）</div>
+          <div><i>p<sub>i</sub></i> = 7 / 7 = <strong>100%</strong>，<i>r<sub>i</sub></i> = 7 / 10 = <strong>70.0%</strong>，<i>f</i><sub>1,<i>i</i></sub> ≈ <strong>82.35%</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 五、两个维度排列组合得到四套规则 -->
+  <section id="four-rules">
+    <h2>五、四套评估规则及各自含义（两个维度排列组合）</h2>
+    <div class="callout blue">
+      <div class="callout-title">2 种评估范围 × 2 种匹配松紧 = 4 套评估规则</div>
+      将前述两个独立维度两两组合，直接得到 4 套互补的评估规则。其中，聚焦主角范围在判断“预测头实体是否属于主角名单”时，与所搭配的匹配口径保持一致：搭配严格匹配时要求头实体<strong>完全相等</strong>；搭配宽松匹配时要求头实体<strong>至少有 1 个字或词重合</strong>（如“唐昭宗”与“唐昭宗李晔”重合“唐、昭、宗”归入域内；“宇治市”与“三室户寺”无重合归入域外）。
+    </div>
+
+    <div class="combo-box">
+      <div class="choice-card">
+        <h4>维度一：评估范围（2 种）</h4>
+        <div class="choice-item"><span class="badge gray">范围 A</span><strong>全量（Full）</strong>：全部预测计入分母</div>
+        <div class="choice-item"><span class="badge green">范围 B</span><strong>聚焦主角范围（Scoped）</strong>：仅域内预测计入分母</div>
+      </div>
+      <div class="combo-times">×</div>
+      <div class="choice-card">
+        <h4>维度二：匹配松紧（2 种）</h4>
+        <div class="choice-item"><span class="badge blue">口径 1</span><strong>严格（Strict）</strong>：三字段非空且完全相等</div>
+        <div class="choice-item"><span class="badge amber">口径 2</span><strong>宽松（Lenient）</strong>：三字段各自有字/词重合计部分分</div>
+      </div>
+    </div>
+
+    <div class="angles-list">
+      <div class="angle-card">
+        <div><span class="badge gray">规则 1</span><strong>全量严格</strong> <code>strict</code></div>
+        <p><span class="hl-blue">代表意义</span>：<strong>最严苛的全局标尺</strong>。所有预测均计分且要求逐字一致，衡量整体严格精确度与命名规范度，与历史老口径完全一致。</p>
+      </div>
+
+      <div class="angle-card">
+        <div><span class="badge gray">规则 2</span><strong>全量宽松</strong> <code>lenient</code></div>
+        <p><span class="hl-blue">代表意义</span>：<strong>全局语义贴合度</strong>。容忍轻微措辞与粒度差异，同时保留全部预测作为分母，严格监控全篇多抽噪声。</p>
+      </div>
+
+      <div class="angle-card featured">
+        <div><span class="badge green">规则 3</span><strong>聚焦主角严格</strong> <code>scoped_strict</code></div>
+        <p><span class="hl-green">代表意义</span>：<strong>核心主角精确度指标</strong>。排除配角标注遗漏的干扰后，真实反映核心主角事实的严格准确度与命名对齐程度。</p>
+      </div>
+
+      <div class="angle-card featured">
+        <div><span class="badge green">规则 4</span><strong>聚焦主角宽松</strong> <code>scoped_lenient</code></div>
+        <p><span class="hl-green">代表意义</span>：<strong>最贴近业务的真实可用度</strong>。既消除配角漏标误伤，又容忍主角名称与关系的轻微字面差异。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 六、严谨性保障与实测参考 -->
+  <section id="results">
+    <h2>六、严谨性保障与 350 篇实测参考</h2>
+
+    <div class="callout green">
+      <div class="callout-title">两项核心严谨性保障</div>
+      <ol>
+        <li><span class="hl-green">召回率不缩水</span>：<code>scoped_strict</code> 与 <code>strict</code> 的召回率 <strong>100% 数学恒等</strong>；<code>scoped_lenient</code> 与 <code>lenient</code> 的全部正权候选边与最大总匹配权（<code>∑f<sub>1,i</sub></code>）数学恒等，常规数据无并列最优解时召回率完全一致。</li>
+        <li><span class="hl-red">绝不纵容多抽</span>：主角身上的多抽 100% 留在域内照常扣 P（350 篇实测关闭去噪删除步骤会使范围严格 F1 暴跌 <strong>-3.20 pt</strong>、范围宽松 F1 暴跌 <strong>-3.59 pt</strong>）；域外乱抽对 R 零贡献且立刻触发全量 P 下跌与 <code>N_oos</code> 飙升。</li>
+      </ol>
+    </div>
+
+    <div class="callout amber">
+      <div class="callout-title">350 篇实测结论与下一步方向</div>
+      当前通用优化版（<code>v3.5</code>）在核心主角范围内的精确率已达 <span class="hl-amber">80.35%（严格）/ 85.09%（宽松）</span>，明显高于召回率（<code>74.73% / 82.46%</code>），域外低级错误从基线的 359 条压降至 122 条（<strong>减少 66%</strong>）。<br>
+      系统去噪防线已基本立住，<strong>下一阶段主瓶颈在召回率，应守住域内去噪防线，重点通过精准补漏（add）拉高 R</strong>。
+    </div>
+
+    <h3>七主题 350 篇实测对照表</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>版本（业务含义 / 内部代号）</th>
+            <th class="num-cell">全量严格 <code>strict</code><br><span class="muted">F1｜P / R</span></th>
+            <th class="num-cell">全量宽松 <code>lenient</code><br><span class="muted">F1｜P / R</span></th>
+            <th class="num-cell">聚焦主角严格 <code>scoped_strict</code><br><span class="muted">F1｜P｜域外 oos</span></th>
+            <th class="num-cell">聚焦主角宽松 <code>scoped_lenient</code><br><span class="muted">F1｜P｜域外 oos</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="baseline-row">
+            <td><strong>优化前基线</strong> <span class="muted">（Baseline）</span></td>
+            <td class="num-cell"><code>0.6069</code><br>0.5793 / 0.6374</td>
+            <td class="num-cell"><code>0.7508</code><br>0.7146 / 0.7910</td>
+            <td class="num-cell"><code>0.6760</code><br>0.7195｜oos <strong>359</strong></td>
+            <td class="num-cell"><code>0.7745</code><br>0.7586｜oos <strong>107</strong></td>
+          </tr>
+          <tr>
+            <td><strong>精简规则版</strong> <span class="muted">（G3 瘦身版）</span></td>
+            <td class="num-cell"><code>0.7407</code><br>0.7342 / 0.7473</td>
+            <td class="num-cell"><code>0.8231</code><br>0.8212 / 0.8250</td>
+            <td class="num-cell"><code>0.7732</code><br>0.8009｜oos 142</td>
+            <td class="num-cell"><code>0.8354</code><br>0.8460｜oos 50</td>
+          </tr>
+          <tr>
+            <td><strong>早期全量规则版</strong> <span class="muted">（G1 原版）</span></td>
+            <td class="num-cell"><code>0.7427</code><br>0.7388 / 0.7467</td>
+            <td class="num-cell"><code>0.8248</code><br>0.8249 / 0.8247</td>
+            <td class="num-cell"><code>0.7721</code><br>0.7992｜oos 128</td>
+            <td class="num-cell"><code>0.8362</code><br>0.8480｜oos 46</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><strong class="hl-green">当前通用优化版</strong> <span class="muted">（v3.5 纯通用）</span></td>
+            <td class="num-cell"><strong class="hl-green">0.7462</strong><br>0.7451 / 0.7473</td>
+            <td class="num-cell"><strong class="hl-green">0.8266</strong><br>0.8286 / 0.8246</td>
+            <td class="num-cell"><strong class="hl-green">0.7744</strong><br><strong>0.8035</strong>｜oos <strong>122</strong></td>
+            <td class="num-cell"><strong class="hl-green">0.8375</strong><br><strong>0.8509</strong>｜oos <strong>44</strong></td>
+          </tr>
+          <tr>
+            <td><strong>叠加主题特化规则版</strong> <span class="muted">（G2 主题特则）</span></td>
+            <td class="num-cell"><strong class="hl-blue">0.7785</strong><br>0.7659 / 0.7915</td>
+            <td class="num-cell"><strong class="hl-blue">0.8531</strong><br>0.8433 / 0.8632</td>
+            <td class="num-cell"><strong class="hl-blue">0.8119</strong><br>0.8333｜oos 140</td>
+            <td class="num-cell"><strong class="hl-blue">0.8666</strong><br>0.8700｜oos 53</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">注：范围严格下 <code>v3.5</code> 相对 Baseline 的 P 绝对涨幅小于全量，是因为 Baseline 原本存在 359 条头实体低级错误（如作品带书名号 131 条、事件抽成叙述小句 101 条），范围过滤将其豁免后直接把 Baseline 的 P 起点抬高了 <strong>+14.02 pt</strong>（57.93% → 71.95%）。</p>
+
+    <details>
+      <summary>点击展开：四角度联合归因诊断表（用于研发快速定位错误类型）</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:38%">诊断指标组合</th>
+              <th>揭示的核心问题与行动方向</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="hl-blue">范围严格 P</span> vs <span class="hl-blue">范围严格 R</span></td>
+              <td>判断主瓶颈在“准”还是“全”：<code>P &gt; R</code> 优先攻补漏（<code>add</code>）；<code>P &lt; R</code> 优先攻去噪与纠错。</td>
+            </tr>
+            <tr>
+              <td><span class="hl-amber">范围严格 oos − 范围宽松 oos</span></td>
+              <td><strong>主角命名错位量</strong>：差值越大，说明越多核心主角的名称写法（书名号、简称、全称）未与标准对齐。</td>
+            </tr>
+            <tr>
+              <td><strong>硬漏抽</strong> = <code>scoped_lenient unmatched_gold</code><br><strong>软漏抽</strong> = <code>scoped_strict FN − scoped_lenient unmatched_gold</code><br><span class="muted">（等价于 scoped_lenient selected_pairs − scoped_strict TP）</span></td>
+              <td>拆分<strong>软漏抽</strong>（已抽到但措辞/粒度有微差，改写规范可拿回）与<strong>硬漏抽</strong>（真缺边，需补抽）。</td>
+            </tr>
+            <tr>
+              <td><strong>硬域内误抽</strong> = <code>scoped_lenient unmatched_pred</code><br>对比 <code>scoped_strict FP</code>（按 <code>pred_id</code> 逐条交叉）</td>
+              <td>拆分<strong>软域内误抽</strong>（关系近义/粒度差）与<strong>硬域内误抽</strong>（挂在核心主角上的真错误或少量主角漏标）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- 七、附录 -->
+  <section id="appendix">
+    <h2>七、附录：技术边界与代码入口（供研发复核）</h2>
+    <details>
+      <summary>点击展开：口径边界、审计机制、源码位置与运行命令</summary>
+      <ul>
+        <li><strong>明细审计与反向校验</strong>：通用入口 <code>evaluate_scoped.py</code> 会将所有域外预测标记为 <code>pred_out_of_scope</code> 写入 CSV 明细表，写出前由 <code>validate_rows</code> 以 <code>1e-12</code> 精度反算全部总分；当某篇文档标准答案为空时，全部预测归入域外。</li>
+        <li><strong>两个评估入口的细微差异</strong>：<code>evaluate_scoped.py</code> 保留重复三元组并输出 JSON 与 CSV；InstructIE 专用入口 <code>evaluate_instructie.py</code> 在送入四角度打分前先按 <code>(head.strip(), relation.strip(), tail.strip())</code> 去重，直接写入 <code>scores.json</code>（含 <code>four_angles</code> 与 <code>topics_four_angles</code>），不单独导出 CSV。</li>
+        <li><strong>极罕见并列最优解说明</strong>：宽松匹配匈牙利算法中，若极少数文档出现多组总 <code>∑f<sub>1,i</sub></code> 完全相等的并列最优解，去掉全零域外列改变矩阵转置方向时可能选出另一组同权匹配；实际文本几乎不触发，且最大总 <code>∑f<sub>1,i</sub></code> 严格不变。</li>
+        <li><strong>核心源码索引</strong>：
+          <ul>
+            <li>引擎与校验：<code>evaluation_common.py</code>（模式定义 <code>L26–L45</code>；范围过滤 <code>L48–L77</code>；打分汇总 <code>L279–L414</code>；CSV 反向校验 <code>L583–L697</code>）</li>
+            <li>字/词切分：<code>lexical_tokens.py</code>（<code>L12–L18</code>）</li>
+            <li>评估入口：<code>evaluate_scoped.py</code>、<code>evaluate_instructie.py</code>、<code>evaluate_strict.py</code>、<code>evaluate_lenient.py</code></li>
+            <li>单元测试：<code>tests/test_lexical_evaluation.py</code>（<code>L359–L454</code>）、<code>tests/test_instructie.py</code>（<code>L269–L277</code>）</li>
+          </ul>
+        </li>
+      </ul>
+      <pre><code># 1. 通用产物一次跑全 4 套规则（生成 eval_four_angles.json 与 match_four_angles.csv）
+python evaluate_scoped.py &lt;result_dir&gt; &lt;gold_source&gt;
+
+# 仅跑聚焦主角范围的两套规则，并导出完整逐词证据列
+python evaluate_scoped.py &lt;result_dir&gt; &lt;gold_source&gt; --metrics scoped --detailed-csv
+
+# 2. InstructIE 运行产物评估（scores.json 默认含四角度与分主题结果；加 --four-angles 终端打印汇总）
+python evaluate_instructie.py --manifest &lt;run_dir&gt;/_run_manifest.json --gold &lt;gold.jsonl&gt; --four-angles</code></pre>
+    </details>
+  </section>
+</main>
+
+</body>
+</html>

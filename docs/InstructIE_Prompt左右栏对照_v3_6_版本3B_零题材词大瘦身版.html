@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InstructIE Prompt 左右栏对照：版本 3A（零题材词纯通用版） → 版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --border:#dce3ee; --text:#1b2434; --muted:#5a677d; --accent:#0f766e; --del-bg:#fef2f2; --del-mark:#fecaca; --del-fg:#991b1b; --add-bg:#ecfdf5; --add-mark:#bbf7d0; --add-fg:#065f46; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  header { background:linear-gradient(135deg,#0f172a 0%,#115e59 100%); color:#fff; padding:20px 28px 18px; }
+  header h1 { margin:0 0 6px; font-size:20px; }
+  header p { margin:0; font-size:13px; color:#ccfbf1; }
+  .summary-pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .sp { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:7px; padding:5px 11px; font-size:12px; color:#f0fdfa; }
+  .nav-bar { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--border); padding:10px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:7px; box-shadow:0 2px 8px rgba(15,23,42,.04); }
+  .nav-btn { border:1px solid var(--border); background:#f8fafc; color:var(--text); padding:5px 11px; border-radius:7px; font-size:12.5px; font-weight:600; cursor:pointer; text-decoration:none; }
+  .nav-btn:hover { background:#f0fdfa; border-color:#5eead4; color:var(--accent); }
+  .nav-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .nav-sep { width:1px; height:20px; background:var(--border); margin:0 4px; }
+  main { max-width:1580px; margin:18px auto 50px; padding:0 20px; }
+  .audit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px; margin-bottom:18px; }
+  .audit-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 18px; }
+  .audit-box h3 { margin:0 0 8px; font-size:14.5px; color:#0f172a; }
+  .audit-box ul { margin:0; padding-left:18px; font-size:12.8px; color:#334155; }
+  .audit-box li { margin-bottom:5px; }
+  .overview-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px 20px; margin-bottom:20px; }
+  .overview-card h2 { margin:0 0 10px; font-size:16px; color:#0f172a; }
+  .ov-table { width:100%; border-collapse:collapse; font-size:12.8px; }
+  .ov-table th,.ov-table td { padding:7px 10px; border:1px solid var(--border); text-align:left; vertical-align:top; }
+  .ov-table th { background:#f1f5f9; white-space:nowrap; }
+  .diff-card { background:var(--card); border:1px solid var(--border); border-radius:10px; margin-bottom:20px; overflow:hidden; box-shadow:0 1px 4px rgba(15,23,42,.03); }
+  .diff-card.hidden { display:none; }
+  .card-head { padding:14px 18px; background:#f8fafc; border-bottom:1px solid var(--border); }
+  .card-title { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .card-title h2 { margin:0; font-size:16px; color:#0f172a; }
+  .card-note { margin-top:6px; font-size:12.8px; color:var(--muted); }
+  .badge { font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; }
+  .badge-chg { background:#ccfbf1; color:#0f766e; }
+  .badge-same { background:#e5e7eb; color:#4b5563; }
+  .len-pill { margin-left:auto; font-size:12px; font-family:Consolas,monospace; color:var(--muted); background:#fff; border:1px solid var(--border); padding:2px 8px; border-radius:6px; }
+  .table-wrap { overflow-x:auto; }
+  .diff-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; }
+  .diff-table th { padding:8px 12px; font-size:12.5px; text-align:left; border-bottom:1px solid var(--border); }
+  .th-old { background:#fff1f2; color:#9f1239; border-right:1px solid var(--border); }
+  .th-new { background:#ecfdf5; color:#065f46; }
+  .diff-table td { padding:5px 10px; border-bottom:1px solid #eef2f7; vertical-align:top; word-break:break-word; white-space:pre-wrap; }
+  .diff-table td.ln { width:40px; text-align:right; color:#94a3b8; font-family:Consolas,monospace; font-size:11.5px; background:#fafbfd; user-select:none; border-right:1px solid #eef2f7; }
+  .diff-table td.code:nth-child(2) { border-right:2px solid var(--border); }
+  .cell-del { background:var(--del-bg); }
+  .cell-add { background:var(--add-bg); }
+  .cell-empty { background:#f8fafc; }
+  .mk-del { background:var(--del-mark); color:var(--del-fg); padding:0 2px; border-radius:3px; text-decoration:line-through; }
+  .mk-add { background:var(--add-mark); color:var(--add-fg); padding:0 2px; border-radius:3px; font-weight:600; }
+  .row-eq.collapsed { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>InstructIE Prompt 左右栏对照：版本 3A（零题材词纯通用版） → 版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</h1>
+  <p>严格单一变量（ΔB = 3B − 3A）：使用与 3A 完全一致的自然零题材词口径，唯一变动是压缩跨阶段重复表述、合并镜像条款，在保留全部语义锚点前提下净减约 1,350 字。</p>
+  <div class="summary-pills">
+    <span class="sp">改动阶段数：5 / 8</span>
+    <span class="sp">反馈 5 阶段字数：11801 → 10484 字（-1317）</span>
+    <span class="sp">相对基准 v1 累计：-1374 字</span>
+    <span class="sp">严格自检：0 晦涩 / 0 越界流程词 / 0 泄露</span>
+  </div>
+</header>
+<nav class="nav-bar">
+  <button class="nav-btn active" onclick="filterCards('changed', this)">仅看改动阶段（5）</button>
+  <button class="nav-btn" onclick="filterCards('all', this)">显示全部 8 阶段</button>
+  <button class="nav-btn" id="btn-diff-only" onclick="toggleEqualRows(this)">仅看差异行</button>
+  <span class="nav-sep"></span>
+  <a class="nav-btn" href="#sec-compare">compare</a><a class="nav-btn" href="#sec-revise_entities">revise_entities</a><a class="nav-btn" href="#sec-add">add</a><a class="nav-btn" href="#sec-replace">replace</a><a class="nav-btn" href="#sec-remove">remove</a>
+</nav>
+<main>
+  <div class="audit-grid">
+    <div class="audit-box"><h3>一、修改依据与单一控制变量</h3><ul><li><strong>黄金阶梯对照</strong>：<code>ΔA = 3A − v1</code> 测纯去题材词影响；<code>ΔB = 3B − 3A</code> 测纯跨阶段去冗余压缩对精度与稳定性的独立影响。</li><li><strong>修复上一稿压缩盲区</strong>：彻底修掉了 <code>正式命名名</code>（→正式事件名）与孤立的 <code>虚拟归属</code>（补全为“把‘X方位’或‘X核心区’挂回‘X’这类无意义归属”），并同步保留 3A 的专门头衔/角色去重护栏，确保压缩不丢理解锚点。</li></ul></div>
+    <div class="audit-box"><h3>二、晦涩词与自然中文自检</h3><ul><li>严格脚本自检：<strong>0 晦涩词/压缩病句</strong> + <strong>规则正文 0 题材词/硬编码关系名</strong> + <strong>0 越界流程词</strong> + <strong>0 泄露</strong>。</li></ul></div>
+    <div class="audit-box"><h3>三、阶段职责与“防塞多余信息”自检</h3><ul><li>相对 3A 净减 ~1,350 字（且 <code>replace</code> 无任何下游 <code>remove</code> 泄漏，<code>add</code> 无任何非新增语境，<code>remove</code> 合并了白名单与删除清单的镜像重复）。</li></ul></div>
+  </div>
+  <section class="overview-card">
+    <h2>各阶段改动与字数总览</h2>
+    <table class="ov-table">
+      <thead><tr><th>阶段</th><th>状态</th><th>版本 3A（零题材词纯通用版）</th><th>版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</th><th>字数变化</th><th>改动说明</th></tr></thead>
+      <tbody><tr><td><strong>entities</strong></td><td><span class="badge badge-same">零改动</span></td><td>255 字</td><td>255 字</td><td>+0 字</td><td>固定基线阶段，零改动。</td></tr><tr><td><strong>extract</strong></td><td><span class="badge badge-same">零改动</span></td><td>407 字</td><td>407 字</td><td>+0 字</td><td>固定基线阶段，零改动。</td></tr><tr><td><strong>reconstruct</strong></td><td><span class="badge badge-same">零改动</span></td><td>715 字</td><td>715 字</td><td>+0 字</td><td>零改动。</td></tr><tr><td><strong>compare</strong></td><td><span class="badge badge-chg">已修改</span></td><td>3803 字</td><td>3413 字</td><td>-390 字</td><td>同 3A 零题材词口径，合并步骤并精炼条文（已修正式事件名与无意义归属说明）。</td></tr><tr><td><strong>revise_entities</strong></td><td><span class="badge badge-chg">已修改</span></td><td>777 字</td><td>688 字</td><td>-89 字</td><td>同 3A 零题材词口径，压成纯实体 5 步短指令。</td></tr><tr><td><strong>add</strong></td><td><span class="badge badge-chg">已修改</span></td><td>2368 字</td><td>2057 字</td><td>-311 字</td><td>同 3A 零题材词口径，收拢跳过清单并精简表述。</td></tr><tr><td><strong>replace</strong></td><td><span class="badge badge-chg">已修改</span></td><td>2193 字</td><td>1903 字</td><td>-290 字</td><td>同 3A 零题材词口径，精简为 3 组核心修订/拆分规则（0 处下游 remove 泄漏）。</td></tr><tr><td><strong>remove</strong></td><td><span class="badge badge-chg">已修改</span></td><td>2660 字</td><td>2423 字</td><td>-237 字</td><td>同 3A 零题材词口径，保留专门头衔去重护栏，合并镜像重复。</td></tr></tbody>
+    </table>
+  </section>
+  
+<section class="diff-card" data-group="unchanged" id="sec-entities">
+  <div class="card-head">
+    <div class="card-title">
+      <h2>1. entities（候选实体）</h2>
+      <span class="badge badge-same">零改动</span>
+      <span class="len-pill">255 → 255 字（+0）</span>
+    </div>
+    <div class="card-note">固定基线阶段，零改动。</div>
+  </div>
+  <div class="table-wrap">
+    <table class="diff-table">
+      <colgroup><col style="width:40px"><col style="width:calc(50% - 40px)"><col style="width:40px"><col style="width:calc(50% - 40px)"></colgroup>
+      <thead>
+        <tr>
+          <th colspan="2" class="th-old">版本 3A（零题材词纯通用版）</th>
+          <th colspan="2" class="th-new">版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</th>
+        </tr>
+      </thead>
+      <tbody><tr class="row-eq"><td class="ln">1</td><td class="code">你是三元组抽取专家，需要根据输入的 schema 规则在原文中抽取符合要求的实体，只输出候选字符串 JSON 数组，无候选返回 []。</td><td class="ln">1</td><td class="code">你是三元组抽取专家，需要根据输入的 schema 规则在原文中抽取符合要求的实体，只输出候选字符串 JSON 数组，无候选返回 []。</td></tr>
+<tr class="row-eq"><td class="ln">2</td><td class="code">结合本主题关系名寻找能担任两端的候选。候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与该关系就应列出。原文明示多层地理归属时分别列出独立单元。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。</td><td class="ln">2</td><td class="code">结合本主题关系名寻找能担任两端的候选。候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与该关系就应列出。原文明示多层地理归属时分别列出独立单元。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="diff-card" data-group="unchanged" id="sec-extract">
+  <div class="card-head">
+    <div class="card-title">
+      <h2>2. extract（基线抽取）</h2>
+      <span class="badge badge-same">零改动</span>
+      <span class="len-pill">407 → 407 字（+0）</span>
+    </div>
+    <div class="card-note">固定基线阶段，零改动。</div>
+  </div>
+  <div class="table-wrap">
+    <table class="diff-table">
+      <colgroup><col style="width:40px"><col style="width:calc(50% - 40px)"><col style="width:40px"><col style="width:calc(50% - 40px)"></colgroup>
+      <thead>
+        <tr>
+          <th colspan="2" class="th-old">版本 3A（零题材词纯通用版）</th>
+          <th colspan="2" class="th-new">版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</th>
+        </tr>
+      </thead>
+      <tbody><tr class="row-eq"><td class="ln">1</td><td class="code">你是三元组抽取专家，需要根据输入的 schema 规则从原文中抽取所有符合关系、主体和客体方向要求的三元组，只输出三元组 JSON 数组，无答案返回 []。</td><td class="ln">1</td><td class="code">你是三元组抽取专家，需要根据输入的 schema 规则从原文中抽取所有符合关系、主体和客体方向要求的三元组，只输出三元组 JSON 数组，无答案返回 []。</td></tr>
+<tr class="row-eq"><td class="ln">2</td><td class="code">从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留原文中的端点、单位和方向，不补常识。若原文明示“北辰国青云市的清风阁”，可按主题允许的位于关系输出 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;} 和 {&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}。专名里含地名不能单独证明发生地点。“又称青木馆和风庭”若给出两个独立别名，应分别配对。范围外事实如内部编号直接忽略。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。</td><td class="ln">2</td><td class="code">从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留原文中的端点、单位和方向，不补常识。若原文明示“北辰国青云市的清风阁”，可按主题允许的位于关系输出 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;} 和 {&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}。专名里含地名不能单独证明发生地点。“又称青木馆和风庭”若给出两个独立别名，应分别配对。范围外事实如内部编号直接忽略。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="diff-card" data-group="unchanged" id="sec-reconstruct">
+  <div class="card-head">
+    <div class="card-title">
+      <h2>3. reconstruct（文本重建）</h2>
+      <span class="badge badge-same">零改动</span>
+      <span class="len-pill">715 → 715 字（+0）</span>
+    </div>
+    <div class="card-note">零改动。</div>
+  </div>
+  <div class="table-wrap">
+    <table class="diff-table">
+      <colgroup><col style="width:40px"><col style="width:calc(50% - 40px)"><col style="width:40px"><col style="width:calc(50% - 40px)"></colgroup>
+      <thead>
+        <tr>
+          <th colspan="2" class="th-old">版本 3A（零题材词纯通用版）</th>
+          <th colspan="2" class="th-new">版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</th>
+        </tr>
+      </thead>
+      <tbody><tr class="row-eq"><td class="ln">1</td><td class="code">你是文本重建专家，需要根据输入的三元组生成一段通顺中文，完整且忠实地覆盖每条三元组的主体、关系、方向和限定词，只输出 {&quot;text&quot;:&quot;重建文本&quot;}。</td><td class="ln">1</td><td class="code">你是文本重建专家，需要根据输入的三元组生成一段通顺中文，完整且忠实地覆盖每条三元组的主体、关系、方向和限定词，只输出 {&quot;text&quot;:&quot;重建文本&quot;}。</td></tr>
+<tr class="row-eq"><td class="ln">2</td><td class="code">按给定三元组重建一段通顺中文。</td><td class="ln">2</td><td class="code">按给定三元组重建一段通顺中文。</td></tr>
+<tr class="row-eq"><td class="ln">3</td><td class="code">执行步骤：</td><td class="ln">3</td><td class="code">执行步骤：</td></tr>
+<tr class="row-eq"><td class="ln">4</td><td class="code">1. 逐条分辨三元组的主体（头实体）是否相同。</td><td class="ln">4</td><td class="code">1. 逐条分辨三元组的主体（头实体）是否相同。</td></tr>
+<tr class="row-eq"><td class="ln">5</td><td class="code">2. 合并相同主体的三元组：以同一主语带出对应的“关系+客体”，按关系语义和方向写成自然中文；不同主体分成不同句子。</td><td class="ln">5</td><td class="code">2. 合并相同主体的三元组：以同一主语带出对应的“关系+客体”，按关系语义和方向写成自然中文；不同主体分成不同句子。</td></tr>
+<tr class="row-eq"><td class="ln">6</td><td class="code">3. 复核每条输入三元组的主体、客体和关系方向是否都已被准确表达，确认没有遗漏、篡改或额外增写。</td><td class="ln">6</td><td class="code">3. 复核每条输入三元组的主体、客体和关系方向是否都已被准确表达，确认没有遗漏、篡改或额外增写。</td></tr>
+<tr class="row-eq"><td class="ln">7</td><td class="code">注意要点：</td><td class="ln">7</td><td class="code">注意要点：</td></tr>
+<tr class="row-eq"><td class="ln">8</td><td class="code">1. 忠实保留三元组中的实体名称、限定词（如“原/现任”）、范围、数量与单位。</td><td class="ln">8</td><td class="code">1. 忠实保留三元组中的实体名称、限定词（如“原/现任”）、范围、数量与单位。</td></tr>
+<tr class="row-eq"><td class="ln">9</td><td class="code">2. 保留原有的模态与选择表达（如“有可能”“或”“其中”“之一”），不要把可能性改写成确定事实。</td><td class="ln">9</td><td class="code">2. 保留原有的模态与选择表达（如“有可能”“或”“其中”“之一”），不要把可能性改写成确定事实。</td></tr>
+<tr class="row-eq"><td class="ln">10</td><td class="code">3. 严格以输入三元组为范围，不补充原文常识或输入中不存在的信息。</td><td class="ln">10</td><td class="code">3. 严格以输入三元组为范围，不补充原文常识或输入中不存在的信息。</td></tr>
+<tr class="row-eq"><td class="ln">11</td><td class="code">4. 只输出 {&quot;text&quot;:&quot;重建文本&quot;}，顶层键仅为 text，值为非空字符串。</td><td class="ln">11</td><td class="code">4. 只输出 {&quot;text&quot;:&quot;重建文本&quot;}，顶层键仅为 text，值为非空字符串。</td></tr>
+<tr class="row-eq"><td class="ln">12</td><td class="code">示例：</td><td class="ln">12</td><td class="code">示例：</td></tr>
+<tr class="row-eq"><td class="ln">13</td><td class="code">- 输入 [{&quot;head&quot;:&quot;林砚秋&quot;,&quot;relation&quot;:&quot;职务&quot;,&quot;tail&quot;:&quot;云州书法协会原副主席&quot;}] → {&quot;text&quot;:&quot;林砚秋是云州书法协会原副主席。&quot;}</td><td class="ln">13</td><td class="code">- 输入 [{&quot;head&quot;:&quot;林砚秋&quot;,&quot;relation&quot;:&quot;职务&quot;,&quot;tail&quot;:&quot;云州书法协会原副主席&quot;}] → {&quot;text&quot;:&quot;林砚秋是云州书法协会原副主席。&quot;}</td></tr>
+<tr class="row-eq"><td class="ln">14</td><td class="code">- 输入 [{&quot;head&quot;:&quot;寒溪热&quot;,&quot;relation&quot;:&quot;可能后果&quot;,&quot;tail&quot;:&quot;感染消化道或呼吸道&quot;}] → {&quot;text&quot;:&quot;寒溪热有可能感染消化道或呼吸道。&quot;}</td><td class="ln">14</td><td class="code">- 输入 [{&quot;head&quot;:&quot;寒溪热&quot;,&quot;relation&quot;:&quot;可能后果&quot;,&quot;tail&quot;:&quot;感染消化道或呼吸道&quot;}] → {&quot;text&quot;:&quot;寒溪热有可能感染消化道或呼吸道。&quot;}</td></tr>
+<tr class="row-eq"><td class="ln">15</td><td class="code">- 输入 [{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生日期&quot;,&quot;tail&quot;:&quot;1998年&quot;},{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;}] → {&quot;text&quot;:&quot;周衡出生于1998年，出生地点是青云市。&quot;}</td><td class="ln">15</td><td class="code">- 输入 [{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生日期&quot;,&quot;tail&quot;:&quot;1998年&quot;},{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;}] → {&quot;text&quot;:&quot;周衡出生于1998年，出生地点是青云市。&quot;}</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="diff-card" data-group="changed" id="sec-compare">
+  <div class="card-head">
+    <div class="card-title">
+      <h2>4. compare（对比诊断）</h2>
+      <span class="badge badge-chg">已修改</span>
+      <span class="len-pill">3803 → 3413 字（-390）</span>
+    </div>
+    <div class="card-note">同 3A 零题材词口径，合并步骤并精炼条文（已修正式事件名与无意义归属说明）。</div>
+  </div>
+  <div class="table-wrap">
+    <table class="diff-table">
+      <colgroup><col style="width:40px"><col style="width:calc(50% - 40px)"><col style="width:40px"><col style="width:calc(50% - 40px)"></colgroup>
+      <thead>
+        <tr>
+          <th colspan="2" class="th-old">版本 3A（零题材词纯通用版）</th>
+          <th colspan="2" class="th-new">版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</th>
+        </tr>
+      </thead>
+      <tbody><tr class="row-eq"><td class="ln">1</td><td class="code">你是信息抽取质量检查专家，需要对照原文、重建文本和编号基线，找出漏抽、错误配对、重建错误和范围外信息，只输出这四类差异的 JSON。</td><td class="ln">1</td><td class="code">你是信息抽取质量检查专家，需要对照原文、重建文本和编号基线，找出漏抽、错误配对、重建错误和范围外信息，只输出这四类差异的 JSON。</td></tr>
+<tr class="row-chg"><td class="ln">2</td><td class="code cell-del">对照原文、重建文本与编号基线<mark class="mk-del">三元组</mark>逐项审计，输出漏抽、错误配对、重建错误和范围外四类差异。</td><td class="ln">2</td><td class="code cell-add">对照原文、重建文本与编号基线逐项审计，输出漏抽、错误配对、重建错误和范围外四类差异。</td></tr>
+<tr class="row-eq"><td class="ln">3</td><td class="code">执行步骤：</td><td class="ln">3</td><td class="code">执行步骤：</td></tr>
+<tr class="row-chg"><td class="ln">4</td><td class="code cell-del">1. 建<mark class="mk-del">立原文</mark>事实清单：<mark class="mk-del">对</mark>基线<mark class="mk-del">中出现</mark>的主体、能作主体的客体、多层链条的中间层级，以及原文<mark class="mk-del">中</mark>其他明确具名的并列或次要实体，找出与它们有关、有原文直接依据的规则内事实（<mark class="mk-del">当编号</mark>基线为空<mark class="mk-del">、</mark>重建为空<mark class="mk-del">文本</mark>时，跳过步骤 2～4，直接扫<mark class="mk-del">描</mark>原文找漏抽和范围外）。</td><td class="ln">4</td><td class="code cell-add">1. 建事实清单：<mark class="mk-add">扫描</mark>基线<mark class="mk-add">里</mark>的主体、能作主体的客体、多层链条的中间层级，以及原文其他明确具名的并列或次要实体，找出与它们有关、有原文直接依据的规则内事实（基线为空<mark class="mk-add">且</mark>重建为空时，跳过步骤 2～4，直接扫原文找漏抽和范围外）。</td></tr>
+<tr class="row-chg"><td class="ln">5</td><td class="code cell-del">2. 按主体<mark class="mk-del">抽</mark>出重建文本<mark class="mk-del">中的</mark>对应<mark class="mk-del">句子，对照原文事实清单</mark>，标出<mark class="mk-del">重建文本</mark>未覆盖或<mark class="mk-del">表达有偏差</mark>的<mark class="mk-del">内容</mark>。</td><td class="ln">5</td><td class="code cell-add">2. <mark class="mk-add">对照重建文本：</mark>按主体<mark class="mk-add">找</mark>出重建文本对应<mark class="mk-add">内容</mark>，标出未覆盖或<mark class="mk-add">改歪原文</mark>的<mark class="mk-add">事实</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">6</td><td class="code cell-del">3. <mark class="mk-del">逐条</mark>核对编号基线：检查<mark class="mk-del">每条的 relation</mark>、<mark class="mk-del">head</mark>、<mark class="mk-del">tail </mark>是否有原文直接依据，<mark class="mk-del">关系、方向、称谓和粒度是否正确。</mark>有<mark class="mk-del">问题时</mark>记入“错误配对”，<mark class="mk-del">填</mark>写 baseline_index 并逐字复制 triple。</td><td class="ln">6</td><td class="code cell-add">3. 核对编号基线：<mark class="mk-add">逐条</mark>检查<mark class="mk-add">关系</mark>、<mark class="mk-add">主体</mark>、<mark class="mk-add">客体、方向与粒度</mark>是否有原文直接依据，有<mark class="mk-add">误的</mark>记入“错误配对”，写<mark class="mk-add">明</mark> baseline_index 并逐字复制 triple。</td></tr>
+<tr class="row-chg"><td class="ln">7</td><td class="code cell-del">4. 核对重建覆盖：<mark class="mk-del">结合步骤 2 标出的差异，若</mark>基线<mark class="mk-del">配对本身</mark>正确<mark class="mk-del">，</mark>但重建<mark class="mk-del">文本</mark>遗漏、增写或改歪<mark class="mk-del">了含义</mark>，仅记入“重建错误”（不记“漏抽”），<mark class="mk-del">填</mark>写 baseline_index 并逐字复制 triple。</td><td class="ln">7</td><td class="code cell-add">4. 核对重建覆盖：基线正确但重建遗漏、增写或改歪<mark class="mk-add">的</mark>，仅记入“重建错误”（不记“漏抽”），写<mark class="mk-add">明</mark> baseline_index 并逐字复制 triple。</td></tr>
+<tr class="row-chg"><td class="ln">8</td><td class="code cell-del">5. <mark class="mk-del">查</mark>找<mark class="mk-del">真实</mark>漏抽：<mark class="mk-del">结合步骤 2 与原文事实清单，按主题规则逐条关系找出</mark>未被正确基线覆盖<mark class="mk-del">、</mark>有原文直接依据的事实<mark class="mk-del">，</mark>记入“漏抽”。</td><td class="ln">8</td><td class="code cell-add">5. 找<mark class="mk-add">出</mark>漏抽<mark class="mk-add">与范围外</mark>：未被正确基线覆盖<mark class="mk-add">且</mark>有原文直接依据的<mark class="mk-add">规则内</mark>事实记入“漏抽”<mark class="mk-add">；本主题规则下无对应关系的信息简短记入“范围外”</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">9</td><td class="code cell-del">6. <mark class="mk-del">归类范围外</mark>：<mark class="mk-del">原文中在本主题规则下没有</mark>对<mark class="mk-del">应关系的信息（如内部代码、评价、无关背景），简短记入“范围外”</mark>。</td><td class="ln">9</td><td class="code cell-add">6. <mark class="mk-add">去重输出</mark>：<mark class="mk-add">漏抽按 (head, relation, tail) 去重；错误配</mark>对<mark class="mk-add">与重建错误按 baseline_index 去重</mark>。</td></tr>
+<tr class="row-del"><td class="ln">10</td><td class="code cell-del">7. 去重后输出：漏抽按 (head, relation, tail) 去重；错误配对与重建错误按 baseline_index 去重。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-eq"><td class="ln">11</td><td class="code">注意要点：</td><td class="ln">10</td><td class="code">注意要点：</td></tr>
+<tr class="row-chg"><td class="ln">12</td><td class="code cell-del">1. 主体与<mark class="mk-del">事件头</mark>：</td><td class="ln">11</td><td class="code cell-add">1. 主体与<mark class="mk-add">命名</mark>：</td></tr>
+<tr class="row-chg"><td class="ln">13</td><td class="code cell-del">- 事件<mark class="mk-del">头</mark>选正式<mark class="mk-del">命名</mark>事件（去掉前置或后置动作词，下文有正式名时对齐）或原文<mark class="mk-del">已有的</mark>简短<mark class="mk-del">事件</mark>名词<mark class="mk-del">（如成立、终止、结束）</mark>；“X成立/终止/结束”类事件只取<mark class="mk-del">其他</mark>外部相关方，事件主角 X 不再另作该事件的参与方。</td><td class="ln">12</td><td class="code cell-add">- 事件<mark class="mk-add">主体</mark>选正式事件<mark class="mk-add">名</mark>（去掉前置或后置动作词，下文有正式名时对齐）或原文简短名词；“X成立/终止/结束”类事件只取外部相关方，事件主角 X 不再另作该事件的参与方。<mark class="mk-add">整句叙述、动宾短语、个人经历和附属小环节记“错误配对”（有具名参与方的归并到主事件，其余建议整删）。</mark></td></tr>
+<tr class="row-chg"><td class="ln">14</td><td class="code cell-del">- <mark class="mk-del">整句叙述、动宾短语、个人经历和附属小环节记“错误配对”：</mark>有明确<mark class="mk-del">具</mark>名<mark class="mk-del">参与方</mark>的<mark class="mk-del">建议归并到主事件并沿用原文全</mark>称<mark class="mk-del">，其余</mark>建议整删。</td><td class="ln">13</td><td class="code cell-add">- <mark class="mk-add">实体须</mark>有明确<mark class="mk-add">专</mark>名<mark class="mk-add">指代：全文没有明确专名指代</mark>的<mark class="mk-add">泛指</mark>称<mark class="mk-add">谓或代词跳过（有明确专名指代时对齐该专名；自带类别或层级后缀的上位名称保留）；基线已有的无指代泛称</mark>建议整删。</td></tr>
+<tr class="row-chg"><td class="ln">15</td><td class="code cell-del">- 实体<mark class="mk-del">须有明确专</mark>名<mark class="mk-del">指代：全</mark>文<mark class="mk-del">没有明确专名指代的泛指</mark>称<mark class="mk-del">谓</mark>或<mark class="mk-del">代词跳过（有明确专名指代时消解对齐到该专名；自带类别或层级</mark>后缀<mark class="mk-del">的上位</mark>名<mark class="mk-del">称保留</mark>）<mark class="mk-del">；基线已有的无指代泛称记“错误配对”建议整删</mark>。</td><td class="ln">14</td><td class="code cell-add">- 实体名<mark class="mk-add">沿用原</mark>文<mark class="mk-add">正式完整</mark>称<mark class="mk-add">呼，不自加括号</mark>或<mark class="mk-add">版本</mark>后缀<mark class="mk-add">；行为、荣誉与属性归原文实际主体（“因X又称为B”属别</mark>名<mark class="mk-add">B由来，归于 B</mark>）。</td></tr>
+<tr class="row-chg"><td class="ln">16</td><td class="code cell-del"><mark class="mk-del">-</mark> <mark class="mk-del">实体</mark>名<mark class="mk-del">沿用原文正式完整称呼并保持原样（仅代词或明确简称对齐原文全称，不自加括号或版本后缀）。</mark></td><td class="ln">15</td><td class="code cell-add"><mark class="mk-add">2.</mark> <mark class="mk-add">层级与连续地</mark>名<mark class="mk-add">：</mark></td></tr>
+<tr class="row-chg"><td class="ln">17</td><td class="code cell-del"><mark class="mk-del">2. 地点</mark>与层级链<mark class="mk-del">：</mark></td><td class="ln">16</td><td class="code cell-add"><mark class="mk-add">- 主题规则含层级隶属或位置包含关系时，按相邻两级核对；已拆开的逐级链（含连续地址中的道路</mark>与<mark class="mk-add">区域</mark>层级<mark class="mk-add">）合法并保持原样；同级等价表述（如“A构成B”）与古今范围对应（如“大约为现今X”）归入范围外。以下三类记差异： 合写的多层地名未拆（地址去附加编号留道路或主体地名，泛指中心区域留所属正式地名）； 中间断</mark>链<mark class="mk-add">、跳级直连，或分句同连下级 B 与上级 C 且 B 属 C（补 B→C 并删 A→C，不同时期或自然区域各自保留）； 已有逐级链覆盖的多余跨级关系 A→C。</mark></td></tr>
+<tr class="row-chg"><td class="ln">18</td><td class="code cell-del">- <mark class="mk-del">当</mark>主题规则<mark class="mk-del">的关系名</mark>含<mark class="mk-del">层级隶属或</mark>位置包含关系时，<mark class="mk-del">按相邻两级核对；已拆开的逐级链（含</mark>连续地<mark class="mk-del">址中</mark>的<mark class="mk-del">道路与社区层级）</mark>完<mark class="mk-del">全合法，保持原样</mark>；仅<mark class="mk-del">真实上下级归属适用包含</mark>，<mark class="mk-del">同级等价</mark>表述<mark class="mk-del">（如“A构成B”）与古今范围对应（如“大约为现今X”）归入范围外</mark>。</td><td class="ln">17</td><td class="code cell-add">- 主题规则<mark class="mk-add">不</mark>含位置包含关系时，<mark class="mk-add">保持每段</mark>连续<mark class="mk-add">复合</mark>地<mark class="mk-add">名整体（保留原文简称与正式自然地理后缀）：基线拆碎</mark>的<mark class="mk-add">记“错误配对”改回</mark>完<mark class="mk-add">整地名并删碎片</mark>；仅<mark class="mk-add">在顿号、并列词或起止区间处分开独立地点</mark>，<mark class="mk-add">去掉泛指自然环境词，交界</mark>表述<mark class="mk-add">保整体</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">19</td><td class="code cell-del">- <mark class="mk-del">以下三</mark>类<mark class="mk-del">记差异：</mark></td><td class="ln">18</td><td class="code cell-add">- <mark class="mk-add">内部包含地名去掉泛指方位后缀（正式政区名除外）；把“X方位”或“X核心区”挂回“X”这</mark>类<mark class="mk-add">无意义归属建议直删。</mark></td></tr>
+<tr class="row-chg"><td class="ln">20</td><td class="code cell-del"><mark class="mk-del">  </mark> <mark class="mk-del">合写在一起的多层地名未拆（地址去掉附加编号留道路或主体地名，泛指中心区域留所属正式地名）；</mark></td><td class="ln">19</td><td class="code cell-add"><mark class="mk-add">3.</mark> <mark class="mk-add">有效依据与四类排除：</mark></td></tr>
+<tr class="row-chg"><td class="ln">21</td><td class="code cell-del"><mark class="mk-del">  </mark> <mark class="mk-del">中间断链</mark>、<mark class="mk-del">跳级直连，或同主体在分句同时</mark>连向<mark class="mk-del">下级 B 与</mark>上<mark class="mk-del">级 C 且</mark>原文表<mark class="mk-del">明 B 属 C（补 B</mark>→<mark class="mk-del">C 并删 A→C，不同历史时期或自然区域各自保留</mark>）<mark class="mk-del">；</mark></td><td class="ln">20</td><td class="code cell-add"><mark class="mk-add">-</mark> <mark class="mk-add">官方类型标签仅供参考，以关系实际语义与原文直接依据为准；同义</mark>、<mark class="mk-add">反向、被动表述有效（下辖/包含/由…组成/管辖→隶属且并列子项逐个</mark>连向<mark class="mk-add">整体；起讫连接→经过关系；启动、发布、</mark>上<mark class="mk-add">线、实施、创立或生效动作→对应时间；</mark>原文<mark class="mk-add">明确提及的参与方、代</mark>表<mark class="mk-add">机构与核心个体</mark>→<mark class="mk-add">对应参与关系</mark>）<mark class="mk-add">。</mark></td></tr>
+<tr class="row-chg"><td class="ln">22</td><td class="code cell-del"><mark class="mk-del">  </mark> <mark class="mk-del">已有逐级链覆盖</mark>的<mark class="mk-del">多余跨级</mark>关系<mark class="mk-del"> A→C</mark>。</td><td class="ln">21</td><td class="code cell-add"><mark class="mk-add">-</mark> <mark class="mk-add">同一事实只选最具体</mark>的<mark class="mk-add">一条</mark>关系<mark class="mk-add">（规则同时含更细专门关系与较宽关系时选专门关系）；规则没有更细关系时，仅语义同类的客观属性、度量或归属可放进较宽上位关系，抽象特征、与主体含义不同的专门称谓或无关地点归入范围外</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">23</td><td class="code cell-del">- <mark class="mk-del">当主题规则的</mark>关系名不<mark class="mk-del">含位置包含关系时，保持连续多层地名整体：</mark></td><td class="ln">22</td><td class="code cell-add">- <mark class="mk-add">对称</mark>关系<mark class="mk-add">按主语或首现顺序单向核对，以原文明示的直接称谓为准，侧面数量叙述归入范围外；专名或定语直接标示发生地、或修饰主体、创作者与出品方国别表来源地时支持抽取，其余一般名称中的地</mark>名不<mark class="mk-add">外推。</mark></td></tr>
+<tr class="row-chg"><td class="ln">24</td><td class="code cell-del"><mark class="mk-del">   </mark>基线<mark class="mk-del">把同一连续地</mark>名<mark class="mk-del">拆碎的，记“错误配对”改回原文完整连续地</mark>名<mark class="mk-del">（</mark>保留<mark class="mk-del">原文简称与正式</mark>自然<mark class="mk-del">地理后缀</mark>）<mark class="mk-del">并删余下碎片；</mark></td><td class="ln">23</td><td class="code cell-add"><mark class="mk-add">- 以下四类归入范围外，</mark>基线<mark class="mk-add">已有项建议直删： 还没发生、临时或已失效的状态（规划中、在建、待定、已解除等；历史曾用</mark>名<mark class="mk-add">或旧称别</mark>名保留<mark class="mk-add">）； 主观评价、非数值状态描述与通用类别词； 外部位置参照与周边地形（距离、相对方位、不构成包含关系的外部道路或周边地理参照、沿岸、上下游、边缘、两地之间、泛指区域与</mark>自然<mark class="mk-add">环境词</mark>）<mark class="mk-add">； 不属于本主体的内容（临时露面或顺带提及、局部阶段分段、不同衍生或改编版本的时间与载体各自归属对应版本、局部部件、已有细分类时的通俗统称、历史政权名充当现代国籍或现代组织）。</mark></td></tr>
+<tr class="row-chg"><td class="ln">25</td><td class="code cell-del"><mark class="mk-del">  </mark> <mark class="mk-del">仅在顿号</mark>、<mark class="mk-del">并列词或起止区</mark>间<mark class="mk-del">处分开独立地点，去掉泛指的自然环境词，交界表述保整体。</mark></td><td class="ln">24</td><td class="code cell-add"><mark class="mk-add">4.</mark> <mark class="mk-add">格式</mark>、<mark class="mk-add">别名、因果与时</mark>间<mark class="mk-add">：</mark></td></tr>
+<tr class="row-chg"><td class="ln">26</td><td class="code cell-del">- 内部<mark class="mk-del">包含</mark>地<mark class="mk-del">名去掉泛指方位后缀（正式政区名除外，如“在该国东部”消解代词后留国名）；把“X方位”或“X核心区”挂回“X”这类无意义归属建议直删</mark>。</td><td class="ln">25</td><td class="code cell-add">- <mark class="mk-add">头衔保留国别、机构或“原/现任”等限定词（人名仅留姓名）及自带的类别或层级后缀；去掉最外层成对书名号或引号（保</mark>内部<mark class="mk-add">标点）、附加衔级和末尾括号</mark>地<mark class="mk-add">域注</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">27</td><td class="code cell-del"><mark class="mk-del">3.</mark> <mark class="mk-del">有效依据与边界：</mark></td><td class="ln">26</td><td class="code cell-add"><mark class="mk-add">-</mark> <mark class="mk-add">度量只留纯数值加单位，去掉概数词、括号年份和量词后多余名词；整体度量仅取明确写出长度、宽度、高度或面积等维度的整体数值。</mark></td></tr>
+<tr class="row-chg"><td class="ln">28</td><td class="code cell-del">- <mark class="mk-del">官方类型标签仅供参考，以关系实际语义与</mark>原文直<mark class="mk-del">接依据为准；同义、反向、被动表述有效（下辖、包含、由…组成、管辖→隶属且并列子项逐个连向整体；起讫连接→经过关系；启动、发布、上线、实施、创立或生效动作→对应时间；原文明确提及的参与方、代表机构与核心个体→对应参与关系）</mark>。</td><td class="ln">27</td><td class="code cell-add">- <mark class="mk-add">保留括号中的外文正式</mark>原<mark class="mk-add">名作别名；自己指自己的别名（如全称和简称互作别名）、括号里重复说明的简称或非正式俗名、后</mark>文<mark class="mk-add">截断省称建议</mark>直<mark class="mk-add">删</mark>。</td></tr>
+<tr class="row-del"><td class="ln">29</td><td class="code cell-del">- 同一事实只选最具体、最贴切的一条关系：规则同时含更细专门关系和较宽关系时优先选专门关系（如已标更具体的专门角色就跳过宽泛角色；规则没有更细关系时保留合法较宽关系）；规则没有更细关系时，仅语义同类的客观属性、度量或归属可放进较宽上位关系，抽象特征、与主体含义不同的专门称谓或无关地点归入范围外。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">30</td><td class="code cell-del">- 对称关系按主语或首现顺序单向核对，以原文明示的直接称谓为准，侧面数量叙述归入范围外。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">31</td><td class="code cell-del">- 专名或定语直接标示事件发生地、或修饰主体、创作者与出品方国别表来源地/产地时支持抽取；其余一般名称中的地名保持原样，不外推。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">32</td><td class="code cell-del">- 仅抽取已确立、归属明确的事实；以下四类归入范围外，基线已有项记“错误配对”建议直删：</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">33</td><td class="code cell-del">  ① 还没发生、临时或已失效的状态（规划中、在建、待定、已解除等；历史曾用名或旧称别名保留）；</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">34</td><td class="code cell-del">  ② 主观评价、非数值状态描述与通用类别词；</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">35</td><td class="code cell-del">  ③ 外部位置参照与周边地形（距离、相对方位、不构成包含关系的外部道路或周边地理参照、沿岸或上下游、边缘、两地之间、泛指区域与自然环境词）；</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">36</td><td class="code cell-del">  ④ 不属于本主体的内容（临时露面或顺带提及、局部阶段分段、不同衍生或改编版本的时间与载体各自归属对应版本、局部部件、已有具体细分类时的通俗统称、历史政权名充当现代国籍或现代组织）。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">37</td><td class="code cell-del">4. 端点、别名、度量与时间：</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">38</td><td class="code cell-del">- 行为、荣誉与属性归原文实际主体（“因X又称为B”属别名B由来，归于 B）；头衔保留国别、机构或“原/现任”等限定词（人名仅留姓名本身）以及自带的类别或层级后缀。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">39</td><td class="code cell-del">- 去掉最外层成对书名号或引号（保内部标点）、附加衔级和末尾括号地域注；度量只留纯数值加单位，去掉概数词（约/大约/左右/可达）、括号年份和量词后多余名词，整体度量仅取明确写出长度、宽度、高度或面积等维度的整体数值。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">40</td><td class="code cell-del">- 括号中的外文正式原名可作别名保留；自己指自己的别名（如全称和简称互作别名）、括号里重复说明的简称或非正式俗名、后文截断省称建议直删。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-eq"><td class="ln">41</td><td class="code">- 因果关系须原文明示因果（仅表先后、结果叙述、目的意图、数量句及间接推动/促进归入范围外）；创建时间须有明确的建造或创立动词。</td><td class="ln">28</td><td class="code">- 因果关系须原文明示因果（仅表先后、结果叙述、目的意图、数量句及间接推动/促进归入范围外）；创建时间须有明确的建造或创立动词。</td></tr>
+<tr class="row-chg"><td class="ln">42</td><td class="code cell-del">- 时间取<mark class="mk-del">原文</mark>明确日期或完整时间区间（区间保<mark class="mk-del">持</mark>整体并去掉“期间”），同句并列两种历法时只留标准公历并去掉前缀，仅拼接同句连续日期；纯相对事件时间与伴随精确日期的时代定语归入范围外。</td><td class="ln">29</td><td class="code cell-add">- 时间取明确日期或完整时间区间（区间保整体并去掉“期间”），同句并列两种历法时只留标准公历并去掉前缀，仅拼接同句连续日期；纯相对事件时间与伴随精确日期的时代定语归入范围外。</td></tr>
+<tr class="row-eq"><td class="ln">43</td><td class="code">5. 输出协议：只返回 {&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}（无差异填 []），baseline_index 从 0 开始，triple 仅含三键：</td><td class="ln">30</td><td class="code">5. 输出协议：只返回 {&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}（无差异填 []），baseline_index 从 0 开始，triple 仅含三键：</td></tr>
+<tr class="row-eq"><td class="ln">44</td><td class="code">- 漏抽：{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;规则内关系名&quot;,&quot;tail&quot;:&quot;&quot;,&quot;evidence&quot;:&quot;&quot;}</td><td class="ln">31</td><td class="code">- 漏抽：{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;规则内关系名&quot;,&quot;tail&quot;:&quot;&quot;,&quot;evidence&quot;:&quot;&quot;}</td></tr>
+<tr class="row-eq"><td class="ln">45</td><td class="code">- 错误配对：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;issue&quot;:&quot;&quot;,&quot;evidence&quot;:&quot;&quot;,&quot;suggestion&quot;:&quot;&quot;}</td><td class="ln">32</td><td class="code">- 错误配对：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;issue&quot;:&quot;&quot;,&quot;evidence&quot;:&quot;&quot;,&quot;suggestion&quot;:&quot;&quot;}</td></tr>
+<tr class="row-eq"><td class="ln">46</td><td class="code">- 重建错误：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;note&quot;:&quot;&quot;}；范围外：[&quot;简短说明&quot;]。</td><td class="ln">33</td><td class="code">- 重建错误：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;note&quot;:&quot;&quot;}；范围外：[&quot;简短说明&quot;]。</td></tr>
+<tr class="row-eq"><td class="ln">47</td><td class="code">示例 1（因果误判）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”基线第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。</td><td class="ln">34</td><td class="code">示例 1（因果误判）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”基线第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。</td></tr>
+<tr class="row-eq"><td class="ln">48</td><td class="code">输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;issue&quot;:&quot;原文“随后”“趁机”仅表示先后与时机，未明示因果，且头实体为叙述小句&quot;,&quot;evidence&quot;:&quot;随后被玄武联盟趁机吞并&quot;,&quot;suggestion&quot;:&quot;删除该导致关系&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}</td><td class="ln">35</td><td class="code">输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;issue&quot;:&quot;原文“随后”“趁机”仅表示先后与时机，未明示因果，且头实体为叙述小句&quot;,&quot;evidence&quot;:&quot;随后被玄武联盟趁机吞并&quot;,&quot;suggestion&quot;:&quot;删除该导致关系&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}</td></tr>
+<tr class="row-eq"><td class="ln">49</td><td class="code">示例 2（空基线补漏）：原文“2018年9月，星海研究院在青云市召开云岭峰会。”编号基线为 []，重建为 &quot;&quot;。</td><td class="ln">36</td><td class="code">示例 2（空基线补漏）：原文“2018年9月，星海研究院在青云市召开云岭峰会。”编号基线为 []，重建为 &quot;&quot;。</td></tr>
+<tr class="row-eq"><td class="ln">50</td><td class="code">输出：{&quot;漏抽&quot;:[{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;2018年9月&quot;,&quot;evidence&quot;:&quot;2018年9月……召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;evidence&quot;:&quot;在青云市召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;星海研究院&quot;,&quot;evidence&quot;:&quot;星海研究院……召开云岭峰会&quot;}],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}</td><td class="ln">37</td><td class="code">输出：{&quot;漏抽&quot;:[{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;2018年9月&quot;,&quot;evidence&quot;:&quot;2018年9月……召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;发生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;evidence&quot;:&quot;在青云市召开云岭峰会&quot;},{&quot;head&quot;:&quot;云岭峰会&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;星海研究院&quot;,&quot;evidence&quot;:&quot;星海研究院……召开云岭峰会&quot;}],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}</td></tr>
+<tr class="row-eq"><td class="ln">51</td><td class="code">示例 3（合法逐级包含链，规则含位置包含关系）：原文“清风阁位于北辰国松石省青云市。”编号基线为 0: 清风阁—位于—青云市，1: 青云市—位于—松石省，2: 松石省—位于—北辰国；重建覆盖了三层归属。</td><td class="ln">38</td><td class="code">示例 3（合法逐级包含链，规则含位置包含关系）：原文“清风阁位于北辰国松石省青云市。”编号基线为 0: 清风阁—位于—青云市，1: 青云市—位于—松石省，2: 松石省—位于—北辰国；重建覆盖了三层归属。</td></tr>
+<tr class="row-eq"><td class="ln">52</td><td class="code">输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}</td><td class="ln">39</td><td class="code">输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="diff-card" data-group="changed" id="sec-revise_entities">
+  <div class="card-head">
+    <div class="card-title">
+      <h2>5. revise_entities（候选复核）</h2>
+      <span class="badge badge-chg">已修改</span>
+      <span class="len-pill">777 → 688 字（-89）</span>
+    </div>
+    <div class="card-note">同 3A 零题材词口径，压成纯实体 5 步短指令。</div>
+  </div>
+  <div class="table-wrap">
+    <table class="diff-table">
+      <colgroup><col style="width:40px"><col style="width:calc(50% - 40px)"><col style="width:40px"><col style="width:calc(50% - 40px)"></colgroup>
+      <thead>
+        <tr>
+          <th colspan="2" class="th-old">版本 3A（零题材词纯通用版）</th>
+          <th colspan="2" class="th-new">版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</th>
+        </tr>
+      </thead>
+      <tbody><tr class="row-eq"><td class="ln">1</td><td class="code">你是实体候选复核专家，需要结合原文、初抽候选、当前三元组和对比差异，补全遗漏并纠正误认的候选，只输出一层字符串 JSON 数组，无候选返回 []。</td><td class="ln">1</td><td class="code">你是实体候选复核专家，需要结合原文、初抽候选、当前三元组和对比差异，补全遗漏并纠正误认的候选，只输出一层字符串 JSON 数组，无候选返回 []。</td></tr>
+<tr class="row-eq"><td class="ln">2</td><td class="code">结合原文、初抽候选、基线三元组和差异诊断，复核并输出完整的候选实体数组。</td><td class="ln">2</td><td class="code">结合原文、初抽候选、基线三元组和差异诊断，复核并输出完整的候选实体数组。</td></tr>
+<tr class="row-eq"><td class="ln">3</td><td class="code">执行步骤：</td><td class="ln">3</td><td class="code">执行步骤：</td></tr>
+<tr class="row-eq"><td class="ln">4</td><td class="code">1. 保留能参与本主题关系的实体与原文值（保留自带类别或层级后缀的上位名称），删掉整句叙述、全文没有明确专名指代的泛指称谓或代词、主观评价、拼接项及自造括号版本名。</td><td class="ln">4</td><td class="code">1. 保留能参与本主题关系的实体与原文值（保留自带类别或层级后缀的上位名称），删掉整句叙述、全文没有明确专名指代的泛指称谓或代词、主观评价、拼接项及自造括号版本名。</td></tr>
+<tr class="row-chg"><td class="ln">5</td><td class="code cell-del">2. 对照原文与“差异”，补全遗漏实体、多层链条的中间层级，以及从合写地名拆开的独立<mark class="mk-del">主体和客</mark>体。</td><td class="ln">5</td><td class="code cell-add">2. 对照原文与“差异”，补全遗漏实体、多层链条的中间层级，以及从合写地名拆开的独立<mark class="mk-add">实</mark>体。</td></tr>
+<tr class="row-chg"><td class="ln">6</td><td class="code cell-del">3. 规范名称：<mark class="mk-del">实体名</mark>沿用原文正式完整称呼（有明确专名指代的代词或简称对齐全称）；头衔保留国别、机构或“原/现任”等限定词（人名仅留姓名<mark class="mk-del">本身</mark>）；去掉最外层书名号或引号（保内部标点）、附加衔级、地址附加编号、末尾括号地域注<mark class="mk-del">，以及</mark>度量概数词、括号年份<mark class="mk-del">和</mark>量词后多余名词；时间区间保<mark class="mk-del">持</mark>整体并去掉“期间”。</td><td class="ln">6</td><td class="code cell-add">3. 规范名称：沿用原文正式完整称呼（有明确专名指代的代词或简称对齐全称）；头衔保留国别、机构或“原/现任”等限定词（人名仅留姓名）；去掉最外层书名号或引号（保内部标点）、附加衔级、地址附加编号、末尾括号地域注<mark class="mk-add">、</mark>度量概数词、括号年份<mark class="mk-add">及</mark>量词后多余名词；时间区间保整体并去掉“期间”。</td></tr>
+<tr class="row-chg"><td class="ln">7</td><td class="code cell-del">4. 核对地<mark class="mk-del">点</mark>与事件<mark class="mk-del">头</mark>：</td><td class="ln">7</td><td class="code cell-add">4. 核对地<mark class="mk-add">名</mark>与事件<mark class="mk-add">名</mark>：</td></tr>
+<tr class="row-chg"><td class="ln">8</td><td class="code cell-del">- <mark class="mk-del">当主题</mark>规则<mark class="mk-del">的关系名</mark>含层级隶属或位置包含关系时<mark class="mk-del">：</mark>按逐级拆出独立地名（<mark class="mk-del">地址</mark>去附加编号留道路或主体地名，泛指中心区域留所属正式地名），删掉合写整串、方位后缀、外部<mark class="mk-del">位置</mark>参照、泛指区域词和周边地形（交界表述保整体）。</td><td class="ln">8</td><td class="code cell-add">- 规则含层级隶属或位置包含关系时<mark class="mk-add">，</mark>按逐级拆出独立地名（去附加编号留道路或主体地名，泛指中心区域留所属正式地名），删掉合写整串、方位后缀、外部参照、泛指区域词和周边地形（交界表述保整体）。</td></tr>
+<tr class="row-chg"><td class="ln">9</td><td class="code cell-del">- <mark class="mk-del">当主题</mark>规则<mark class="mk-del">的关系名</mark>不含位置包含关系时<mark class="mk-del">：</mark>保持每段完整连续地名整体（保留原文简称与正式自然地理后缀）<mark class="mk-del">；</mark>仅在顿号、并列词或起止区间处分开独立地点，去掉泛指<mark class="mk-del">的</mark>自然环境词。</td><td class="ln">9</td><td class="code cell-add">- 规则不含位置包含关系时<mark class="mk-add">，</mark>保持每段完整连续地名整体（保留原文简称与正式自然地理后缀）<mark class="mk-add">，</mark>仅在顿号、并列词或起止区间处分开独立地点，去掉泛指自然环境词。</td></tr>
+<tr class="row-chg"><td class="ln">10</td><td class="code cell-del">- 事件<mark class="mk-del">头：</mark>只留正式<mark class="mk-del">命名</mark>事件（去<mark class="mk-del">掉</mark>前置或后置动作词）或<mark class="mk-del">原文</mark>简短事件名词，删掉动宾短语、附属小环节与自造简称。</td><td class="ln">10</td><td class="code cell-add">- 事件<mark class="mk-add">名</mark>只留正式事件<mark class="mk-add">名</mark>（去前置或后置动作词）或简短事件名词，删掉动宾短语、附属小环节与自造简称。</td></tr>
+<tr class="row-chg"><td class="ln">11</td><td class="code cell-del">5. 去重后输出<mark class="mk-del">完整</mark>候选<mark class="mk-del">数组</mark>。</td><td class="ln">11</td><td class="code cell-add">5. 去重后输出<mark class="mk-add">一层非空字符串 JSON 数组（如 [&quot;清风阁&quot;,&quot;青云市&quot;,&quot;北辰国&quot;]）；官方</mark>候选<mark class="mk-add">类型仅供参考，无候选返回 []</mark>。</td></tr>
+<tr class="row-del"><td class="ln">12</td><td class="code cell-del">注意要点：</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">13</td><td class="code cell-del">1. 官方候选类型仅供参考，以本主题关系的实际语义为准。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">14</td><td class="code cell-del">2. 只输出一层非空字符串 JSON 数组（如 [&quot;清风阁&quot;,&quot;青云市&quot;,&quot;北辰国&quot;]），每项仅为纯实体名或原文值字符串；无候选返回 []。</td><td class="ln"></td><td class="code cell-empty"></td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="diff-card" data-group="changed" id="sec-add">
+  <div class="card-head">
+    <div class="card-title">
+      <h2>6. add（补漏新增）</h2>
+      <span class="badge badge-chg">已修改</span>
+      <span class="len-pill">2368 → 2057 字（-311）</span>
+    </div>
+    <div class="card-note">同 3A 零题材词口径，收拢跳过清单并精简表述。</div>
+  </div>
+  <div class="table-wrap">
+    <table class="diff-table">
+      <colgroup><col style="width:40px"><col style="width:calc(50% - 40px)"><col style="width:40px"><col style="width:calc(50% - 40px)"></colgroup>
+      <thead>
+        <tr>
+          <th colspan="2" class="th-old">版本 3A（零题材词纯通用版）</th>
+          <th colspan="2" class="th-new">版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</th>
+        </tr>
+      </thead>
+      <tbody><tr class="row-eq"><td class="ln">1</td><td class="code">你是三元组补漏专家，需要根据原文、对比差异和 schema 规则，补全当前集合尚未覆盖、且有原文直接依据的新三元组，只输出 {&quot;add&quot;:[...]}。</td><td class="ln">1</td><td class="code">你是三元组补漏专家，需要根据原文、对比差异和 schema 规则，补全当前集合尚未覆盖、且有原文直接依据的新三元组，只输出 {&quot;add&quot;:[...]}。</td></tr>
+<tr class="row-chg"><td class="ln">2</td><td class="code cell-del">补充原文直接支持、当前编号三元组尚未覆盖的<mark class="mk-del">独立</mark>事实。</td><td class="ln">2</td><td class="code cell-add">补充原文直接支持、当前编号三元组尚未覆盖的<mark class="mk-add">新</mark>事实。</td></tr>
+<tr class="row-eq"><td class="ln">3</td><td class="code">执行步骤：</td><td class="ln">3</td><td class="code">执行步骤：</td></tr>
+<tr class="row-chg"><td class="ln">4</td><td class="code cell-del">1. <mark class="mk-del">优</mark>先核验“差异.漏抽”中的<mark class="mk-del">每条</mark>候选，<mark class="mk-del">凡</mark>有原文直接依据<mark class="mk-del">、</mark>当前<mark class="mk-del">集合尚未覆盖</mark>的事实<mark class="mk-del">，</mark>按 schema 规则补入。</td><td class="ln">4</td><td class="code cell-add">1. 先核验“差异.漏抽”中的候选，<mark class="mk-add">把</mark>有原文直接依据<mark class="mk-add">且</mark>当前<mark class="mk-add">缺失</mark>的事实按 schema 规则补入。</td></tr>
+<tr class="row-chg"><td class="ln">5</td><td class="code cell-del">2. <mark class="mk-del">逐一</mark>扫描当前集合<mark class="mk-del">中</mark>的主体、能作主体的客体、多层链条<mark class="mk-del">里</mark>的中间层级，以及原文<mark class="mk-del">中</mark>其他明确具名的并列或次要实体，<mark class="mk-del">按 schema 规则在原文中</mark>补全直接支持的明确事实；边缘推断留白跳过（当前<mark class="mk-del">编号三元组</mark>为空时<mark class="mk-del">，</mark>直接<mark class="mk-del">按本主题关系</mark>逐句扫<mark class="mk-del">描</mark>原文补全）。</td><td class="ln">5</td><td class="code cell-add">2. <mark class="mk-add">再</mark>扫描当前集合的主体、能作主体的客体、多层链条的中间层级，以及原文其他明确具名的并列或次要实体，补全直接支持的明确事实；边缘推断留白跳过（当前<mark class="mk-add">集合</mark>为空时直接逐句扫原文补全）。</td></tr>
+<tr class="row-chg"><td class="ln">6</td><td class="code cell-del">3. 核对新<mark class="mk-del">补</mark>三元组：关系名严格在规则内，主体、客体、方向<mark class="mk-del">与</mark>原文<mark class="mk-del">直接依据一致，</mark>且<mark class="mk-del">未</mark>与当前集合重复。</td><td class="ln">6</td><td class="code cell-add">3. 核对<mark class="mk-add">每条</mark>新三元组：关系名严格在规则内，主体、客体、方向<mark class="mk-add">符合</mark>原文且<mark class="mk-add">不</mark>与当前集合重复<mark class="mk-add">，输出 {&quot;add&quot;:[...]}（无则 {&quot;add&quot;:[]}）</mark>。</td></tr>
+<tr class="row-del"><td class="ln">7</td><td class="code cell-del">4. 按字段规范整理后输出 {&quot;add&quot;:[...]}；没有可补条目时返回 {&quot;add&quot;:[]}。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-eq"><td class="ln">8</td><td class="code">注意要点：</td><td class="ln">7</td><td class="code">注意要点：</td></tr>
+<tr class="row-eq"><td class="ln">9</td><td class="code">1. 有效依据与选关系：</td><td class="ln">8</td><td class="code">1. 有效依据与选关系：</td></tr>
+<tr class="row-chg"><td class="ln">10</td><td class="code cell-del">- 候选池仅供参考，可直接补原文中其他<mark class="mk-del">有</mark>依据<mark class="mk-del">的实体</mark>。</td><td class="ln">9</td><td class="code cell-add">- 候选池仅供参考，可直接补原文中其他<mark class="mk-add">具名实体；官方类型标签仅供参考，以实际语义与原文直接</mark>依据<mark class="mk-add">为准</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">11</td><td class="code cell-del">- <mark class="mk-del">官方类型标签仅供参考，以实际语义与原文依据为准；</mark>同义、反向、被动表述有效（下辖<mark class="mk-del">、</mark>包含<mark class="mk-del">、</mark>由…组成<mark class="mk-del">、</mark>管辖→隶属且并列子项逐个连向整体；起讫连接→经过关系；启动、发布、上线、实施、创立或生效动作→对应时间；原文明确提及的参与方、代表机构与核心个体→对应参与关系）。</td><td class="ln">10</td><td class="code cell-add">- 同义、反向、被动表述有效（下辖<mark class="mk-add">/</mark>包含<mark class="mk-add">/</mark>由…组成<mark class="mk-add">/</mark>管辖→隶属且并列子项逐个连向整体；起讫连接→经过关系；启动、发布、上线、实施、创立或生效动作→对应时间；原文明确提及的参与方、代表机构与核心个体→对应参与关系）。</td></tr>
+<tr class="row-chg"><td class="ln">12</td><td class="code cell-del">- 同一事实只选最具体<mark class="mk-del">、最贴切</mark>的一条关系<mark class="mk-del">：</mark>规则<mark class="mk-del">同时</mark>含更细专门<mark class="mk-del">关系和较宽</mark>关系时优先选专门关系<mark class="mk-del">（如已有更具体的专门角色，不重复补宽泛角色</mark>）；<mark class="mk-del">规则</mark>没有更细关系时，仅语义同类的客观属性、度量或归属可补入较宽上位关系，抽象特征、与主体含义不同的专门称谓或无关地点跳过。</td><td class="ln">11</td><td class="code cell-add">- 同一事实只选最具体的一条关系<mark class="mk-add">（</mark>规则含更细专门关系时优先选专门关系）；没有更细关系时，仅语义同类的客观属性、度量或归属可补入较宽上位关系，抽象特征、与主体含义不同的专门称谓或无关地点跳过。</td></tr>
+<tr class="row-chg"><td class="ln">13</td><td class="code cell-del">- 专名或定语直接标示<mark class="mk-del">事件</mark>发生地、或修饰主体、创作者与出品方国别表来源地<mark class="mk-del">/产地</mark>时支持补入；其余一般名称中的地名<mark class="mk-del">保持原样，</mark>不外推。</td><td class="ln">12</td><td class="code cell-add">- 专名或定语直接标示发生地、或修饰主体、创作者与出品方国别表来源地时支持补入；其余一般名称中的地名不外推。</td></tr>
+<tr class="row-chg"><td class="ln">14</td><td class="code cell-del">2. <mark class="mk-del">事件头</mark>与层级链：</td><td class="ln">13</td><td class="code cell-add">2. <mark class="mk-add">命名</mark>与层级链：</td></tr>
+<tr class="row-chg"><td class="ln">15</td><td class="code cell-del">- 事件<mark class="mk-del">头</mark>选正式<mark class="mk-del">命名</mark>事件（去<mark class="mk-del">掉</mark>前置或后置动作词）或原文简短<mark class="mk-del">事件</mark>名词，“X成立/终止/结束”只取<mark class="mk-del">其他</mark>外部相关方（事件主角 X 不再另作该事件的参与方）；实体名沿用原文正式完整称呼（有明确专名指代的代词或简称对齐<mark class="mk-del">原文</mark>全称）。</td><td class="ln">14</td><td class="code cell-add">- 事件<mark class="mk-add">主体</mark>选正式事件<mark class="mk-add">名</mark>（去前置或后置动作词）或原文简短名词，“X成立/终止/结束”只取外部相关方（事件主角 X 不再另作该事件的参与方）；实体名沿用原文正式完整称呼（有明确专名指代的代词或简称对齐全称）。</td></tr>
+<tr class="row-chg"><td class="ln">16</td><td class="code cell-del">- <mark class="mk-del">当主题</mark>规则<mark class="mk-del">的关系名</mark>含层级隶属或位置包含关系时，按相邻两级补齐断链、并列子项<mark class="mk-del">归属</mark>、地址道路层<mark class="mk-del">，以</mark>及分句<mark class="mk-del">同连 B 与 C 时的</mark>衔接关系 B→C（不同<mark class="mk-del">历史</mark>时期或自然区域各自保留）；<mark class="mk-del">只补真实相邻包含关系，</mark>跳过合写整串、跨级关系、把“X方位”或“X核心区”挂回“X”这类无意义归属、同级等价表述<mark class="mk-del">（如“A构成B”）</mark>与古今范围对应<mark class="mk-del">（如“大约为现今X”）</mark>。</td><td class="ln">15</td><td class="code cell-add">- 规则含层级隶属或位置包含关系时，按相邻两级补齐断链、并列子项、地址道路层及分句衔接关系 B→C（不同时期或自然区域各自保留）；跳过合写整串、跨级关系、把“X方位”或“X核心区”挂回“X”这类无意义归属、同级等价表述与古今范围对应。</td></tr>
+<tr class="row-chg"><td class="ln">17</td><td class="code cell-del">- <mark class="mk-del">当主题</mark>规则<mark class="mk-del">的关系名</mark>不含位置包含关系时，保持单段完整连续地名整体（保留<mark class="mk-del">原文</mark>简称与正式自然地理后缀，起止区间拆两端，交界<mark class="mk-del">表述</mark>保整体），去掉泛指<mark class="mk-del">的</mark>自然环境词。</td><td class="ln">16</td><td class="code cell-add">- 规则不含位置包含关系时，保持单段完整连续地名整体（保留简称与正式自然地理后缀，起止区间拆两端，交界保整体），去掉泛指自然环境词。</td></tr>
+<tr class="row-chg"><td class="ln">18</td><td class="code cell-del">3. 以下五类跳过<mark class="mk-del">，</mark>不补<mark class="mk-del">入</mark>：</td><td class="ln">17</td><td class="code cell-add">3. 以下五类跳过不补：</td></tr>
+<tr class="row-chg"><td class="ln">19</td><td class="code cell-del">- 还没发生、临时或已失效的状态<mark class="mk-del">（规划中</mark>、<mark class="mk-del">在建、待定、已解除等）</mark>。</td><td class="ln">18</td><td class="code cell-add">- 还没发生、临时或已失效的状态<mark class="mk-add">；主观评价</mark>、<mark class="mk-add">非数值状态描述与通用类别词</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">20</td><td class="code cell-del">- <mark class="mk-del">主观评价</mark>、<mark class="mk-del">非数值状态描述</mark>与<mark class="mk-del">通用类别</mark>词。</td><td class="ln">19</td><td class="code cell-add">- <mark class="mk-add">外部位置参照</mark>、<mark class="mk-add">周边地形</mark>与<mark class="mk-add">泛指方位后缀（距离、相对方位、不构成包含关系的外部道路或周边地理参照、沿岸、上下游、边缘、两地之间、泛指区域与自然环境</mark>词<mark class="mk-add">）</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">21</td><td class="code cell-del">- <mark class="mk-del">外</mark>部<mark class="mk-del">位置参照</mark>、<mark class="mk-del">周边地形</mark>与泛指<mark class="mk-del">方位后缀（距离</mark>、<mark class="mk-del">相对方位</mark>、<mark class="mk-del">不构成包含关系的外部道路</mark>或<mark class="mk-del">周边地理参照、沿岸或上下游、边缘、两地之间、泛指区域与自然环境词</mark>）。</td><td class="ln">20</td><td class="code cell-add">- <mark class="mk-add">不属于本主体的内容（临时露面或顺带提及、局</mark>部<mark class="mk-add">阶段分段</mark>、<mark class="mk-add">不同衍生或改编版本的时间</mark>与<mark class="mk-add">载体各自归属对应版本、局部部件、全文没有明确专名指代的</mark>泛指<mark class="mk-add">称谓或代词</mark>、<mark class="mk-add">已有细分类时的通俗统称</mark>、<mark class="mk-add">历史政权名充当现代国籍</mark>或<mark class="mk-add">现代组织</mark>）。</td></tr>
+<tr class="row-chg"><td class="ln">22</td><td class="code cell-del">- <mark class="mk-del">不属于本主体</mark>的<mark class="mk-del">内容（临时露面</mark>或<mark class="mk-del">顺带提及</mark>、<mark class="mk-del">局部阶段分段、不同衍生或改编版本的时间与载体各自归属对应版本、局部部件、全</mark>文<mark class="mk-del">没有明确专名指代的泛指</mark>称<mark class="mk-del">谓或代词、已有具体细分类时的通俗统称、历史政权名充当现代国籍或现代组织</mark>）。</td><td class="ln">21</td><td class="code cell-add">- <mark class="mk-add">无效别名（自己指自己</mark>的<mark class="mk-add">别名、括号里重复说明的简称</mark>或<mark class="mk-add">非正式俗名</mark>、<mark class="mk-add">后</mark>文<mark class="mk-add">截断省</mark>称）。</td></tr>
+<tr class="row-chg"><td class="ln">23</td><td class="code cell-del">- 无<mark class="mk-del">效别名</mark>（<mark class="mk-del">自己指自己的别名如全</mark>称<mark class="mk-del">和简称互作别名、括号里重复说明的简称或非正式俗名、后文截断省称</mark>）。</td><td class="ln">22</td><td class="code cell-add">- 无<mark class="mk-add">明示因果的先后/结果叙述/目的意图/数量句/间接推动；无建造创立动词的创建时间；纯相对事件时间与伴随精确日期的时代定语；侧面数量叙述推断的对称关系</mark>（<mark class="mk-add">对</mark>称<mark class="mk-add">关系只按首现顺序补单向一条</mark>）。</td></tr>
+<tr class="row-chg"><td class="ln">24</td><td class="code cell-del">4. <mark class="mk-del">因果、时间与</mark>格式：</td><td class="ln">23</td><td class="code cell-add">4. 格式<mark class="mk-add">与协议</mark>：</td></tr>
+<tr class="row-chg"><td class="ln">25</td><td class="code cell-del">- <mark class="mk-del">因果关系须</mark>原<mark class="mk-del">文明示因果</mark>（仅<mark class="mk-del">表先</mark>后<mark class="mk-del">、结果叙述、目的意图、数量句及间接推动/促进跳过</mark>）<mark class="mk-del">；创建时间须有明确的建造或创立动词</mark>。</td><td class="ln">24</td><td class="code cell-add">- <mark class="mk-add">行为、荣誉与属性归实际主体；头衔留国别、机构或“</mark>原<mark class="mk-add">/现任”等限定词</mark>（<mark class="mk-add">人名</mark>仅<mark class="mk-add">留姓名）及自带的类别或层级</mark>后<mark class="mk-add">缀；去最外层书名号或引号（保内部标点</mark>）<mark class="mk-add">和末尾括号地域注</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">26</td><td class="code cell-del">- <mark class="mk-del">时间</mark>取<mark class="mk-del">原文</mark>明确<mark class="mk-del">日期</mark>或<mark class="mk-del">完整</mark>时间区间<mark class="mk-del">（区间</mark>保<mark class="mk-del">持</mark>整体并去<mark class="mk-del">掉</mark>“期间”<mark class="mk-del">）</mark>，同句并列两种历法<mark class="mk-del">时只</mark>留标准公历并去<mark class="mk-del">掉</mark>前缀，仅拼接同句连续日期<mark class="mk-del">；纯相对事件时间与伴随精确日期的时代定语跳过</mark>。</td><td class="ln">25</td><td class="code cell-add">- <mark class="mk-add">度量留纯数值加单位（去概数词和多余名词，整体度量仅</mark>取明确<mark class="mk-add">写出长度、宽度、高度</mark>或<mark class="mk-add">面积等维度的数值）；</mark>时间区间保整体并去“期间”，同句并列两种历法留标准公历并去前缀，仅拼接同句连续日期。</td></tr>
+<tr class="row-chg"><td class="ln">27</td><td class="code cell-del">- <mark class="mk-del">对称</mark>关系<mark class="mk-del">按主语或首现顺序只补单向一条，以</mark>原文<mark class="mk-del">明示的直接称谓为准</mark>，<mark class="mk-del">侧面数量叙述跳过</mark>。</td><td class="ln">26</td><td class="code cell-add">- <mark class="mk-add">输出 {&quot;add&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则</mark>关系<mark class="mk-add">名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;reason&quot;:&quot;</mark>原文<mark class="mk-add">依据&quot;}]}</mark>，<mark class="mk-add">四字段均须非空</mark>。</td></tr>
+<tr class="row-del"><td class="ln">28</td><td class="code cell-del">- 行为、荣誉与属性归原文实际主体（“因X又称为B”属别名B由来，归于 B）；头衔保留国别、机构或“原/现任”等限定词（人名仅留姓名本身）及自带的类别或层级后缀；去掉最外层书名号或引号（保内部标点）和末尾括号地域注。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">29</td><td class="code cell-del">- 度量只留纯数值加单位（去掉概数词和量词后多余名词），整体度量仅取明确写出长度、宽度、高度或面积等维度的整体数值。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">30</td><td class="code cell-del">5. 输出协议：{&quot;add&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;reason&quot;:&quot;原文依据&quot;}]}，四字段均须非空。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-eq"><td class="ln">31</td><td class="code">示例 1（嵌套地名拆分，规则含位置包含关系，当前列表为空）：原文“清风阁位于北辰国松石省青云市。”</td><td class="ln">27</td><td class="code">示例 1（嵌套地名拆分，规则含位置包含关系，当前列表为空）：原文“清风阁位于北辰国松石省青云市。”</td></tr>
+<tr class="row-eq"><td class="ln">32</td><td class="code">输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;reason&quot;:&quot;清风阁位于……青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;松石省&quot;,&quot;reason&quot;:&quot;松石省青云市&quot;},{&quot;head&quot;:&quot;松石省&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;,&quot;reason&quot;:&quot;北辰国松石省&quot;}]}</td><td class="ln">28</td><td class="code">输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;,&quot;reason&quot;:&quot;清风阁位于……青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;松石省&quot;,&quot;reason&quot;:&quot;松石省青云市&quot;},{&quot;head&quot;:&quot;松石省&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;,&quot;reason&quot;:&quot;北辰国松石省&quot;}]}</td></tr>
+<tr class="row-eq"><td class="ln">33</td><td class="code">示例 2（命名事件头，规则含参与者与时间）：原文“1482年，统帅沈毅在白河战役中阵亡。”当前列表为空。</td><td class="ln">29</td><td class="code">示例 2（命名事件头，规则含参与者与时间）：原文“1482年，统帅沈毅在白河战役中阵亡。”当前列表为空。</td></tr>
+<tr class="row-eq"><td class="ln">34</td><td class="code">输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;沈毅&quot;,&quot;reason&quot;:&quot;统帅沈毅在白河战役中阵亡&quot;},{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;1482年&quot;,&quot;reason&quot;:&quot;1482年……白河战役&quot;}]}</td><td class="ln">30</td><td class="code">输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;参与者&quot;,&quot;tail&quot;:&quot;沈毅&quot;,&quot;reason&quot;:&quot;统帅沈毅在白河战役中阵亡&quot;},{&quot;head&quot;:&quot;白河战役&quot;,&quot;relation&quot;:&quot;发生时间&quot;,&quot;tail&quot;:&quot;1482年&quot;,&quot;reason&quot;:&quot;1482年……白河战役&quot;}]}</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="diff-card" data-group="changed" id="sec-replace">
+  <div class="card-head">
+    <div class="card-title">
+      <h2>7. replace（单条纠偏/拆分）</h2>
+      <span class="badge badge-chg">已修改</span>
+      <span class="len-pill">2193 → 1903 字（-290）</span>
+    </div>
+    <div class="card-note">同 3A 零题材词口径，精简为 3 组核心修订/拆分规则（0 处下游 remove 泄漏）。</div>
+  </div>
+  <div class="table-wrap">
+    <table class="diff-table">
+      <colgroup><col style="width:40px"><col style="width:calc(50% - 40px)"><col style="width:40px"><col style="width:calc(50% - 40px)"></colgroup>
+      <thead>
+        <tr>
+          <th colspan="2" class="th-old">版本 3A（零题材词纯通用版）</th>
+          <th colspan="2" class="th-new">版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</th>
+        </tr>
+      </thead>
+      <tbody><tr class="row-chg"><td class="ln">1</td><td class="code cell-del">你是三元组修订专家，需要根据原文、对比差异和 schema 规则，<mark class="mk-del">对</mark>当前集合中存在错误的单条三元组<mark class="mk-del">进行改写或拆分</mark>，只输出 {&quot;replace&quot;:[...]}。</td><td class="ln">1</td><td class="code cell-add">你是三元组修订专家，需要根据原文、对比差异和 schema 规则，<mark class="mk-add">修正或拆分</mark>当前集合中存在错误的单条三元组，只输出 {&quot;replace&quot;:[...]}。</td></tr>
+<tr class="row-chg"><td class="ln">2</td><td class="code cell-del">修正当前编号三元组中端点、关系<mark class="mk-del">名</mark>、方向、粒度或合写地名有误的条目。</td><td class="ln">2</td><td class="code cell-add">修正当前编号三元组中端点、关系、方向、粒度或合写地名有误的条目。</td></tr>
+<tr class="row-eq"><td class="ln">3</td><td class="code">执行步骤：</td><td class="ln">3</td><td class="code">执行步骤：</td></tr>
+<tr class="row-chg"><td class="ln">4</td><td class="code cell-del">1. <mark class="mk-del">结合</mark>“差异.错误配对”<mark class="mk-del">和</mark>“已执行修改记录”，在“当前编号三元组”中按内容<mark class="mk-del">逐条</mark>定位待修正项（<mark class="mk-del">差异里的 baseline_index 仅指向基线，实际 </mark>index 必须取自本步当前编号<mark class="mk-del">三元组</mark>）。</td><td class="ln">4</td><td class="code cell-add">1. <mark class="mk-add">对照</mark>“差异.错误配对”<mark class="mk-add">与</mark>“已执行修改记录”，在“当前编号三元组”中按内容定位待修正项（index 必须取自本步当前编号<mark class="mk-add">，非 baseline_index</mark>）。</td></tr>
+<tr class="row-chg"><td class="ln">5</td><td class="code cell-del">2. <mark class="mk-del">核对原文与本主题</mark> <mark class="mk-del">schema：确认该条确实存在错配、方向反转、称谓或格式未规范、事件头过粗或合写多层地名未拆等问题</mark>；已正确的条目或需要整条删除的条目直接跳过。</td><td class="ln">5</td><td class="code cell-add">2. <mark class="mk-add">只改写或拆分确有错误的条目（每个</mark> <mark class="mk-add">index 仅操作一次）</mark>；已正确的条目<mark class="mk-add">，</mark>或<mark class="mk-add">纯属无依据、外部参照、不属于本主体、误抽因果、无效别名等</mark>需要整条删除的条目<mark class="mk-add">，</mark>直接跳过<mark class="mk-add">不做处理</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">6</td><td class="code cell-del">3. 为每条待修正项构造<mark class="mk-del">改写或拆分后的 new_triples（</mark>至少 1 条非空<mark class="mk-del">），检查</mark> <mark class="mk-del">relation </mark>严格在规则内且<mark class="mk-del">每条均</mark>有原文直接依据。</td><td class="ln">6</td><td class="code cell-add">3. 为每条待修正项构造至少 1 条非空 <mark class="mk-add">new_triples（关系</mark>严格在规则内且有原文直接依据<mark class="mk-add">），输出 {&quot;replace&quot;:[...]}（无则 {&quot;replace&quot;:[]}）</mark>。</td></tr>
+<tr class="row-del"><td class="ln">7</td><td class="code cell-del">4. 输出 {&quot;replace&quot;:[...]}；无需修改时返回 {&quot;replace&quot;:[]}。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-eq"><td class="ln">8</td><td class="code">注意要点：</td><td class="ln">7</td><td class="code">注意要点：</td></tr>
+<tr class="row-chg"><td class="ln">9</td><td class="code cell-del">1. <mark class="mk-del">分工</mark>与<mark class="mk-del">克制</mark>：</td><td class="ln">8</td><td class="code cell-add">1. <mark class="mk-add">命名</mark>与<mark class="mk-add">主体归属</mark>：</td></tr>
+<tr class="row-chg"><td class="ln">10</td><td class="code cell-del">- 本<mark class="mk-del">步只改写</mark>或<mark class="mk-del">拆分单条已</mark>有<mark class="mk-del">条目（每个 index 仅操作一次</mark>）<mark class="mk-del">，只修确有错误的条目</mark>。</td><td class="ln">9</td><td class="code cell-add">- <mark class="mk-add">实体名沿用原文正式完整称呼（有明确专名指代的代词或简称对齐全称，不自加括号或版</mark>本<mark class="mk-add">后缀）；事件名规范为正式事件名（去前置</mark>或<mark class="mk-add">后置动作词，下文</mark>有<mark class="mk-add">正式名时对齐</mark>）。</td></tr>
+<tr class="row-chg"><td class="ln">11</td><td class="code cell-del">- <mark class="mk-del">无依据、外部位置</mark>参<mark class="mk-del">照、不属于本</mark>主<mark class="mk-del">体的内容、非数值状态描述、误抽因果及无效别名（如自己指自己的别名）</mark>直接跳过，<mark class="mk-del">本步不做处理</mark>。</td><td class="ln">10</td><td class="code cell-add">- <mark class="mk-add">附属小环节或叙述句中，仅把明确具名的</mark>参<mark class="mk-add">与方归并到</mark>主<mark class="mk-add">事件，其余</mark>直接跳过<mark class="mk-add">；无明确专名指代的泛称若下文给出专名则替换为该专名</mark>，<mark class="mk-add">否则直接跳过；行为、荣誉与属性保持归属原文实际主体</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">12</td><td class="code cell-del"><mark class="mk-del">-</mark> <mark class="mk-del">实体</mark>名<mark class="mk-del">沿用原文正式完整称呼并保持原样（有明确专名指代的代词或简称对齐原文全称，不自加括号或版本后缀）。</mark></td><td class="ln">11</td><td class="code cell-add"><mark class="mk-add">2.</mark> <mark class="mk-add">地</mark>名<mark class="mk-add">拆合与层级链：</mark></td></tr>
+<tr class="row-chg"><td class="ln">13</td><td class="code cell-del"><mark class="mk-del">2.</mark> <mark class="mk-del">事件头与</mark>主体<mark class="mk-del">：</mark></td><td class="ln">12</td><td class="code cell-add"><mark class="mk-add">-</mark> <mark class="mk-add">规则含层级隶属或位置包含关系时：把合写的多层地名拆为相邻逐级关系（地址去附加编号留道路或</mark>主体<mark class="mk-add">地名，泛指中心区域留所属正式地名），或把跳级及分句跨级关系 A→C 改为衔接关系 B→C（不同时期或自然区域各自保留）；已拆开的连续地址或层级逐级链完全合法，保持原样。</mark></td></tr>
+<tr class="row-chg"><td class="ln">14</td><td class="code cell-del">- <mark class="mk-del">事件头</mark>规<mark class="mk-del">范为</mark>正式<mark class="mk-del">命名事件（</mark>去掉<mark class="mk-del">前置或后置动作</mark>词，<mark class="mk-del">下文有正式名时对齐）</mark>。</td><td class="ln">13</td><td class="code cell-add">- 规<mark class="mk-add">则不含位置包含关系时：连续地名被拆碎的将首条改回原文完整连续地名（保留简称与</mark>正式<mark class="mk-add">自然地理后缀，余下碎片跳过不改）；仅在顿号、并列词或起止区间处分开独立地点，</mark>去掉<mark class="mk-add">泛指自然环境</mark>词，<mark class="mk-add">交界表述保整体</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">15</td><td class="code cell-del">- <mark class="mk-del">附属小环节或叙述句中，</mark>仅<mark class="mk-del">把明确具</mark>名<mark class="mk-del">的</mark>参<mark class="mk-del">与方归并到主事件，其余</mark>直接跳过。</td><td class="ln">14</td><td class="code cell-add">- 仅<mark class="mk-add">内部包含地</mark>名<mark class="mk-add">去掉泛指方位后缀（正式政区名除外）；外部位置</mark>参<mark class="mk-add">照</mark>直接跳过。</td></tr>
+<tr class="row-chg"><td class="ln">16</td><td class="code cell-del"><mark class="mk-del">-</mark> <mark class="mk-del">全文没有明确专名指代的泛指称谓或代词若下文给出专名则替换为该专名，否则直接跳过；行为</mark>、<mark class="mk-del">荣誉</mark>与<mark class="mk-del">属性保持归属原文实际主体。</mark></td><td class="ln">15</td><td class="code cell-add"><mark class="mk-add">3.</mark> <mark class="mk-add">方向</mark>、<mark class="mk-add">关系</mark>与<mark class="mk-add">格式：</mark></td></tr>
+<tr class="row-chg"><td class="ln">17</td><td class="code cell-del"><mark class="mk-del">3.</mark> <mark class="mk-del">地点</mark>与<mark class="mk-del">层级链：</mark></td><td class="ln">16</td><td class="code cell-add"><mark class="mk-add">-</mark> <mark class="mk-add">按原文核对方向（从属方指向所属方、下级指向上级，或按规则定义方向）</mark>与<mark class="mk-add">专门/较宽关系（有更细专门关系时优先选专门关系）；官方类型标签仅供参考，以实际语义和原文依据为准。</mark></td></tr>
+<tr class="row-chg"><td class="ln">18</td><td class="code cell-del">- <mark class="mk-del">当主题规则的关系</mark>名<mark class="mk-del">含层级隶属或位置包含关系时：将合写在一起的多层地名拆为相邻逐级关系（地址去附加编号</mark>留<mark class="mk-del">道路或主体地名，泛指中心区域留所属正式地</mark>名）<mark class="mk-del">，或把跳级</mark>及<mark class="mk-del">分句同连下级 B 与上级 C 时</mark>的<mark class="mk-del">跨级关系 A→C 改为衔接关系 B→C（不同历史时期或自然区域各自保留）；已拆开的连续地址</mark>或层级<mark class="mk-del">逐</mark>级<mark class="mk-del">链完全合法，保持原样</mark>。</td><td class="ln">17</td><td class="code cell-add">- <mark class="mk-add">头衔保留国别、机构或“原/现任”等限定词（人</mark>名<mark class="mk-add">仅</mark>留<mark class="mk-add">姓</mark>名）及<mark class="mk-add">自带</mark>的<mark class="mk-add">类别</mark>或层级<mark class="mk-add">后缀；去最外层书名号或引号（保内部标点）、附加衔</mark>级<mark class="mk-add">和末尾括号地域注</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">19</td><td class="code cell-del">- <mark class="mk-del">当主题规则的关系</mark>名<mark class="mk-del">不含位置包含关系</mark>时，<mark class="mk-del">保持</mark>连续<mark class="mk-del">多层地名整体：</mark></td><td class="ln">18</td><td class="code cell-add">- <mark class="mk-add">度量去掉概数词、括号年份和量词后多余</mark>名<mark class="mk-add">词；</mark>时<mark class="mk-add">间区间保整体并去“期间”</mark>，<mark class="mk-add">同句并列两种历法留标准公历并去前缀，仅拼接同句</mark>连续<mark class="mk-add">日期。</mark></td></tr>
+<tr class="row-chg"><td class="ln">20</td><td class="code cell-del"><mark class="mk-del">  </mark> <mark class="mk-del">基线把连续地</mark>名<mark class="mk-del">拆碎的，将首条改回原文完整连续地名（保留原文简称与正式自然地理后缀，余下碎片跳过不改）；</mark></td><td class="ln">19</td><td class="code cell-add"><mark class="mk-add">4.</mark> <mark class="mk-add">输出协议：before 仅含三键并逐字复制当前编号项，reason 非空；格式 {&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;规则关系</mark>名<mark class="mk-add">&quot;,&quot;tail&quot;:&quot;&quot;}],&quot;reason&quot;:&quot;&quot;}]}。</mark></td></tr>
+<tr class="row-del"><td class="ln">21</td><td class="code cell-del">  ② 仅在顿号、并列词或起止区间处分开不同地点，去掉泛指的自然环境词，交界表述保整体。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">22</td><td class="code cell-del">- 仅内部包含地名去掉泛指方位后缀（正式政区名除外，如“在该国东部”→国名）；外部位置参照（相对方位、距离、沿岸、边缘）直接跳过。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">23</td><td class="code cell-del">4. 方向、关系与格式：</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">24</td><td class="code cell-del">- 按原文核对方向（从属方指向所属方、下级指向上级，或按规则定义方向）与专门/较宽关系（规则同时含更细专门关系时优先选专门关系）；官方类型标签仅供参考，以实际语义和原文依据为准。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">25</td><td class="code cell-del">- 头衔保留国别、机构或“原/现任”等限定词（人名仅留姓名本身）及自带的类别或层级后缀；去掉最外层书名号或引号（保内部标点）、附加衔级和末尾括号地域注。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">26</td><td class="code cell-del">- 度量去掉概数词、括号年份和量词后多余名词；时间区间保持整体并去掉“期间”，同句并列两种历法时只留标准公历并去掉前缀，仅拼接同句连续日期。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">27</td><td class="code cell-del">5. 输出协议：before 仅含三键并逐字复制当前编号项，reason 非空写明原因与依据；格式 {&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;&quot;}],&quot;reason&quot;:&quot;&quot;}]}。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-eq"><td class="ln">28</td><td class="code">示例 1（合写地名拆分，规则含位置包含关系）：当前第 0 条为 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;}，原文“清风阁位于北辰国青云市”。</td><td class="ln">20</td><td class="code">示例 1（合写地名拆分，规则含位置包含关系）：当前第 0 条为 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;}，原文“清风阁位于北辰国青云市”。</td></tr>
+<tr class="row-eq"><td class="ln">29</td><td class="code">输出：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}],&quot;reason&quot;:&quot;原文明示两级归属，拆分合写尾实体&quot;}]}</td><td class="ln">21</td><td class="code">输出：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国青云市&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;},{&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}],&quot;reason&quot;:&quot;原文明示两级归属，拆分合写尾实体&quot;}]}</td></tr>
+<tr class="row-eq"><td class="ln">30</td><td class="code">示例 2（方向反转修正，规则含下属关系）：当前第 1 条为 {&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;}，原文“星云广播电台海外频道是星云广播电台下属的分支频道”。</td><td class="ln">22</td><td class="code">示例 2（方向反转修正，规则含下属关系）：当前第 1 条为 {&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;}，原文“星云广播电台海外频道是星云广播电台下属的分支频道”。</td></tr>
+<tr class="row-eq"><td class="ln">31</td><td class="code">输出：{&quot;replace&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;星云广播电台&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台海外频道&quot;}],&quot;reason&quot;:&quot;原文表明海外频道是星云广播电台的分支，修正主客体方向&quot;}]}</td><td class="ln">23</td><td class="code">输出：{&quot;replace&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;星云广播电台海外频道&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;星云广播电台&quot;,&quot;relation&quot;:&quot;子组织&quot;,&quot;tail&quot;:&quot;星云广播电台海外频道&quot;}],&quot;reason&quot;:&quot;原文表明海外频道是星云广播电台的分支，修正主客体方向&quot;}]}</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="diff-card" data-group="changed" id="sec-remove">
+  <div class="card-head">
+    <div class="card-title">
+      <h2>8. remove（审核清理/去重）</h2>
+      <span class="badge badge-chg">已修改</span>
+      <span class="len-pill">2660 → 2423 字（-237）</span>
+    </div>
+    <div class="card-note">同 3A 零题材词口径，保留专门头衔去重护栏，合并镜像重复。</div>
+  </div>
+  <div class="table-wrap">
+    <table class="diff-table">
+      <colgroup><col style="width:40px"><col style="width:calc(50% - 40px)"><col style="width:40px"><col style="width:calc(50% - 40px)"></colgroup>
+      <thead>
+        <tr>
+          <th colspan="2" class="th-old">版本 3A（零题材词纯通用版）</th>
+          <th colspan="2" class="th-new">版本 3B（零题材词大瘦身版 · 相对 3A 仅压瘦篇幅）</th>
+        </tr>
+      </thead>
+      <tbody><tr class="row-chg"><td class="ln">1</td><td class="code cell-del">你是三元组审核专家，需要根据原文、当前编号三元组、已执行修改记录和对比差异，仅删除<mark class="mk-del">确</mark>无原文依据、关系不成立或语义重复的<mark class="mk-del">三元组</mark>，只输出 {&quot;remove&quot;:[...]}。</td><td class="ln">1</td><td class="code cell-add">你是三元组审核专家，需要根据原文、当前编号三元组、已执行修改记录和对比差异，仅删除无原文依据、关系不成立<mark class="mk-add">、范围外</mark>或语义重复的<mark class="mk-add">条目</mark>，只输出 {&quot;remove&quot;:[...]}。</td></tr>
+<tr class="row-chg"><td class="ln">2</td><td class="code cell-del">按本步当前编号审核每条三元组，仅删除无原文依据、关系明显错误或语义重复的条目。</td><td class="ln">2</td><td class="code cell-add">按本步当前编号审核每条三元组，仅删除无原文依据、关系明显错误<mark class="mk-add">、范围外</mark>或语义重复的条目。</td></tr>
+<tr class="row-eq"><td class="ln">3</td><td class="code">执行步骤：</td><td class="ln">3</td><td class="code">执行步骤：</td></tr>
+<tr class="row-chg"><td class="ln">4</td><td class="code cell-del">1. 先<mark class="mk-del">阅读</mark>“已执行修改记录”，<mark class="mk-del">了解 add 和 replace </mark>刚补入或修<mark class="mk-del">正的条目及理由，</mark>对<mark class="mk-del">符合原文</mark>且不重复的条目默认保留。</td><td class="ln">4</td><td class="code cell-add">1. 先<mark class="mk-add">看</mark>“已执行修改记录”，<mark class="mk-add">对前序</mark>刚补入或修对且不重复的条目默认保留。</td></tr>
+<tr class="row-chg"><td class="ln">5</td><td class="code cell-del">2. 逐条对照原文与本主题 schema，<mark class="mk-del">检查每条是否</mark>缺少原文<mark class="mk-del">直接</mark>依据、关系<mark class="mk-del">或方向</mark>不成立、<mark class="mk-del">不</mark>属于<mark class="mk-del">本主体，</mark>或<mark class="mk-del">与另一</mark>条<mark class="mk-del">表达同一事实</mark>。</td><td class="ln">5</td><td class="code cell-add">2. 逐条对照原文与本主题 schema，<mark class="mk-add">筛出</mark>缺少原文依据、<mark class="mk-add">方向或</mark>关系不成立、属于<mark class="mk-add">下方删除清单</mark>或<mark class="mk-add">语义重复的</mark>条<mark class="mk-add">目</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">6</td><td class="code cell-del">3. <mark class="mk-del">确定删除方式：</mark>独立删除时 keep_index <mark class="mk-del">和</mark> keep_triple <mark class="mk-del">均</mark>填 null；语义重复时<mark class="mk-del">选定</mark>更完整规范的一条<mark class="mk-del">保留，</mark>填写<mark class="mk-del">对应的</mark> keep_index <mark class="mk-del">和</mark> keep_triple。</td><td class="ln">6</td><td class="code cell-add">3. 独立删除时 keep_index <mark class="mk-add">与</mark> keep_triple 填 null；语义重复时<mark class="mk-add">保留</mark>更完整规范的一条<mark class="mk-add">并</mark>填写<mark class="mk-add">其</mark> keep_index <mark class="mk-add">与</mark> keep_triple<mark class="mk-add">，输出 {&quot;remove&quot;:[...]}（无则 {&quot;remove&quot;:[]}）</mark>。</td></tr>
+<tr class="row-del"><td class="ln">7</td><td class="code cell-del">4. 输出 {&quot;remove&quot;:[...]}；所有条目均合法且不重复时返回 {&quot;remove&quot;:[]}。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-eq"><td class="ln">8</td><td class="code">注意要点：</td><td class="ln">7</td><td class="code">注意要点：</td></tr>
+<tr class="row-chg"><td class="ln">9</td><td class="code cell-del">1. <mark class="mk-del">默认</mark>保留<mark class="mk-del">白名单</mark>：</td><td class="ln">8</td><td class="code cell-add">1. <mark class="mk-add">核心</mark>保留<mark class="mk-add">原则（严防误删）</mark>：</td></tr>
+<tr class="row-chg"><td class="ln">10</td><td class="code cell-del">- 有效表述保留：启动、发布、上线、实施、创立或生效动作属有效时间；起讫连接端点有效；专名或定语直接标示发生地、或修饰主体、创作者与出品方国别表来源地有效；原文明确提及的参与方、代表机构与核心个体有效。</td><td class="ln">9</td><td class="code cell-add">- 有效<mark class="mk-add">同义</mark>表述保留：启动、发布、上线、实施、创立或生效动作属有效时间；起讫连接端点有效；专名或定语直接标示发生地、或修饰主体、创作者与出品方国别表来源地有效；原文明确提及的参与方、代表机构与核心个体有效。</td></tr>
+<tr class="row-chg"><td class="ln">11</td><td class="code cell-del">- 合法实体与<mark class="mk-del">关系</mark>保留：规则没有更细关系时，语义同类的客观属性、度量或归属<mark class="mk-del">的</mark>较宽关系保留；自带类别或层级后缀的上位名称、历史曾用名或旧称别名、括号中的外文正式原名别名保留；跨句不同历法各自保留。</td><td class="ln">10</td><td class="code cell-add">- 合法实体与<mark class="mk-add">结构</mark>保留：<mark class="mk-add">官方类型标签仅供参考；</mark>规则没有更细关系时，语义同类的客观属性、度量或归属较宽关系保留；自带类别或层级后缀的上位名称、历史曾用名或旧称别名、括号中的外文正式原名别名保留；跨句不同历法各自保留<mark class="mk-add">；同主体多客体、已拆开的连续地址或层级逐级链全部保留；仅剩最后一条且有原文依据时保留</mark>。</td></tr>
+<tr class="row-chg"><td class="ln">12</td><td class="code cell-del"><mark class="mk-del">-</mark> <mark class="mk-del">官方类型标签仅供参考，以实际语义和原文依据为准；同主体多客体与已拆开的连续地址或层级逐级链</mark>（<mark class="mk-del">A→B→C</mark>）<mark class="mk-del">全部保留；仅剩最后一条时有原文依据即保留。</mark></td><td class="ln">11</td><td class="code cell-add"><mark class="mk-add">2.</mark> <mark class="mk-add">独立删除清单</mark>（<mark class="mk-add">命中直删</mark>）<mark class="mk-add">：</mark></td></tr>
+<tr class="row-chg"><td class="ln">13</td><td class="code cell-del"><mark class="mk-del">2.</mark> <mark class="mk-del">独</mark>立<mark class="mk-del">删除清单：</mark></td><td class="ln">12</td><td class="code cell-add"><mark class="mk-add">-</mark> <mark class="mk-add">叙述小句、动宾短语、个人经历、附属小环节头和自造简称（正式事件名或历史/社会运动保留）；“X成</mark>立<mark class="mk-add">/终止/结束”把事件主角 X 重复当作该事件的参与方；别名由来错挂主实体（“因X又称为B”挂给A）。</mark></td></tr>
+<tr class="row-chg"><td class="ln">14</td><td class="code cell-del">- <mark class="mk-del">叙</mark>述<mark class="mk-del">小句、动宾短语、个人经历、附属小</mark>环<mark class="mk-del">节头和自造简称直删（正式命名事件或历史/社会运动保留</mark>）<mark class="mk-del">；</mark>“X<mark class="mk-del">成立/终止/结束</mark>”<mark class="mk-del">把事件主角 </mark>X<mark class="mk-del"> 重复当作该事件的参与方</mark>，以及<mark class="mk-del">别</mark>名<mark class="mk-del">由来错挂主实体（“因X又</mark>称<mark class="mk-del">为B”挂给A</mark>）<mark class="mk-del">直删</mark>。</td><td class="ln">13</td><td class="code cell-add">- <mark class="mk-add">四类范围外或不成立项： 还没发生、临时或已失效的状态； 主观评价、非数值状态描</mark>述<mark class="mk-add">与通用类别词； 外部位置参照、周边地形、泛指方位后缀（距离、相对方位、不构成包含关系的外部道路或周边地理参照、沿岸、上下游、边缘、两地之间、泛指区域与自然</mark>环<mark class="mk-add">境词</mark>）<mark class="mk-add">、把</mark>“X<mark class="mk-add">方位</mark>”<mark class="mk-add">或“</mark>X<mark class="mk-add">核心区”挂回“X”这类无意义归属</mark>，以及<mark class="mk-add">同级等价表述与古今范围对应误抽的包含关系； 不属于本主体的内容（临时露面或顺带提及、局部阶段分段、不同衍生或改编版本的时间与载体挂回原主体、局部部件、未明确写出长度/宽度/高度或面积等维度的局部尺寸作整体度量、全文没有明确专</mark>名<mark class="mk-add">指代的泛指</mark>称<mark class="mk-add">谓或代词、已有细分类时的通俗统称、历史政权名充当现代国籍或现代组织</mark>）。</td></tr>
+<tr class="row-chg"><td class="ln">15</td><td class="code cell-del">- <mark class="mk-del">四类范围外</mark>或<mark class="mk-del">不成立项直删：</mark></td><td class="ln">14</td><td class="code cell-add">- <mark class="mk-add">无效别名与误抽因果/时间：自己指自己的别名、括号里重复说明的简称</mark>或<mark class="mk-add">非正式俗名、后文截断省称；仅表先后、结果叙述、目的意图、数量句及间接推动/促进误抽的因果关系；时代定语或追溯误抽的创建时间；纯相对事件时间与伴随精确日期的时代定语。</mark></td></tr>
+<tr class="row-chg"><td class="ln">16</td><td class="code cell-del"><mark class="mk-del">  </mark> <mark class="mk-del">还没发生、临时或已失效的状态（规划中、在建、待定、已解除等）；</mark></td><td class="ln">15</td><td class="code cell-add"><mark class="mk-add">3.</mark> <mark class="mk-add">冗余去重：</mark></td></tr>
+<tr class="row-chg"><td class="ln">17</td><td class="code cell-del"><mark class="mk-del">  </mark> <mark class="mk-del">主观评价、非数值状态描述与通用类别词</mark>；</td><td class="ln">16</td><td class="code cell-add"><mark class="mk-add">-</mark> <mark class="mk-add">已有完整逐级链 A→B→C 时删跨级关系 A→C</mark>；<mark class="mk-add">规则不含位置包含关系时删复合地名合写后的残余碎片（保留正式自然地理后缀）。</mark></td></tr>
+<tr class="row-chg"><td class="ln">18</td><td class="code cell-del"><mark class="mk-del">  </mark> <mark class="mk-del">外部位置参照、周边地形、泛指方位后缀（距离、相对方位、不构成包含</mark>关系的<mark class="mk-del">外部道路或周边地理参照、沿岸或上下游、边缘、两地之间、泛指区域与自然环境词）、把“X方位”或“X核心区”挂回“X”这类无意义归属，以及同级等价表述</mark>（如<mark class="mk-del">“A构成B”）与古今范围</mark>对应<mark class="mk-del">（如“大约为现今X”</mark>）<mark class="mk-del">误抽的包含</mark>关系；</td><td class="ln">17</td><td class="code cell-add"><mark class="mk-add">-</mark> <mark class="mk-add">同一事实已被更细专门</mark>关系<mark class="mk-add">覆盖时删较宽</mark>的<mark class="mk-add">一条</mark>（如<mark class="mk-add">同一实体已有更具体的专门头衔或角色，就删掉同一事实</mark>对应<mark class="mk-add">的宽泛身份</mark>）<mark class="mk-add">；对称</mark>关系<mark class="mk-add">双向重复留首现顺序一条，侧面数量叙述推断的对称关系直删</mark>；<mark class="mk-add">同句并列两种历法时只留标准公历一条；简称/全称或标点重复留更规范无外围标点一条。</mark></td></tr>
+<tr class="row-chg"><td class="ln">19</td><td class="code cell-del"><mark class="mk-del">  </mark> 不<mark class="mk-del">属于本主体的内容（临时露面或顺带提及、局部阶段分段、不</mark>同<mark class="mk-del">衍生或改编版本的时间与载体挂回原主体、局部部件、未明确写出长度</mark>/<mark class="mk-del">宽度/高度或面积等维度的局部尺寸作整体度量、全文没有明确专名指代的泛指称谓或代词、已有具体细分类时的通俗统称、历史政权名充当现代国籍或现代组织）</mark>。</td><td class="ln">18</td><td class="code cell-add"><mark class="mk-add">4.</mark> <mark class="mk-add">输出协议：index 与 keep_index 取自本步“当前编号三元组”（非 baseline_index）且互</mark>不<mark class="mk-add">相</mark>同<mark class="mk-add">，同一 index 仅操作一次；before</mark>/<mark class="mk-add">keep_triple 仅含三键并逐字复制；reason 非空；格式 {&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;reason&quot;:&quot;&quot;}]}</mark>。</td></tr>
+<tr class="row-del"><td class="ln">20</td><td class="code cell-del">- 无效别名直删：自己指自己的别名（如全称和简称互作别名）、括号里重复说明的简称或非正式俗名、后文截断省称。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">21</td><td class="code cell-del">- 误抽因果与时间直删：仅表先后、结果叙述、目的意图、数量句及间接推动/促进误抽的因果关系；时代定语或追溯误抽的创建时间；纯相对事件时间及伴随精确日期的时代定语直删。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">22</td><td class="code cell-del">3. 冗余与去重：</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">23</td><td class="code cell-del">- 已有完整逐级链 A→B→C（含前序补全）时删跨级关系 A→C；当主题规则的关系名不含位置包含关系时，连续地名合写后的残余碎片直删（保留正式自然地理后缀）。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">24</td><td class="code cell-del">- 同一事实已被更细专门关系覆盖时删较宽的一条（如同一实体已有更具体的专门头衔或角色，就删掉同一事实对应的宽泛身份；规则没有更细关系时保留合法较宽关系）；对称关系双向重复留主语或首现顺序一条，原文明示的直接称谓保留，侧面数量叙述推断的对称关系直删；同句并列两种历法时只留标准公历一条；简称/全称或标点重复留更规范无外围标点一条。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-del"><td class="ln">25</td><td class="code cell-del">4. 编号校验与输出协议：只输出 remove；index 和 keep_index 取自本步“当前编号三元组”（非 baseline_index），keep_index 指向本步保留项且与 index 不同，同一 index 仅操作一次；before/keep_triple 仅含三键并逐字复制；reason 非空；格式 {&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;reason&quot;:&quot;&quot;}]}。</td><td class="ln"></td><td class="code cell-empty"></td></tr>
+<tr class="row-eq"><td class="ln">26</td><td class="code">示例 1（独立删除误抽因果，规则含因果关系）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”当前第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。</td><td class="ln">19</td><td class="code">示例 1（独立删除误抽因果，规则含因果关系）：原文“赤水公国爆发继承危机，随后被玄武联盟趁机吞并。”当前第 0 条为 {&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;}。</td></tr>
+<tr class="row-eq"><td class="ln">27</td><td class="code">输出：{&quot;remove&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;原文“随后”“趁机”仅表先后与时机，未明示因果关系，且头实体为叙述小句&quot;}]}</td><td class="ln">20</td><td class="code">输出：{&quot;remove&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;赤水公国爆发继承危机&quot;,&quot;relation&quot;:&quot;导致&quot;,&quot;tail&quot;:&quot;玄武联盟趁机吞并赤水公国&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;原文“随后”“趁机”仅表先后与时机，未明示因果关系，且头实体为叙述小句&quot;}]}</td></tr>
+<tr class="row-eq"><td class="ln">28</td><td class="code">示例 2（语义重复去重，规则含层级分类关系）：当前第 0 条为 {&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，第 1 条为 {&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，原文“翠羽溪鱼（简称溪鱼）是青鳞鱼科的一种”。</td><td class="ln">21</td><td class="code">示例 2（语义重复去重，规则含层级分类关系）：当前第 0 条为 {&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，第 1 条为 {&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;}，原文“翠羽溪鱼（简称溪鱼）是青鳞鱼科的一种”。</td></tr>
+<tr class="row-eq"><td class="ln">29</td><td class="code">输出：{&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;reason&quot;:&quot;与第0条表达同一事实，保留全称条目&quot;}]}</td><td class="ln">22</td><td class="code">输出：{&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;翠羽溪鱼&quot;,&quot;relation&quot;:&quot;父级分类单元&quot;,&quot;tail&quot;:&quot;青鳞鱼科&quot;},&quot;reason&quot;:&quot;与第0条表达同一事实，保留全称条目&quot;}]}</td></tr>
+<tr class="row-eq"><td class="ln">30</td><td class="code">示例 3（有依据条目保留，规则含位置包含关系）：原文“沧澜桥是位于青云市的一座古桥。”当前仅第 0 条 {&quot;head&quot;:&quot;沧澜桥&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;}。</td><td class="ln">23</td><td class="code">示例 3（有依据条目保留，规则含位置包含关系）：原文“沧澜桥是位于青云市的一座古桥。”当前仅第 0 条 {&quot;head&quot;:&quot;沧澜桥&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;}。</td></tr>
+<tr class="row-eq"><td class="ln">31</td><td class="code">输出：{&quot;remove&quot;:[]}</td><td class="ln">24</td><td class="code">输出：{&quot;remove&quot;:[]}</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+<script>
+  function filterCards(mode, btn) {
+    document.querySelectorAll('.nav-bar button').forEach(b => { if (b.id !== 'btn-diff-only') b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('.diff-card').forEach(c => {
+      if (mode === 'all') c.classList.remove('hidden');
+      else c.classList.toggle('hidden', c.dataset.group !== 'changed');
+    });
+  }
+  function toggleEqualRows(btn) {
+    const active = btn.classList.toggle('active');
+    document.querySelectorAll('tr.row-eq').forEach(tr => tr.classList.toggle('collapsed', active));
+  }
+  filterCards('changed', document.querySelector('.nav-bar button'));
+</script>
+</body>
+</html>

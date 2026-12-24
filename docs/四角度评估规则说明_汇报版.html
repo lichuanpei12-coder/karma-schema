@@ -701,6 +701,30 @@
       将前述两个独立维度两两组合，直接得到 4 套互补的评估规则。其中，聚焦主角范围在判断“预测头实体是否属于主角名单”时，与所搭配的匹配口径保持一致：搭配严格匹配时要求头实体<strong>完全相等</strong>；搭配宽松匹配时要求头实体<strong>至少有 1 个字或词重合</strong>（如“唐昭宗”与“唐昭宗李晔”重合“唐、昭、宗”归入域内；“宇治市”与“三室户寺”无重合归入域外）。
     </div>
 
+    <h3>5.1 四合一统一公式与特例退化关系</h3>
+    <p>四套规则本质上共享同一套统一计算框架，<strong>全量是范围的特例，严格在汇总框架上是宽松的特例</strong>：</p>
+    <div class="formula-box">
+      <span class="formula-item">
+        <i>P</i> =
+        <span class="frac"><span class="num">∑<sub><i>i</i>∈<i>M</i></sub> <i>p<sub>i</sub></i></span><span class="den"><i>N</i><sub>eval</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>R</i> =
+        <span class="frac"><span class="num">∑<sub><i>i</i>∈<i>M</i></sub> <i>r<sub>i</sub></i></span><span class="den"><i>N</i><sub>gold</sub></span></span>
+      </span>
+      <span class="formula-item">
+        <i>F</i><sub>1</sub> =
+        <span class="frac"><span class="num">2 · <i>P</i> · <i>R</i></span><span class="den"><i>P</i> + <i>R</i></span></span>
+      </span>
+    </div>
+    <div class="param-list">
+      <ul>
+        <li><span class="hl-green">全量 = 范围的特例（控制分母 <code>N_eval</code>）</span>：聚焦主角范围取 <code>N_eval = N_in_scope</code>；当允许的头实体范围放宽至全集（不做过滤，即 <code>N_oos = 0</code>）时，<code>N_eval = N_pred</code>，范围公式精确退化为<strong>全量公式</strong>。</li>
+        <li><span class="hl-blue">严格 = 宽松在汇总框架上的特例（控制分子得分 <code>p_i, r_i</code>）</span>：宽松下按字/词重合比例取 <code>p_i, r_i ∈ (0, 1]</code>；当单对匹配条件收紧为<strong>保留大小写、词序与空白的逐字完全一致</strong>（仅完全一致的对记 <code>p_i = r_i = 1</code> 入选集合 <code>M</code>，其余为 0）时，<code>∑p_i = ∑r_i = |M| = TP</code>，宽松汇总公式及匈牙利配对目标精确退化为<strong>严格公式</strong>。<span class="muted">（注：宽松匹配因做了转小写、词袋无序化与跳过汉字间空格，单纯令宽松得分等于 1 仍略宽于严格，故退化需同时收紧这三项字面约束。）</span></li>
+      </ul>
+    </div>
+
+    <h3>5.2 排列组合与四套规则定位</h3>
     <div class="combo-box">
       <div class="choice-card">
         <h4>维度一：评估范围（2 种）</h4>

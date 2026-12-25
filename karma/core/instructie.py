@@ -241,8 +241,12 @@ def revise(doc, agent, rules, stages, audit, skip_review=False, comparison=None)
         validate_reply(reply, stage, current, [])
         current, changes = apply_operations(stage, current, reply, rules["关系名"], make_triple=paragraph_triple, verify_targets=True)
         history.append({"stage": stage, "status": changes["status"], "accepted": [
-            {"operation": a["operation"], "before": {k: a["before"][k] for k in FIELDS} if a["before"] else None,
-             "after": [{k: t[k] for k in FIELDS} for t in a["after"]], "reason": a["item"]["reason"]}
+            ({"operation": a["operation"],
+              "before_triples": [{k: t[k] for k in FIELDS} for t in a["before_triples"]],
+              "after": [{k: t[k] for k in FIELDS} for t in a["after"]], "reason": a["item"]["reason"]}
+             if a.get("before_triples") else
+             {"operation": a["operation"], "before": {k: a["before"][k] for k in FIELDS} if a["before"] else None,
+              "after": [{k: t[k] for k in FIELDS} for t in a["after"]], "reason": a["item"]["reason"]})
             for a in changes["accepted"]], "rejected": changes["rejected"]})
         audit[stage] = changes
         stages["after_" + stage] = facts(current)

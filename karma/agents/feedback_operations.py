@@ -45,6 +45,43 @@ def _spo(triple):
     return {key: getattr(triple, key) for key in ('head', 'relation', 'tail')}
 
 
+def _replace_targets(op, current, verify_targets):
+    """Parse single (index) or merge (indices) replace targets with strict content verification."""
+    has_single = 'index' in op
+    has_multi = 'indices' in op
+    if has_single == has_multi:
+        raise ValueError('replace must specify either index or indices')
+    raw_idx = op['indices'] if has_multi else op['index']
+    if isinstance(raw_idx, list):
+        if not raw_idx:
+            raise ValueError('replace indices must be a non-empty list')
+        indices = [_index(v, len(current)) for v in raw_idx]
+        if len(set(indices)) != len(indices):
+            raise ValueError('Duplicate index inside replace indices')
+    else:
+        indices = [_index(raw_idx, len(current))]
+
+    if verify_targets:
+        has_b = 'before' in op
+        has_bt = 'before_triples' in op
+        if has_b and has_bt:
+            raise ValueError('replace must not specify both before and before_triples')
+        raw_before = op.get('before_triples') if has_bt else op.get('before')
+        if len(indices) > 1:
+            if not isinstance(raw_before, list) or len(raw_before) != len(indices):
+                raise ValueError('before_triples must match the length of indices')
+            for idx, expected in zip(indices, raw_before):
+                if expected != _spo(current[idx]):
+                    raise ValueError('before_triples does not match the current indices')
+        else:
+            if isinstance(raw_before, list):
+                if len(raw_before) != 1 or raw_before[0] != _spo(current[indices[0]]):
+                    raise ValueError('before does not match the current index')
+            elif raw_before != _spo(current[indices[0]]):
+                raise ValueError('before does not match the current index')
+    return indices
+
+
 def apply_operations(stage, triples, reply, sentences, *, make_triple=_triple, verify_targets=False):
     """Apply operations to a single input snapshot; indexed edits commit together."""
     current = copy.deepcopy(triples)
@@ -57,33 +94,37 @@ def apply_operations(stage, triples, reply, sentences, *, make_triple=_triple, v
             _text(op, 'reason')
             if kind == 'add':
                 prepared.append((kind, op, None, [make_triple(op, stage, sentences)]))
+            elif kind == 'replace':
+                indices = _replace_targets(op, current, verify_targets)
+                if any(idx in targets for idx in indices):
+                    raise ValueError('Multiple operations target the same index')
+                children = op.get('new_triples')
+                if not isinstance(children, list) or not children:
+                    raise ValueError('replace.new_triples must contain at least one triple')
+                new_triples = [make_triple(c, stage, sentences) for c in children]
+                targets.update(indices)
+                prepared.append((kind, op, indices, new_triples))
             else:
                 index = _index(op.get('index'), len(current))
                 if verify_targets and op.get('before') != _spo(current[index]):
                     raise ValueError('before does not match the current index')
                 if index in targets:
                     raise ValueError('Multiple operations target the same index')
+                if 'keep_index' not in op:
+                    raise ValueError('Missing keep_index')
+                keep = op['keep_index']
+                if keep is not None:
+                    keep = _index(keep, len(current))
+                    if verify_targets and op.get('keep_triple') != _spo(current[keep]):
+                        raise ValueError('keep_triple does not match the current keep_index')
+                if keep == index:
+                    raise ValueError('Cannot keep the deleted triple itself')
                 targets.add(index)
-                if kind == 'replace':
-                    children = op.get('new_triples')
-                    if not isinstance(children, list) or not children:
-                        raise ValueError('replace.new_triples must contain at least one triple')
-                    prepared.append((kind, op, index, [make_triple(c, stage, sentences) for c in children]))
-                else:
-                    if 'keep_index' not in op:
-                        raise ValueError('Missing keep_index')
-                    keep = op['keep_index']
-                    if keep is not None:
-                        keep = _index(keep, len(current))
-                        if verify_targets and op.get('keep_triple') != _spo(current[keep]):
-                            raise ValueError('keep_triple does not match the current keep_index')
-                    if keep == index:
-                        raise ValueError('Cannot keep the deleted triple itself')
-                    prepared.append((kind, op, index, keep))
+                prepared.append((kind, op, [index], keep))
         except (ValueError, TypeError) as exc:
             rejected.append({'operation': kind, 'item': op, 'reason': str(exc)})
     if reply.get('remove'):
-        deleted = {index for kind, _, index, _ in prepared if kind == 'remove'}
+        deleted = {idxs[0] for kind, _, idxs, _ in prepared if kind == 'remove'}
         for kind, op, _, keep in prepared:
             if kind == 'remove' and keep in deleted:
                 rejected.append({'operation': kind, 'item': op, 'reason': 'keep_index is also deleted'})
@@ -94,29 +135,49 @@ def apply_operations(stage, triples, reply, sentences, *, make_triple=_triple, v
 
     index_map = {}
     result = []
-    modifications = {index: (kind, value) for kind, _, index, value in prepared if index is not None}
+    primary_mods = {}
+    consumed = set()
+    merge_groups = {}
+    for kind, _, idxs, value in prepared:
+        if idxs is None:
+            continue
+        primary = min(idxs)
+        primary_mods[primary] = (kind, value)
+        for sec in idxs:
+            if sec != primary:
+                consumed.add(sec)
+                merge_groups[sec] = primary
     for i, triple in enumerate(current):
+        if i in consumed:
+            continue
         start = len(result)
-        if i in modifications:
-            kind, value = modifications[i]
+        if i in primary_mods:
+            kind, value = primary_mods[i]
             if kind == 'replace':
                 result.extend(value)
         else:
             result.append(triple)
         index_map[i] = list(range(start, len(result)))
-    for kind, op, index, value in prepared:
+    for sec, primary in merge_groups.items():
+        index_map[sec] = list(index_map[primary])
+    for kind, op, idxs, value in prepared:
         if kind == 'add':
-            indices = [len(result)]
+            out_indices = [len(result)]
             result.extend(value)
             accepted.append({'operation': kind, 'item': op, 'before': None,
-                             'after': [x.to_dict() for x in value], 'output_indices': indices})
+                             'after': [x.to_dict() for x in value], 'output_indices': out_indices})
         else:
+            primary = min(idxs)
             kept_indices = index_map[value] if kind == 'remove' and value is not None else []
-            accepted.append({'operation': kind, 'item': op, 'before': current[index].to_dict(),
-                             'after': [x.to_dict() for x in value] if kind == 'replace' else [],
-                             'output_indices': index_map[index],
-                             'kept_output_indices': kept_indices,
-                             'kept_output_index': kept_indices[0] if len(kept_indices) == 1 else None})
+            entry = {'operation': kind, 'item': op, 'before': current[primary].to_dict(),
+                     'after': [x.to_dict() for x in value] if kind == 'replace' else [],
+                     'output_indices': index_map[primary],
+                     'kept_output_indices': kept_indices,
+                     'kept_output_index': kept_indices[0] if len(kept_indices) == 1 else None}
+            if kind == 'replace' and len(idxs) > 1:
+                entry['indices'] = list(idxs)
+                entry['before_triples'] = [current[idx].to_dict() for idx in idxs]
+            accepted.append(entry)
     return result, {'accepted': accepted, 'rejected': rejected,
                     'status': 'partial' if rejected else 'applied' if accepted else 'no_changes',
                     'index_map': index_map}

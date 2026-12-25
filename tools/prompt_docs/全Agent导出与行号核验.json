@@ -1,5 +1,5 @@
 {
-  "git_head": "31d5e20a4f9af54d2be6864553ce838e201bcc97",
+  "git_head": "eeb43daf7e7da67db8d95408c4a0535c299687bf",
   "documents": [
     "karma/agents/Prompt总览.md",
     "karma/agents/ingestion/摄入Agent_完整Prompt.md",
@@ -2178,7 +2178,7 @@
     }
   ],
   "source_files": {
-    "karma/agents/instructie/agent.py": "2071c52af5b2364cd1fe5f8e412b16ea0a9d83fb5a516a9d835cd17c132537f5",
+    "karma/agents/instructie/agent.py": "7891f92a063e47efb83ce7be8f8de5ca0a1765746a7167c151229dfffc0e4985",
     "karma/agents/conflict_resolution/agent.py": "bb77a6e76dac672547aa54c546f8505e5797e9df50e88663943e0cea9b94c5ca",
     "karma/agents/entity_extraction/agent.py": "ffcce37f9241de0e1731c6e4a635809925e9f0324fb27c2c8524d3b00e8fcbf6",
     "karma/agents/evaluator/agent.py": "3a21bb5f24e539102e1e60dae2056c90537e22527fab588ca7afbe8b8ba74d3b",
@@ -2201,7 +2201,7 @@
     "karma/core/feedback_pipeline.py": "b673e64944b76369559eabe062a525ef45437483aeb8ad7d7b465116204b7216",
     "karma/core/base_agent.py": "666dd977b28e2dcc9291108c1f89f9fd50ce1063383f8cbad2997f5235ece16f",
     "karma/core/triple_overlap.py": "57dac69aaffcd61d01957220f5611e647af5326bb9ca7fb30c94d626705a7fbc",
-    "karma/agents/feedback_operations.py": "97f91a73a3a4e4c5d03054f86a3be39c4226b89e2ae57921c07c2262164dcb32",
+    "karma/agents/feedback_operations.py": "ba9b7d65e6923efe7c1a7da3a87d65792d05ddc94d50931e3f5cbcf9b07153e0",
     "lexical_tokens.py": "0605b50fff2498d610f21a10996ff18d2461c1717fb0e4d1be546e4b7113d95c"
   },
   "message_examples": [

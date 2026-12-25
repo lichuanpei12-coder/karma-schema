@@ -222,6 +222,78 @@ class FeedbackTests(unittest.TestCase):
         final, _ = self.run_flow(no_changes)
         self.assertEqual(final[0].source_sentence_ids,['S1','S2'])
 
+    def test_replace_merge_n_to_1_and_unsorted_indices(self):
+        b0 = {'head': self.initial[0].head, 'relation': self.initial[0].relation, 'tail': self.initial[0].tail}
+        b2 = {'head': self.initial[2].head, 'relation': self.initial[2].relation, 'tail': self.initial[2].tail}
+        merged = self.fact('The system', 'processes', 'all records', 'S1')
+        reply = {'replace': [{
+            'indices': [2, 0],
+            'before_triples': [b2, b0],
+            'new_triples': [merged],
+            'reason': 'merge split triples into one complete fact',
+        }]}
+        final, audit = apply_operations('replace', self.initial, reply, self.sentences, verify_targets=True)
+        self.assertEqual(audit['status'], 'applied')
+        self.assertEqual(len(final), 2)
+        self.assertEqual((final[0].head, final[0].relation, final[0].tail), ('The system', 'processes', 'all records'))
+        self.assertEqual(final[1], self.initial[1])
+        self.assertEqual(audit['index_map'], {0: [0], 1: [1], 2: [0]})
+        self.assertEqual(audit['accepted'][0]['indices'], [2, 0])
+        self.assertEqual(len(audit['accepted'][0]['before_triples']), 2)
+        self.assertEqual(audit['accepted'][0]['before']['head'], self.initial[0].head)
+
+    def test_replace_merge_singular_plural_key_tolerance(self):
+        b0 = {'head': self.initial[0].head, 'relation': self.initial[0].relation, 'tail': self.initial[0].tail}
+        b1 = {'head': self.initial[1].head, 'relation': self.initial[1].relation, 'tail': self.initial[1].tail}
+        merged = self.fact('The system', 'stores', 'all data', 'S1')
+        # LLM slips and uses singular key names with list values
+        reply_merge_typo = {'replace': [{
+            'index': [0, 1],
+            'before': [b0, b1],
+            'new_triples': [merged],
+            'reason': 'merge with singular key typo',
+        }]}
+        final, audit = apply_operations('replace', self.initial, reply_merge_typo, self.sentences, verify_targets=True)
+        self.assertEqual(audit['status'], 'applied')
+        self.assertEqual(len(final), 2)
+        # LLM slips and uses plural key names for single-triple edit
+        single_new = self.fact('The system', 'contains', 'core module', 'S1')
+        reply_single_typo = {'replace': [{
+            'indices': [0],
+            'before_triples': [b0],
+            'new_triples': [single_new],
+            'reason': 'single edit with plural key typo',
+        }]}
+        final2, audit2 = apply_operations('replace', self.initial, reply_single_typo, self.sentences, verify_targets=True)
+        self.assertEqual(audit2['status'], 'applied')
+        self.assertEqual(len(final2), 3)
+        self.assertEqual(final2[0].tail, 'core module')
+
+    def test_replace_merge_rejects_invalid_targets_or_conflicts(self):
+        b0 = {'head': self.initial[0].head, 'relation': self.initial[0].relation, 'tail': self.initial[0].tail}
+        b1 = {'head': self.initial[1].head, 'relation': self.initial[1].relation, 'tail': self.initial[1].tail}
+        merged = self.fact('The system', 'processes', 'all records', 'S1')
+        bad_replies = [
+            # Both index and indices
+            {'replace': [{'index': 0, 'indices': [0, 1], 'before_triples': [b0, b1], 'new_triples': [merged], 'reason': 'both'}]},
+            # Duplicate inside indices
+            {'replace': [{'indices': [0, 0], 'before_triples': [b0, b0], 'new_triples': [merged], 'reason': 'dup'}]},
+            # Length mismatch
+            {'replace': [{'indices': [0, 1], 'before_triples': [b0], 'new_triples': [merged], 'reason': 'short'}]},
+            # Content mismatch
+            {'replace': [{'indices': [0, 1], 'before_triples': [b1, b0], 'new_triples': [merged], 'reason': 'swapped'}]},
+            # Cross-operation index collision
+            {'replace': [
+                {'indices': [0, 1], 'before_triples': [b0, b1], 'new_triples': [merged], 'reason': 'merge'},
+                {'index': 1, 'before': b1, 'new_triples': [merged], 'reason': 'overlap'},
+            ]},
+        ]
+        for reply in bad_replies:
+            with self.subTest(reply=reply):
+                final, audit = apply_operations('replace', self.initial, reply, self.sentences, verify_targets=True)
+                self.assertEqual(audit['status'], 'rejected_batch')
+                self.assertEqual(final, self.initial)
+
 
 if __name__ == '__main__':
     unittest.main()

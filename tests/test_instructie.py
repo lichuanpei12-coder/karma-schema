@@ -621,3 +621,71 @@ class ParagraphTaskTest(unittest.TestCase):
                 {"head": "青石记", "relation": "成就", "tail": "登上《风雅榜》前十"},
             ],
         )
+
+    def test_revise_supports_replace_n_to_1_merge_and_passes_history_to_remove(self):
+        bio_text = "翠羽溪雀为北辰国松石岛特有种。"
+        bio_baseline = [
+            {"head": "翠羽溪雀", "relation": "分布", "tail": "北辰国"},
+            {"head": "翠羽溪雀", "relation": "分布", "tail": "松石岛"},
+        ]
+        baseline_file = self.root / "bio_merge_baseline.json"
+        save_package(baseline_file, {
+            "format": "instructie_baseline_v1",
+            "schema": read_json(DATA / "schema.json"),
+            "integration_threshold": 0,
+            "documents": [{
+                "doc_id": "bio-merge-1",
+                "cate": "生物",
+                "text": bio_text,
+                "candidates": ["翠羽溪雀", "北辰国", "松石岛"],
+                "initial": bio_baseline,
+                "baseline": bio_baseline,
+                "initial_rejections": [],
+            }],
+        })
+        seen_remove_user = []
+
+        def merge_revise(user, *, system_prompt, **kwargs):
+            stage = next(s for s, (inst, _) in TASKS.items() if system_prompt.endswith(inst))
+            if stage == "reconstruct":
+                return json.dumps({"text": "翠羽溪雀分布于北辰国和松石岛。"}, ensure_ascii=False), 0, 0, 0
+            if stage == "compare":
+                return json.dumps({
+                    "漏抽": [],
+                    "错误配对": [
+                        {"baseline_index": 0, "triple": bio_baseline[0], "issue": "连续地名被拆碎",
+                         "evidence": "北辰国松石岛", "suggestion": "与第1条合并为北辰国松石岛"},
+                        {"baseline_index": 1, "triple": bio_baseline[1], "issue": "连续地名被拆碎",
+                         "evidence": "北辰国松石岛", "suggestion": "与第0条合并为北辰国松石岛"},
+                    ],
+                    "重建错误": [],
+                    "范围外": [],
+                }, ensure_ascii=False), 0, 0, 0
+            if stage == "revise_entities":
+                return json.dumps(["翠羽溪雀", "北辰国松石岛"], ensure_ascii=False), 0, 0, 0
+            if stage == "add":
+                return json.dumps({"add": []}, ensure_ascii=False), 0, 0, 0
+            if stage == "replace":
+                return json.dumps({"replace": [{
+                    "indices": [0, 1],
+                    "before_triples": bio_baseline,
+                    "new_triples": [{"head": "翠羽溪雀", "relation": "分布", "tail": "北辰国松石岛"}],
+                    "reason": "原文为完整连续地名，一步合并两条拆碎分布",
+                }]}, ensure_ascii=False), 0, 0, 0
+            if stage == "remove":
+                seen_remove_user.append(user)
+                return json.dumps({"remove": []}, ensure_ascii=False), 0, 0, 0
+            raise AssertionError(stage)
+
+        out = self.root / "bio-merge-revise"
+        with patch.object(self.agent, "_make_llm_call", side_effect=merge_revise):
+            info = run(self.agent, source=None, baseline=baseline_file, output=out, stage="revise")
+        self.assertTrue(info["complete"], info)
+        doc = read_json(out / "documents/0.json")
+        expected = [{"head": "翠羽溪雀", "relation": "分布", "tail": "北辰国松石岛"}]
+        self.assertEqual(doc["stages"]["after_replace"], expected)
+        self.assertEqual(doc["stages"]["final"], expected)
+        self.assertEqual(doc["audit"]["replace"]["status"], "applied")
+        self.assertEqual(len(seen_remove_user), 1)
+        self.assertIn("before_triples", seen_remove_user[0])
+        self.assertIn("北辰国松石岛", seen_remove_user[0])

@@ -1,5 +1,5 @@
 {
-  "git_head": "bd504de0a3377bbfcc9b77d94c91364ab74c8c0f",
+  "git_head": "31d5e20a4f9af54d2be6864553ce838e201bcc97",
   "documents": [
     "karma/agents/Prompt总览.md",
     "karma/agents/ingestion/摄入Agent_完整Prompt.md",
@@ -2178,7 +2178,7 @@
     }
   ],
   "source_files": {
-    "karma/agents/instructie/agent.py": "c03dda0a500c2eb76c9050462b4fd40e2a83949b67ef6c5a8da57f47b46684b9",
+    "karma/agents/instructie/agent.py": "2071c52af5b2364cd1fe5f8e412b16ea0a9d83fb5a516a9d835cd17c132537f5",
     "karma/agents/conflict_resolution/agent.py": "bb77a6e76dac672547aa54c546f8505e5797e9df50e88663943e0cea9b94c5ca",
     "karma/agents/entity_extraction/agent.py": "ffcce37f9241de0e1731c6e4a635809925e9f0324fb27c2c8524d3b00e8fcbf6",
     "karma/agents/evaluator/agent.py": "3a21bb5f24e539102e1e60dae2056c90537e22527fab588ca7afbe8b8ba74d3b",

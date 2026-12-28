@@ -1,0 +1,1131 @@
+{
+  "source": "HacRED",
+  "source_file": "dev.json",
+  "source_sha256": "1c2c07620301ea07775c6ccc5cc142406bc2d6d2a9f27323fa8fcfb5c53b5061",
+  "raw_schema_sha256": "651298e2393336dd8247c17832ea6db9b1c7ef624e5e0aad0495edcce5ec3dc5",
+  "topic_name": "通用",
+  "chunk_size": 300,
+  "cleaning_rules": [
+    "Read JSONL line-by-line by newline and strip Unicode line separators (\\u2028/\\u2029) from text",
+    "Exclude entire document if any gold triple is a self-loop (h == t)",
+    "Exclude entire document if any gold triple has identical head and tail surface strings (h != t and head == tail)",
+    "Recover whitespace-stripped English entity names uniquely against source text; exclude entire document if unaligned",
+    "Deduplicate identical (head, relation, tail) triples within each kept document while preserving order"
+  ],
+  "source_documents": 1500,
+  "source_triples": 11273,
+  "excluded_documents": 74,
+  "excluded_self_loop_documents": 5,
+  "excluded_same_name_self_relation_documents": 69,
+  "excluded_out_of_schema_documents": 0,
+  "excluded_unaligned_documents": 0,
+  "excluded_empty_documents": 0,
+  "normalized_line_sep_documents": [],
+  "repaired_whitespace_entities": [],
+  "kept_documents": 1426,
+  "kept_raw_triples_before_dedup": 10304,
+  "deduplicated_within_doc_triples": 40,
+  "kept_triples": 10264,
+  "kept_empty_gold": 0,
+  "covered_relations": 26,
+  "total_schema_relations": 26,
+  "relation_counts": {
+    "主演": 1257,
+    "演唱者": 1218,
+    "作者": 1085,
+    "毕业院校": 866,
+    "所属机构": 774,
+    "导演": 594,
+    "主要人物": 527,
+    "出版/发行时间": 473,
+    "音乐创作者": 437,
+    "嘉宾": 419,
+    "出版机构": 413,
+    "主持人": 321,
+    "饰演者": 313,
+    "首播时间": 270,
+    "创始人": 217,
+    "编剧": 196,
+    "所处时代": 159,
+    "成立时间": 129,
+    "妻子": 128,
+    "父亲": 102,
+    "制片人": 99,
+    "儿子": 94,
+    "女儿": 82,
+    "母亲": 60,
+    "改编自": 19,
+    "法人": 12
+  },
+  "parts": [
+    {
+      "name": "dev_part_01",
+      "path": "parts/dev_part_01",
+      "range_1based": [
+        1,
+        300
+      ],
+      "documents": 300,
+      "triples": 2335,
+      "covered_relations": 26,
+      "total_schema_relations": 26,
+      "missing_relations": [],
+      "first_doc_id": "hacred-dev-19981",
+      "last_doc_id": "hacred-dev-3047"
+    },
+    {
+      "name": "dev_part_02",
+      "path": "parts/dev_part_02",
+      "range_1based": [
+        301,
+        600
+      ],
+      "documents": 300,
+      "triples": 1900,
+      "covered_relations": 25,
+      "total_schema_relations": 26,
+      "missing_relations": [
+        "改编自"
+      ],
+      "first_doc_id": "hacred-dev-13067",
+      "last_doc_id": "hacred-dev-9425"
+    },
+    {
+      "name": "dev_part_03",
+      "path": "parts/dev_part_03",
+      "range_1based": [
+        601,
+        900
+      ],
+      "documents": 300,
+      "triples": 2166,
+      "covered_relations": 26,
+      "total_schema_relations": 26,
+      "missing_relations": [],
+      "first_doc_id": "hacred-dev-19278",
+      "last_doc_id": "hacred-dev-5551"
+    },
+    {
+      "name": "dev_part_04",
+      "path": "parts/dev_part_04",
+      "range_1based": [
+        901,
+        1200
+      ],
+      "documents": 300,
+      "triples": 2098,
+      "covered_relations": 26,
+      "total_schema_relations": 26,
+      "missing_relations": [],
+      "first_doc_id": "hacred-dev-11848",
+      "last_doc_id": "hacred-dev-863"
+    },
+    {
+      "name": "dev_part_05",
+      "path": "parts/dev_part_05",
+      "range_1based": [
+        1201,
+        1426
+      ],
+      "documents": 226,
+      "triples": 1765,
+      "covered_relations": 24,
+      "total_schema_relations": 26,
+      "missing_relations": [
+        "改编自",
+        "法人"
+      ],
+      "first_doc_id": "hacred-dev-8768",
+      "last_doc_id": "hacred-dev-1525"
+    }
+  ],
+  "excluded_details": {
+    "self_loop_h_eq_t": [
+      {
+        "doc_id": "hacred-dev-3099",
+        "source_id": 3099,
+        "triples": [
+          {
+            "head": "包贝尔",
+            "relation": "母亲",
+            "tail": "包贝尔"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-1395",
+        "source_id": 1395,
+        "triples": [
+          {
+            "head": "刘杰克",
+            "relation": "妻子",
+            "tail": "刘杰克"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-11015",
+        "source_id": 11015,
+        "triples": [
+          {
+            "head": "珍·史塔波顿",
+            "relation": "母亲",
+            "tail": "珍·史塔波顿"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-6176",
+        "source_id": 6176,
+        "triples": [
+          {
+            "head": "克里斯多弗·卡尔金",
+            "relation": "父亲",
+            "tail": "克里斯多弗·卡尔金"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-12294",
+        "source_id": 12294,
+        "triples": [
+          {
+            "head": "菲利普亲王",
+            "relation": "父亲",
+            "tail": "菲利普亲王"
+          }
+        ]
+      }
+    ],
+    "same_name_h_ne_t": [
+      {
+        "doc_id": "hacred-dev-7121",
+        "source_id": 7121,
+        "triples": [
+          {
+            "head": "模仿犯",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "模仿犯",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-12096",
+        "source_id": 12096,
+        "triples": [
+          {
+            "head": "天才雷普利",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "天才雷普利",
+            "tail_type": "文学作品"
+          },
+          {
+            "head": "火车怪客",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "火车怪客",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-11895",
+        "source_id": 11895,
+        "triples": [
+          {
+            "head": "英国病人",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "英国病人",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-5781",
+        "source_id": 5781,
+        "triples": [
+          {
+            "head": "最后一站",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "最后一站",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20633",
+        "source_id": 20633,
+        "triples": [
+          {
+            "head": "PAPAYA",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "PAPAYA",
+            "tail_type": "音乐团体"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-6289",
+        "source_id": 6289,
+        "triples": [
+          {
+            "head": "雷樱",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "雷樱",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20438",
+        "source_id": 20438,
+        "triples": [
+          {
+            "head": "饶嬿婷",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "饶嬿婷",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-894",
+        "source_id": 894,
+        "triples": [
+          {
+            "head": "杀人者的记忆法",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "杀人者的记忆法",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-13547",
+        "source_id": 13547,
+        "triples": [
+          {
+            "head": "听见涛声",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "听见涛声",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-4368",
+        "source_id": 4368,
+        "triples": [
+          {
+            "head": "妈妈要出嫁",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "妈妈要出嫁",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-8443",
+        "source_id": 8443,
+        "triples": [
+          {
+            "head": "神印王座",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "神印王座",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-10353",
+        "source_id": 10353,
+        "triples": [
+          {
+            "head": "傲慢与偏见",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "傲慢与偏见",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-6145",
+        "source_id": 6145,
+        "triples": [
+          {
+            "head": "匆匆那年",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "匆匆那年",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-16275",
+        "source_id": 16275,
+        "triples": [
+          {
+            "head": "关于我的命运",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "关于我的命运",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-10756",
+        "source_id": 10756,
+        "triples": [
+          {
+            "head": "恶人",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "恶人",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20812",
+        "source_id": 20812,
+        "triples": [
+          {
+            "head": "Shayne Ward",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "Shayne Ward",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-13624",
+        "source_id": 13624,
+        "triples": [
+          {
+            "head": "银饰",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "银饰",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-13968",
+        "source_id": 13968,
+        "triples": [
+          {
+            "head": "白鹿原",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "白鹿原",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-1363",
+        "source_id": 1363,
+        "triples": [
+          {
+            "head": "来自地狱",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "来自地狱",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20630",
+        "source_id": 20630,
+        "triples": [
+          {
+            "head": "万能青年旅店",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "万能青年旅店",
+            "tail_type": "音乐团体"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20616",
+        "source_id": 20616,
+        "triples": [
+          {
+            "head": "bodyslam",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "bodyslam",
+            "tail_type": "音乐团体"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-12952",
+        "source_id": 12952,
+        "triples": [
+          {
+            "head": "薛之谦",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "薛之谦",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-15564",
+        "source_id": 15564,
+        "triples": [
+          {
+            "head": "许飞",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "许飞",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-3919",
+        "source_id": 3919,
+        "triples": [
+          {
+            "head": "别让我走",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "别让我走",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20540",
+        "source_id": 20540,
+        "triples": [
+          {
+            "head": "Daughtry",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "Daughtry",
+            "tail_type": "音乐团体"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20673",
+        "source_id": 20673,
+        "triples": [
+          {
+            "head": "lady&bird",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "lady&bird",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-7464",
+        "source_id": 7464,
+        "triples": [
+          {
+            "head": "狼图腾",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "狼图腾",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-17069",
+        "source_id": 17069,
+        "triples": [
+          {
+            "head": "明若晓溪",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "明若晓溪",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-1002",
+        "source_id": 1002,
+        "triples": [
+          {
+            "head": "下妻物语",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "下妻物语",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-8227",
+        "source_id": 8227,
+        "triples": [
+          {
+            "head": "邱泽",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "邱泽",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-15670",
+        "source_id": 15670,
+        "triples": [
+          {
+            "head": "凤囚凰",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "凤囚凰",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20610",
+        "source_id": 20610,
+        "triples": [
+          {
+            "head": "Mariah Carey",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "Mariah Carey",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-4932",
+        "source_id": 4932,
+        "triples": [
+          {
+            "head": "父子刑警",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "父子刑警",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-17347",
+        "source_id": 17347,
+        "triples": [
+          {
+            "head": "帮助",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "帮助",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-14948",
+        "source_id": 14948,
+        "triples": [
+          {
+            "head": "饥饿游戏",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "饥饿游戏",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-5211",
+        "source_id": 5211,
+        "triples": [
+          {
+            "head": "不义之财",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "不义之财",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-16620",
+        "source_id": 16620,
+        "triples": [
+          {
+            "head": "理智与情感",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "理智与情感",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-16736",
+        "source_id": 16736,
+        "triples": [
+          {
+            "head": "苹果",
+            "head_type": "影视作品",
+            "relation": "主要人物",
+            "tail": "苹果",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-2919",
+        "source_id": 2919,
+        "triples": [
+          {
+            "head": "四世同堂",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "四世同堂",
+            "tail_type": "文学作品"
+          },
+          {
+            "head": "我是你儿子",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "我是你儿子",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-6422",
+        "source_id": 6422,
+        "triples": [
+          {
+            "head": "顽主",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "顽主",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-13130",
+        "source_id": 13130,
+        "triples": [
+          {
+            "head": "特种部队：眼镜蛇的崛起",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "特种部队：眼镜蛇的崛起",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-1730",
+        "source_id": 1730,
+        "triples": [
+          {
+            "head": "Boy A",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "Boy A",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-7910",
+        "source_id": 7910,
+        "triples": [
+          {
+            "head": "平淡生活",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "平淡生活",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-9655",
+        "source_id": 9655,
+        "triples": [
+          {
+            "head": "纸婚",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "纸婚",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-11100",
+        "source_id": 11100,
+        "triples": [
+          {
+            "head": "舞者",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "舞者",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-5033",
+        "source_id": 5033,
+        "triples": [
+          {
+            "head": "全职杀手",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "全职杀手",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-13931",
+        "source_id": 13931,
+        "triples": [
+          {
+            "head": "芳华",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "芳华",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-1737",
+        "source_id": 1737,
+        "triples": [
+          {
+            "head": "最后一支歌",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "最后一支歌",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-9372",
+        "source_id": 9372,
+        "triples": [
+          {
+            "head": "陈琳",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "陈琳",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-3073",
+        "source_id": 3073,
+        "triples": [
+          {
+            "head": "遇见你之前",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "遇见你之前",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20444",
+        "source_id": 20444,
+        "triples": [
+          {
+            "head": "SIGMA",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "SIGMA",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-11159",
+        "source_id": 11159,
+        "triples": [
+          {
+            "head": "爱情避风港",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "爱情避风港",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-835",
+        "source_id": 835,
+        "triples": [
+          {
+            "head": "春妇传",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "春妇传",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-11362",
+        "source_id": 11362,
+        "triples": [
+          {
+            "head": "落难公主",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "落难公主",
+            "tail_type": "文学作品"
+          },
+          {
+            "head": "แม่หญิง",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "แม่หญิง",
+            "tail_type": "文学作品"
+          },
+          {
+            "head": "Mae Ying",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "Mae Ying",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-13293",
+        "source_id": 13293,
+        "triples": [
+          {
+            "head": "PENTAGON",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "PENTAGON",
+            "tail_type": "音乐团体"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-3156",
+        "source_id": 3156,
+        "triples": [
+          {
+            "head": "尼罗河上的惨案",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "尼罗河上的惨案",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-14135",
+        "source_id": 14135,
+        "triples": [
+          {
+            "head": "飞刀又见飞刀",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "飞刀又见飞刀",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20423",
+        "source_id": 20423,
+        "triples": [
+          {
+            "head": "The Stone Roses",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "The Stone Roses",
+            "tail_type": "音乐团体"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-6750",
+        "source_id": 6750,
+        "triples": [
+          {
+            "head": "英伦浩劫",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "英伦浩劫",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-5700",
+        "source_id": 5700,
+        "triples": [
+          {
+            "head": "折翼的天使们",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "折翼的天使们",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-7120",
+        "source_id": 7120,
+        "triples": [
+          {
+            "head": "BJ的孩子",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "BJ的孩子",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-20549",
+        "source_id": 20549,
+        "triples": [
+          {
+            "head": "克里斯蒂娜·阿奎莱拉",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "克里斯蒂娜·阿奎莱拉",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-10798",
+        "source_id": 10798,
+        "triples": [
+          {
+            "head": "盗墓笔记",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "盗墓笔记",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-5883",
+        "source_id": 5883,
+        "triples": [
+          {
+            "head": "寻枪",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "寻枪",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-6406",
+        "source_id": 6406,
+        "triples": [
+          {
+            "head": "被嫌弃的松子的一生",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "被嫌弃的松子的一生",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-1284",
+        "source_id": 1284,
+        "triples": [
+          {
+            "head": "猎杀“红十月”号",
+            "head_type": "影视作品",
+            "relation": "改编自",
+            "tail": "猎杀“红十月”号",
+            "tail_type": "文学作品"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-8870",
+        "source_id": 8870,
+        "triples": [
+          {
+            "head": "石童子",
+            "head_type": "文学作品",
+            "relation": "主要人物",
+            "tail": "石童子",
+            "tail_type": "人物"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-9010",
+        "source_id": 9010,
+        "triples": [
+          {
+            "head": "Twins",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "Twins",
+            "tail_type": "音乐团体"
+          }
+        ]
+      },
+      {
+        "doc_id": "hacred-dev-12217",
+        "source_id": 12217,
+        "triples": [
+          {
+            "head": "文芃芃",
+            "head_type": "音乐作品",
+            "relation": "演唱者",
+            "tail": "文芃芃",
+            "tail_type": "人物"
+          }
+        ]
+      }
+    ],
+    "out_of_schema": [],
+    "unaligned": [],
+    "empty": []
+  }
+}

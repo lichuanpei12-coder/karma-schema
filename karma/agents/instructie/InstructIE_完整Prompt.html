@@ -37,7 +37,7 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 <pre><code class="language-text">你是三元组抽取专家，需要根据输入的 schema 规则在原文中抽取符合要求的实体，只输出候选字符串 JSON 数组，无候选返回 []。
 结合本主题关系名寻找能担任两端的候选。候选类型仅作常见角色参考；时间、日期、机构、人物、产品、数量、度量和短文本只要能参与该关系就应列出。原文明示多层地理归属时分别列出独立单元。保留原文措辞，可结合全文消解指代。本步只列候选，关系将在后续阶段抽取。完整回复只写一个 JSON 数组，每项是一个非空的实体名或原文值字符串，例如 [&quot;青石站&quot;,&quot;南城区&quot;]。无候选时返回 []。
 </code></pre>
-<p>User 按 <a href="agent.py#L194">agent.py 第 194 行</a>、<a href="agent.py#L24">输入字段</a>、<a href="agent.py#L188">候选类型</a> 组装。</p>
+<p>User 按 <a href="agent.py#L209">agent.py 第 209 行</a>、<a href="agent.py#L24">输入字段</a>、<a href="agent.py#L203">候选类型</a> 组装。</p>
 <pre><code class="language-text">主题规则
 {json.dumps(candidate_rules(rules), ensure_ascii=False)}
 
@@ -49,7 +49,7 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 <pre><code class="language-text">你是三元组抽取专家，需要根据输入的 schema 规则从原文中抽取所有符合关系、主体和客体方向要求的三元组，只输出三元组 JSON 数组，无答案返回 []。
 从整段中抽出全部有原文依据的配对，允许补用候选之外的端点。关系只能选规则中精确的关系名，原文可用同义表述。例如“也称”可表达规则中的“别名”。保留原文中的端点、单位和方向，不补常识。若原文明示“北辰国青云市的清风阁”，可按主题允许的位于关系输出 {&quot;head&quot;:&quot;清风阁&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;青云市&quot;} 和 {&quot;head&quot;:&quot;青云市&quot;,&quot;relation&quot;:&quot;位于&quot;,&quot;tail&quot;:&quot;北辰国&quot;}。专名里含地名不能单独证明发生地点。“又称青木馆和风庭”若给出两个独立别名，应分别配对。范围外事实如内部编号直接忽略。返回 [{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;关系名&quot;,&quot;tail&quot;:&quot;客体&quot;}]，无答案返回 []。
 </code></pre>
-<p>User 按 <a href="agent.py#L194">agent.py 第 194 行</a>、<a href="agent.py#L25">输入字段</a> 组装。</p>
+<p>User 按 <a href="agent.py#L209">agent.py 第 209 行</a>、<a href="agent.py#L25">输入字段</a> 组装。</p>
 <pre><code class="language-text">主题规则
 {json.dumps(rules, ensure_ascii=False)}
 
@@ -77,7 +77,7 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 - 输入 [{&quot;head&quot;:&quot;寒溪热&quot;,&quot;relation&quot;:&quot;可能后果&quot;,&quot;tail&quot;:&quot;感染消化道或呼吸道&quot;}] → {&quot;text&quot;:&quot;寒溪热有可能感染消化道或呼吸道。&quot;}
 - 输入 [{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生日期&quot;,&quot;tail&quot;:&quot;1998年&quot;},{&quot;head&quot;:&quot;周衡&quot;,&quot;relation&quot;:&quot;出生地点&quot;,&quot;tail&quot;:&quot;青云市&quot;}] → {&quot;text&quot;:&quot;周衡出生于1998年，出生地点是青云市。&quot;}
 </code></pre>
-<p>User 按 <a href="agent.py#L194">agent.py 第 194 行</a>、<a href="agent.py#L26">输入字段</a> 组装。</p>
+<p>User 按 <a href="agent.py#L209">agent.py 第 209 行</a>、<a href="agent.py#L26">输入字段</a> 组装。</p>
 <pre><code class="language-text">主题规则
 {json.dumps(rules, ensure_ascii=False)}
 
@@ -85,7 +85,7 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 {json.dumps(data[&#39;三元组&#39;], ensure_ascii=False)}
 </code></pre>
 <h2 id="section-4">compare</h2>
-<p>System 来自 <a href="agent.py#L16">agent.py 第 16 行（角色）</a>、<a href="agent.py#L43">第 43 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L185">TOPIC_RULES</a> 与 <a href="agent.py#L194">messages()</a>。</p>
+<p>System 来自 <a href="agent.py#L16">agent.py 第 16 行（角色）</a>、<a href="agent.py#L43">第 43 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L200">TOPIC_RULES</a> 与 <a href="agent.py#L209">messages()</a>。</p>
 <pre><code class="language-text">你是信息抽取质量检查专家，需要对照原文、重建文本和编号基线，找出漏抽、错误配对、重建错误和范围外信息，只输出这四类差异的 JSON。
 对照原文、重建文本与编号基线逐项审计，输出漏抽、错误配对、重建错误和范围外四类差异。
 执行步骤：
@@ -96,38 +96,44 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 5. 找出漏抽与范围外：仅把当前基线完全没有对应条目、且有原文直接依据的规则内纯漏抽事实记入“漏抽”；本主题规则下无对应关系的信息简短记入“范围外”。
 6. 去重输出：漏抽按 (head, relation, tail) 去重；错误配对与重建错误按 baseline_index 去重。
 注意要点：
-1. 实体命名、括号拆分与显式别名：
+1. 实体命名、括号处理与精准别名：
 - 实体须有具体名字：全文没有具体名字的泛指称谓（如“母亲”“妈妈”“某演员”“小公主”）、代词及仅用数量概括的群体跳过；基线已有的无名泛称记“错误配对”建议整删。
-- 去掉最外层成对书名号或引号（保留内部标点）、人名前后附带的职衔或敬称（如“博士”“院士”“先生”），以及紧贴作品名前后的类别或形式词（如“影片《X》”“书籍《X》”“同名专辑《X》”“《X》栏目”“X MV”只留纯作品名 X）。
-- 实体名末尾带括号写着外文原名、缩写、艺名或别称时（如“凌云科技（Lingyun）”“周明远（阿远）”；正式公司名中间的地域字样如“XX（北京）有限公司”保留完整），不要连着括号整串保留：记“错误配对”建议拆成两条独立条目，分别用括号外名称和括号内名称。
-- 原文明确写出同一核心实体的艺名、又称、原名、别称或括号外文名/缩写时，不同称呼各自保留，不算重复；对该实体在文中明确写出的核心事实（如作品、毕业院校、创始人、成立时间、出版机构、亲属关系），若基线只抽了一个称呼、漏了另一个明确称呼，记入“漏抽”（仅限原文写明的等价称呼，不自行杜撰，也不对无把握的“所属机构”盲目复制）。
+- 去掉最外层成对书名号或引号（保留内部标点）、人名前后附带的现代职衔或敬称（如“博士”“院士”“先生”“教授”“老师”；历史或王室封号如“亲王”“王子”“国王”“女王”保留），以及作品名前后多带的“影片”“书籍”“同名专辑”“栏目”“MV”等词（如“影片《X》”“《X》栏目”“X MV”只留纯作品名 X）。
+- 实体名末尾带成对括号写着外文名或别称、且括号外是完整名称时（正式公司名中间的地域字样如“XX（北京）有限公司”保留完整），不要连着括号整串保留：
+  ① 属于八类作品关系（主演、演唱者、音乐创作者、导演、编剧、饰演者、出版机构、作者）且括号内为常规外文名、现代艺名、原名或作品别称时，记“错误配对”建议拆成括号外与括号内两条独立条目；
+  ② 其余情况（非作品关系，或括号内为古人字号、姓前名后带逗号的倒写外文名、绰号等），记“错误配对”建议只去掉末尾括号、保留括号外主名。
+- 精准别名补漏（仅限上述八类作品关系）：原文明确写出作品本身的又名/外文名，或现代人物的原名、本名、曾用名、艺名、笔名及常规外文名，且基线只抽了一个称呼、漏了另一个明确称呼时，记入“漏抽”；严禁对古人字/号/别号、姓前名后带逗号的倒写外文名（如“Smith，John”）、绰号/昵称/简称/笼统又称，以及其余非作品关系（如毕业院校、所属机构、创始人、主持人、妻子/亲属、所处时代等）复制别名。
 2. 毕业院校与所属机构边界：
-- “毕业院校”及高校类“所属机构”只留学校主体名，去掉院系、二级学院、专业、年级、学历、研究所及末尾括号校区/学历注（如“青川大学数学系”“青川大学2006级表演系本科”“青川大学（北京）”均建议改为“青川大学”）；原文写“某校校友/著名校友”直接支持“毕业院校”。
+- “毕业院校”去掉系（如“XX系”）、专业、年级、学历、班及末尾括号注，只留学校主体名（如“青川大学数学系”“青川大学2006级表演系本科”“青川大学（北京）”均建议改为“青川大学”），但保留独立的二级学院或分院名（如“青川大学法学院”保持原样）；高校类“所属机构”保持原文完整工作单位名称（院系、学院、研究院、研究中心均保留不截短）；原文写“某校校友/著名校友”直接支持“毕业院校”。
 - 以下四类不作“所属机构”，基线已有项记“错误配对”建议直删：
   ① 政党或政治面貌（如中国共产党等）；
-  ② 原文明写“曾任”“原任”“前任”“原”的已离开机构；
-  ③ 协会、学会、研究会、联合会、促进会、理事会、委员会及人大、政协等社会兼职团体；
+  ② 原文明写“曾任”“历任”“原任”“前任”“原”，或履历中已离开、随后转任他处的过往单位（如“毕业后先在某单位工作两年”后转任新单位；明确写“现任”“现为”或最后在职的单位保留）；
+  ③ 协会、学会、研究会、联合会、理事会、委员会及人大、政协等社会兼职团体（不含商会、工会、促进会）；
   ④ 剧情简介中虚构角色的虚构单位，或原文未明确归属的顺带提及机构。
 3. 作品、机构与时间边界：
-- 常见同义表达支持抽取：原文写“出演/参演某片”“在某剧中饰演某角色”支持“主演”；说明某歌手/组合的“代表作/代表作品”是某歌曲或专辑支持“演唱者”，某演员的“代表作/代表作品”是某影视作品支持“主演”（“代表作品”不是主观评价）；“创办/创立/成立”支持“创始人”和“成立时间”。
-- 对“所属机构”“创始人”“成立时间”“首播时间”“出版/发行时间”记“漏抽”时保持克制：仅当原文用直接明确的动词写出归属、创办、成立、首播或出版发行时才记入，不从模糊经历、顺带提及或兼职头衔里推测。
-- 同一机构已抽“创始人”或“法人”时，不再重复抽宽泛的“所属机构”；规则同时包含成对正反关系（如“父亲/母亲”与“儿子/女儿”）时，按各自方向分别核对，不互相判重。
+- 常见同义表达支持抽取：
+  ① 演艺与创作：“出演/参演某影视剧”“在某剧中饰演某角色”支持“主演”（出演歌曲 MV 不作“主演”）；歌手/组合发行、推出、发售个人专辑或单曲，或其“代表作/代表作品”为歌曲或专辑支持“演唱者”；演员的“代表作/代表作品”为影视作品支持“主演”（“代表作品”不是主观评价）；
+  ② 制作、上映与出版：“监制”支持“制片人”；电影“上映/首映”时间支持“首播时间”；电视台、卫视、电台、影视或传媒公司为作品的出品、制作、承制、推出或发行方时支持“出版机构”；
+  ③ 综艺与创办：参加选秀、真人秀或综艺节目（含比赛）支持“嘉宾”（综艺参与人不作“主要人物”）；“创办/创立/成立”支持“创始人”和“成立时间”。
+- 对“所属机构”“创始人”“成立时间”“首播时间”“出版/发行时间”记“漏抽”时保持克制：仅当原文用直接明确的动词写出归属、创办、成立、首播/上映或出版发行时才记入，不从模糊经历、顺带提及或兼职头衔里推测；同一机构已抽“创始人”或“法人”时，不再另记宽泛“所属机构”漏抽（基线已有的不强删）。
+- 亲属关系（如“父亲/母亲”与“儿子/女儿”）按原文直接陈述的方向核对，正反两条并存时不互相判重，也不由一方反向强补另一方。
+- 具体日期只保留纯年月日，去掉“月份”“底”“初”“中旬”“母亲节”“晚几点”等附加词（如“2008年9月底”改为“2008年9月”，“2008年2月份”改为“2008年2月”）。
 - 以下五类归入范围外，基线已有项记“错误配对”建议直删：
   ① 还没发生、筹备中或已失效的状态（筹拍中、计划中、待定等）；
   ② 空泛的主观评价、荣誉奖项与通用类别词；
-  ③ 音乐组合或乐队的组成成员（“由A、B组成某组合”）不作“创始人”；
-  ④ 仅用于播映的电视频道/广播频道，原文未表明其为出品或出版方时不作“出版机构”；舞台剧公演时间或每周固定播出时段（如“每周五晚20:00”）不作影视“首播时间”；
+  ③ 音乐组合或乐队的组成成员（“由A、B组成某组合”）不作“创始人”；出演歌曲 MV 不作“主演”；
+  ④ 原文只写“在某频道播出/登陆某频道”、未表明出品、制作、承制或推出方时，电视频道/广播频道不作“出版机构”；舞台剧公演时间或每周固定播出时段（如“每周五晚20:00”）不作影视“首播时间”；
   ⑤ 抽作具体日期时间（出版/发行时间、首播时间、成立时间）时，缺少明确日期的模糊时间（如“后来”“早年”）及伴随精确日期的时代修饰词归入范围外；但规则含“所处时代”等朝代关系时，明确的历史朝代或时代（如“西汉”“明末”“清末”）保留，“当代”“现代”等非历史朝代词归入范围外。
 4. 输出协议：只返回 {&quot;漏抽&quot;:[],&quot;错误配对&quot;:[],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}（无差异填 []），baseline_index 从 0 开始，triple 仅含三键：
 - 漏抽：{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;规则内关系名&quot;,&quot;tail&quot;:&quot;&quot;,&quot;evidence&quot;:&quot;&quot;}
 - 错误配对：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;issue&quot;:&quot;&quot;,&quot;evidence&quot;:&quot;&quot;,&quot;suggestion&quot;:&quot;&quot;}
 - 重建错误：{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;note&quot;:&quot;&quot;}；范围外：[&quot;简短说明&quot;]。
-示例 1（去院系后缀 + 删政党与曾任机构）：原文“周明远，1980年毕业于青川大学数学系，曾任星海研究院副院长，中国共产党党员，现任凌云科技有限公司首席科学家。”编号基线为 0: 周明远—毕业院校—青川大学数学系，1: 周明远—所属机构—星海研究院，2: 周明远—所属机构—中国共产党，3: 周明远—所属机构—凌云科技有限公司。
-输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川大学数学系&quot;},&quot;issue&quot;:&quot;毕业院校多带院系后缀，应只留学校主体名&quot;,&quot;evidence&quot;:&quot;毕业于青川大学数学系&quot;,&quot;suggestion&quot;:&quot;将 tail 改为“青川大学”&quot;},{&quot;baseline_index&quot;:1,&quot;triple&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;星海研究院&quot;},&quot;issue&quot;:&quot;原文为“曾任”，属已离开的机构&quot;,&quot;evidence&quot;:&quot;曾任星海研究院副院长&quot;,&quot;suggestion&quot;:&quot;删除该所属机构条目&quot;},{&quot;baseline_index&quot;:2,&quot;triple&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国共产党&quot;},&quot;issue&quot;:&quot;政党不作所属机构&quot;,&quot;evidence&quot;:&quot;中国共产党党员&quot;,&quot;suggestion&quot;:&quot;删除该所属机构条目&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}
-示例 2（去形式词与书名号 + 括号外文名拆两条 + 艺名补漏）：原文“林晚晴，艺名苏浅，毕业于青川艺术学院，与晨星组合（Morning Star）共同演唱影片《听风录》主题曲。”编号基线为 0: 林晚晴—毕业院校—青川艺术学院，1: 影片《听风录》—演唱者—林晚晴，2: 听风录—演唱者—晨星组合（Morning Star）；重建覆盖三条基线。
-输出：{&quot;漏抽&quot;:[{&quot;head&quot;:&quot;苏浅&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川艺术学院&quot;,&quot;evidence&quot;:&quot;林晚晴，艺名苏浅，毕业于青川艺术学院&quot;},{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;苏浅&quot;,&quot;evidence&quot;:&quot;林晚晴，艺名苏浅……共同演唱影片《听风录》主题曲&quot;}],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:1,&quot;triple&quot;:{&quot;head&quot;:&quot;影片《听风录》&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;},&quot;issue&quot;:&quot;主体带“影片”形式词和外层书名号&quot;,&quot;evidence&quot;:&quot;共同演唱影片《听风录》主题曲&quot;,&quot;suggestion&quot;:&quot;将 head 改为“听风录”&quot;},{&quot;baseline_index&quot;:2,&quot;triple&quot;:{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;晨星组合（Morning Star）&quot;},&quot;issue&quot;:&quot;尾实体末尾带括号外文原名合写&quot;,&quot;evidence&quot;:&quot;晨星组合（Morning Star）&quot;,&quot;suggestion&quot;:&quot;拆分为 tail 分别为“晨星组合”与“Morning Star”的两条独立条目&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}
+示例 1（去系后缀 + 删政党与历任旧机构）：原文“周明远，1980年毕业于青川大学数学系，历任星海研究院副院长，中国共产党党员，现任凌云科技有限公司首席科学家。”编号基线为 0: 周明远—毕业院校—青川大学数学系，1: 周明远—所属机构—星海研究院，2: 周明远—所属机构—中国共产党，3: 周明远—所属机构—凌云科技有限公司。
+输出：{&quot;漏抽&quot;:[],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:0,&quot;triple&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川大学数学系&quot;},&quot;issue&quot;:&quot;毕业院校多带系后缀，应只留学校主体名&quot;,&quot;evidence&quot;:&quot;毕业于青川大学数学系&quot;,&quot;suggestion&quot;:&quot;将 tail 改为“青川大学”&quot;},{&quot;baseline_index&quot;:1,&quot;triple&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;星海研究院&quot;},&quot;issue&quot;:&quot;原文为“历任”，属已离开的过往单位&quot;,&quot;evidence&quot;:&quot;历任星海研究院副院长&quot;,&quot;suggestion&quot;:&quot;删除该所属机构条目&quot;},{&quot;baseline_index&quot;:2,&quot;triple&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国共产党&quot;},&quot;issue&quot;:&quot;政党不作所属机构&quot;,&quot;evidence&quot;:&quot;中国共产党党员&quot;,&quot;suggestion&quot;:&quot;删除该所属机构条目&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}
+示例 2（去作品多余词与书名号 + 作品系括号拆两条 + 仅作品系补艺名）：原文“林晚晴，艺名苏浅，毕业于青川艺术学院，与晨星组合（Morning Star）共同演唱影片《听风录》主题曲。”编号基线为 0: 林晚晴—毕业院校—青川艺术学院，1: 影片《听风录》—演唱者—林晚晴，2: 听风录—演唱者—晨星组合（Morning Star）；重建覆盖三条基线。
+输出：{&quot;漏抽&quot;:[{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;苏浅&quot;,&quot;evidence&quot;:&quot;林晚晴，艺名苏浅……共同演唱影片《听风录》主题曲&quot;}],&quot;错误配对&quot;:[{&quot;baseline_index&quot;:1,&quot;triple&quot;:{&quot;head&quot;:&quot;影片《听风录》&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;},&quot;issue&quot;:&quot;主体多带“影片”和外层书名号&quot;,&quot;evidence&quot;:&quot;共同演唱影片《听风录》主题曲&quot;,&quot;suggestion&quot;:&quot;将 head 改为“听风录”&quot;},{&quot;baseline_index&quot;:2,&quot;triple&quot;:{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;晨星组合（Morning Star）&quot;},&quot;issue&quot;:&quot;演唱者属作品关系，尾实体末尾带括号外文原名合写&quot;,&quot;evidence&quot;:&quot;晨星组合（Morning Star）&quot;,&quot;suggestion&quot;:&quot;拆分为 tail 分别为“晨星组合”与“Morning Star”的两条独立条目&quot;}],&quot;重建错误&quot;:[],&quot;范围外&quot;:[]}
 </code></pre>
-<p>User 按 <a href="agent.py#L194">agent.py 第 194 行</a>、<a href="agent.py#L43">输入字段</a> 组装。</p>
+<p>User 按 <a href="agent.py#L209">agent.py 第 209 行</a>、<a href="agent.py#L43">输入字段</a> 组装。</p>
 <pre><code class="language-text">主题规则
 {json.dumps(rules, ensure_ascii=False)}
 
@@ -141,17 +147,17 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 {json.dumps(data[&#39;编号基线三元组&#39;], ensure_ascii=False)}
 </code></pre>
 <h2 id="section-5">revise_entities</h2>
-<p>System 来自 <a href="agent.py#L17">agent.py 第 17 行（角色）</a>、<a href="agent.py#L85">第 85 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L185">TOPIC_RULES</a> 与 <a href="agent.py#L194">messages()</a>。</p>
+<p>System 来自 <a href="agent.py#L17">agent.py 第 17 行（角色）</a>、<a href="agent.py#L91">第 91 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L200">TOPIC_RULES</a> 与 <a href="agent.py#L209">messages()</a>。</p>
 <pre><code class="language-text">你是实体候选复核专家，需要结合原文、初抽候选、当前三元组和对比差异，补全遗漏并纠正误认的候选，只输出一层字符串 JSON 数组，无候选返回 []。
 结合原文、初抽候选、基线三元组和差异诊断，复核并输出完整的候选实体数组。
 执行步骤：
 1. 保留能参与本主题关系的具名实体与原文时间/朝代值，删掉整句叙述、没有具体名字的泛指称谓、代词、空泛评价及自造简称。
-2. 对照原文与“差异”，补全遗漏实体，以及原文明确写出的艺名、又称、原名、括号外文名或缩写（拆成独立字符串分别列出，不要把括号连同中英文合写在一项里）。
-3. 规范名称：去掉最外层书名号或引号（保留内部标点）、人名前后的职衔或敬称（如“博士”“院士”“先生”）、紧贴作品名前后的类别或形式词（如“影片《X》”“《X》栏目”“X MV”只留 X）；毕业院校及高校机构去掉院系、专业、年级、学历、研究所及末尾括号注，只留学校主体名（正式公司名中间的地域字样如“XX（北京）有限公司”保留完整）。
-4. 删掉政党名、原文明写“曾任/原”的已离开机构、协会/学会/研究会/人大/政协等兼职社团、每周固定播出时段及非历史朝代的泛指词（如“当代”）。
+2. 对照原文与“差异”，补全遗漏实体；对于作品又名/外文名，以及现代人物的原名、本名、艺名、笔名、常规外文名，拆成独立字符串分别列出（不把括号连同中英文合写在一项里，不收录古人字/号/别号及姓前名后带逗号的倒写外文名）。
+3. 规范名称：去掉最外层书名号或引号（保留内部标点）、人名前后的现代职衔或敬称（如“博士”“院士”“先生”“教授”“老师”；保留“亲王”“王子”等王室封号）、作品名前后多带的“影片”“栏目”“MV”等词；日期只留纯年月日，去掉“月份”“底”“初”“晚几点”等附加词；毕业院校去掉系、专业、年级、学历、班及末尾括号注（保留二级学院、高校工作单位全称及公司名中间地域字样如“XX（北京）有限公司”）。
+4. 仅删掉政党名、每周固定播出时段和“当代”“现代”等非历史朝代词；其余具名学校、公司和机构一律保留，不提前删除。
 5. 去重后输出一层非空字符串 JSON 数组（如 [&quot;听风录&quot;,&quot;林晚晴&quot;,&quot;苏浅&quot;,&quot;青川艺术学院&quot;]）；官方候选类型仅供参考，以实际语义为准，无候选返回 []。
 </code></pre>
-<p>User 按 <a href="agent.py#L194">agent.py 第 194 行</a>、<a href="agent.py#L85">输入字段</a> 组装。</p>
+<p>User 按 <a href="agent.py#L209">agent.py 第 209 行</a>、<a href="agent.py#L91">输入字段</a> 组装。</p>
 <pre><code class="language-text">主题规则
 {json.dumps(rules, ensure_ascii=False)}
 
@@ -168,36 +174,40 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 {json.dumps(data[&#39;差异&#39;], ensure_ascii=False)}
 </code></pre>
 <h2 id="section-6">add</h2>
-<p>System 来自 <a href="agent.py#L18">agent.py 第 18 行（角色）</a>、<a href="agent.py#L95">第 95 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L185">TOPIC_RULES</a> 与 <a href="agent.py#L194">messages()</a>。</p>
+<p>System 来自 <a href="agent.py#L18">agent.py 第 18 行（角色）</a>、<a href="agent.py#L101">第 101 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L200">TOPIC_RULES</a> 与 <a href="agent.py#L209">messages()</a>。</p>
 <pre><code class="language-text">你是三元组补漏专家，需要根据原文、对比差异和 schema 规则，补全当前集合尚未覆盖、且有原文直接依据的新三元组，只输出 {&quot;add&quot;:[...]}。
 补充原文直接支持、当前编号三元组尚未覆盖的新事实。
 执行步骤：
-1. 先核验“差异.漏抽”中的候选，把有原文直接依据、且当前集合尚无对应旧条目的纯漏抽事实按 schema 规则补入（当前集合已有写错或合写旧条目的问题跳过，不另补替身）。
-2. 再逐一扫描当前集合中的主体、能作主体的客体，以及原文中其他明确具名的主要人物、作品或机构，按 schema 规则补全原文直接支持的明确事实；边缘推断留白跳过（当前集合为空时，直接按本主题关系逐句扫描原文补全）。
+1. 先核验“差异.漏抽”中的候选，把有原文直接依据、且当前集合尚无对应旧条目的纯漏抽事实按 schema 规则补入（当前集合已有写错或带括号合写旧条目的问题跳过，不另补替身或拆括号）。
+2. 当前集合为空时，直接按本主题关系逐句扫描原文补全；当前集合非空时，仅补原文里明确写出、但被“差异.漏抽”漏记的核心事实，不脱离“差异.漏抽”自行复制别名，也不顺带外推所属机构、亲属或次要人物。
 3. 核对每条新补三元组：关系名严格在规则内，主体、客体、方向与原文直接依据一致且未与当前集合重复，输出 {&quot;add&quot;:[...]}（无则 {&quot;add&quot;:[]}）。
 注意要点：
 1. 有效依据与补漏克制：
 - 候选池仅供参考，可直接补原文中其他有依据的具名实体；官方类型标签仅供参考，以实际语义与原文依据为准。
-- 常见同义表达支持补入：原文写“某校校友/著名校友”支持“毕业院校”；“出演/参演某片”“在某剧中饰演某角色”支持“主演”；歌手/组合的“代表作/代表作品”支持“演唱者”，演员的“代表作/代表作品”支持“主演”；“创办/创立/成立”支持“创始人”和“成立时间”。
-- 对“所属机构”“创始人”“成立时间”“首播时间”“出版/发行时间”保持克制：仅当原文用直接明确的动词写出归属、创办、成立、首播或出版发行时才补入，不从模糊经历、顺带提及或兼职头衔里推测。
-- 同一机构已有“创始人”或“法人”时，不重复补宽泛的“所属机构”；规则同时包含成对正反关系（如“父亲/母亲”与“儿子/女儿”）时可按各自方向分别补齐。
-2. 实体规范与显式别名同步：
-- 去掉最外层书名号或引号（保留内部标点）、人名前后附带的职衔或敬称（如“博士”“院士”“先生”）、紧贴作品名前后的类别或形式词（如“影片《X》”“《X》栏目”“X MV”只留 X），以及实体末尾括号里的外文原名、缩写或艺名（拆成独立实体分别补入，不把括号整串写进实体名；正式公司名中间的地域字样如“XX（北京）有限公司”保留完整）。
-- “毕业院校”及高校类“所属机构”只填学校主体名，去掉院系、二级学院、专业、年级、学历、研究所及末尾括号注。
-- 当原文明确写出同一核心实体的艺名、又称、原名、别称或括号外文名/缩写时，对该实体在文中明确写出的核心事实（作品、毕业院校、创始人、成立时间、出版机构、亲属关系）可同步补全对应别称的条目；不对无把握的“所属机构”盲目复制。
+- 常见同义表达支持补入：
+  ① 院校与演艺：“某校校友/著名校友”支持“毕业院校”；“出演/参演某影视剧”“在某剧中饰演某角色”支持“主演”（出演歌曲 MV 不作“主演”）；歌手/组合发行、推出、发售个人专辑或单曲，或其“代表作/代表作品”为歌曲或专辑支持“演唱者”；演员的“代表作/代表作品”为影视作品支持“主演”；
+  ② 制作、上映与出版：“监制”支持“制片人”；电影“上映/首映”时间支持“首播时间”；电视台、卫视、电台、影视或传媒公司为作品的出品、制作、承制、推出或发行方时支持“出版机构”；
+  ③ 综艺与创办：参加选秀、真人秀或综艺节目（含比赛）支持“嘉宾”（综艺参与人不作“主要人物”）；“创办/创立/成立”支持“创始人”和“成立时间”。
+- 对“所属机构”“创始人”“成立时间”“首播时间”“出版/发行时间”保持克制：仅当原文用直接明确的动词写出归属、创办、成立、首播/上映或出版发行时才补入，不从模糊经历、顺带提及或兼职头衔里推测。
+- 同一机构已有“创始人”或“法人”时，不重复补宽泛的“所属机构”；亲属关系（如“父亲/母亲”与“儿子/女儿”）仅按原文直接陈述的方向补入，不反向推补另一方。
+2. 实体规范与精准别名同步：
+- 去掉最外层书名号或引号（保留内部标点）、人名前后附带的现代职衔或敬称（如“博士”“院士”“先生”“教授”“老师”；保留“亲王”“王子”“国王”“女王”等王室封号）、作品名前后多带的“影片”“栏目”“MV”等词，以及实体末尾括号里的外文名或别称（不把括号整串写进实体名；正式公司名中间的地域字样如“XX（北京）有限公司”保留完整）；日期只留纯年月日，去掉“月份”“底”“初”“中旬”“晚几点”等附加词。
+- “毕业院校”去掉系、专业、年级、学历、班及末尾括号注，保留独立二级学院或分院名；高校类“所属机构”保留原文完整工作单位名称（含院系、学院、研究院、研究中心）。
+- 精准别名同步（仅限八类作品关系）：仅对“主演、演唱者、音乐创作者、导演、编剧、饰演者、出版机构、作者”这八类作品关系，可同步补全原文明确写出的作品又名/外文名，以及现代人物的原名、本名、曾用名、艺名、笔名和常规外文名。
+- 以下别名严禁复制补入：古人的字、号、别号；姓前名后带逗号的倒写外文名（如“Smith，John”）；绰号、昵称、简称、缩写或笼统“又称”；以及其余非作品关系（如毕业院校、所属机构、创始人、主持人、妻子/亲属、所处时代等）。
 3. 以下五类跳过，不补入：
 - 还没发生、筹备中或已失效的状态（筹拍中、计划中、待定等）。
 - 空泛的主观评价、荣誉奖项与通用类别词。
 - 全文没有具体名字的泛指称谓（如“妈妈”“某演员”“小公主”）、代词或数量概括群体；剧情简介中虚构角色的虚构单位。
-- 政党（如中国共产党）、原文明写“曾任/原任/前任/原”的已离开机构、协会/学会/研究会/联合会/促进会/理事会/委员会及人大/政协等兼职社团不补入“所属机构”；音乐组合/乐队的组成成员不补入“创始人”；仅用于播映的电视频道/广播频道未明示出品或出版时不补入“出版机构”；舞台剧公演时间或每周固定播出时段（如“每周五晚20:00”）不补入“首播时间”。
+- 政党（如中国共产党）、原文明写“曾任/历任/原任/前任/原”或履历中已离开并转任他处的过往单位（“现任/现为”或最后在职单位保留）、协会/学会/研究会/联合会/理事会/委员会及人大/政协等兼职社团（不含商会、工会、促进会）不补入“所属机构”；音乐组合/乐队的组成成员不补入“创始人”；出演歌曲 MV 不补入“主演”；原文只写“在某频道播出/登陆某频道”、未表明出品、制作、承制或推出方的电视频道不补入“出版机构”；舞台剧公演时间或每周固定播出时段（如“每周五晚20:00”）不补入“首播时间”。
 - 抽作具体日期时间（出版/发行时间、首播时间、成立时间）时，缺少明确日期的模糊时间（如“后来”“早年”）及伴随精确日期的时代修饰词跳过；“所处时代”等朝代关系跳过“当代”“现代”等非历史朝代词，保留明确的历史朝代或时代（如“西汉”“明末”“清末”）。
 4. 输出协议：{&quot;add&quot;:[{&quot;head&quot;:&quot;主体&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;客体&quot;,&quot;reason&quot;:&quot;原文依据&quot;}]}，四字段均须非空。
-示例 1（空基线补全 + 去院系 + 艺名同步）：原文“林晚晴，艺名苏浅，流行歌手，毕业于青川音乐学院声乐系，代表作品有《听风录》。”当前列表为空。
-输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;林晚晴&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川音乐学院&quot;,&quot;reason&quot;:&quot;毕业于青川音乐学院声乐系，毕业院校只留学校主体名&quot;},{&quot;head&quot;:&quot;苏浅&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川音乐学院&quot;,&quot;reason&quot;:&quot;原文写明林晚晴艺名苏浅，同步补全该称呼的毕业院校&quot;},{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;,&quot;reason&quot;:&quot;林晚晴为流行歌手，代表作品有《听风录》&quot;},{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;苏浅&quot;,&quot;reason&quot;:&quot;原文写明林晚晴艺名苏浅，同步补全该称呼的演唱者&quot;}]}
-示例 2（精准补漏 + 主动跳过禁抽项）：原文“周明远，中国共产党党员，中国影视家协会理事，曾任星海剧团演员，与陈峰组成晨星组合，2018年出演电影《归途》。”当前列表为空。
-输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;归途&quot;,&quot;relation&quot;:&quot;主演&quot;,&quot;tail&quot;:&quot;周明远&quot;,&quot;reason&quot;:&quot;原文明确写周明远出演电影《归途》；政党、协会、曾任机构与音乐组合组成成员均按规则跳过&quot;}]}
+示例 1（空基线补全 + 毕业院校去系 + 选秀补嘉宾 + 推出专辑补演唱者并仅作品系同步艺名）：原文“林晚晴，艺名苏浅，流行歌手，毕业于青川音乐学院声乐系，曾参加选秀节目《星光之夜》，2016年发行个人专辑《听风录》。”当前列表为空。
+输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;林晚晴&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川音乐学院&quot;,&quot;reason&quot;:&quot;毕业于青川音乐学院声乐系，毕业院校去掉系后缀只留学校主体名，且毕业院校不复制艺名&quot;},{&quot;head&quot;:&quot;星光之夜&quot;,&quot;relation&quot;:&quot;嘉宾&quot;,&quot;tail&quot;:&quot;林晚晴&quot;,&quot;reason&quot;:&quot;参加选秀节目《星光之夜》支持嘉宾，且嘉宾属非作品关系不复制艺名&quot;},{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;,&quot;reason&quot;:&quot;歌手发行个人专辑《听风录》支持演唱者&quot;},{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;苏浅&quot;,&quot;reason&quot;:&quot;原文写明林晚晴艺名苏浅，演唱者属作品关系，同步补全艺名条目&quot;},{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;出版/发行时间&quot;,&quot;tail&quot;:&quot;2016年&quot;,&quot;reason&quot;:&quot;2016年发行个人专辑《听风录》&quot;}]}
+示例 2（按差异精准补漏 + 主动跳过禁抽项、古人字号与反向亲子）：原文“周明远，号松溪，中国共产党党员，中国影视家协会理事，历任星海剧团演员，与陈峰组成晨星组合，曾出演歌曲《星光》MV，主演电影《归途》，著有《光影随笔》；其子周念。”当前第 0 条为 {&quot;head&quot;:&quot;光影随笔&quot;,&quot;relation&quot;:&quot;作者&quot;,&quot;tail&quot;:&quot;周明远&quot;}，第 1 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;儿子&quot;,&quot;tail&quot;:&quot;周念&quot;}，差异.漏抽含《归途》主演周明远。
+输出：{&quot;add&quot;:[{&quot;head&quot;:&quot;归途&quot;,&quot;relation&quot;:&quot;主演&quot;,&quot;tail&quot;:&quot;周明远&quot;,&quot;reason&quot;:&quot;原文明确写周明远主演电影《归途》；政党、协会、历任单位、组合组成成员、歌曲MV出演、别号“松溪”及反向亲子均按规则跳过&quot;}]}
 </code></pre>
-<p>User 按 <a href="agent.py#L194">agent.py 第 194 行</a>、<a href="agent.py#L95">输入字段</a> 组装。</p>
+<p>User 按 <a href="agent.py#L209">agent.py 第 209 行</a>、<a href="agent.py#L101">输入字段</a> 组装。</p>
 <pre><code class="language-text">主题规则
 {json.dumps(rules, ensure_ascii=False)}
 
@@ -217,7 +227,7 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 {json.dumps(data[&#39;已执行修改记录&#39;], ensure_ascii=False)}
 </code></pre>
 <h2 id="section-7">replace</h2>
-<p>System 来自 <a href="agent.py#L19">agent.py 第 19 行（角色）</a>、<a href="agent.py#L124">第 124 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L185">TOPIC_RULES</a> 与 <a href="agent.py#L194">messages()</a>。</p>
+<p>System 来自 <a href="agent.py#L19">agent.py 第 19 行（角色）</a>、<a href="agent.py#L134">第 134 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L200">TOPIC_RULES</a> 与 <a href="agent.py#L209">messages()</a>。</p>
 <pre><code class="language-text">你是三元组修订专家，需要根据原文、对比差异和 schema 规则，修正或拆分当前集合中存在错误的三元组，只输出 {&quot;replace&quot;:[...]}。
 修正或拆分当前编号三元组中主体、端点、关系名、方向或合写别名有误的项。
 执行步骤：
@@ -225,22 +235,26 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 2. 只改写或拆分确有错误的已有条目（每个编号仅参与一次操作）；已正确的条目，或整条事实不成立、应当整删的条目，直接跳过不做改写。
 3. 为每项操作构造至少 1 条非空 new_triples（关系严格在规则内且有原文直接依据），输出 {&quot;replace&quot;:[...]}（无则 {&quot;replace&quot;:[]}）。
 注意要点：
-1. 毕业院校与高校机构去后缀：
-- “毕业院校”及高校类“所属机构”一律只留学校主体名，去掉院系、二级学院、专业、年级、学历、研究所及末尾括号校区/学历注（如“青川大学数学系”“青川大学影视学院”“青川大学2006级表演系本科”“青川大学（北京）”“青川学院（专）”均改为学校主体名）。
-2. 括号别名拆分与名称规范：
-- 实体名末尾带括号写着外文原名、缩写、艺名或别称时（如“凌云科技（Lingyun）”“周明远（阿远）”“星海广播公司（SBC）”），用单条拆分格式（new_triples 含 2 条）一步拆成括号外名称与括号内名称两条独立规范条目（正式公司名中间的地域字样如“XX（北京）有限公司”保持完整不拆）。
-- 去掉最外层成对书名号或引号（保留内部标点）、人名前后附带的职衔或敬称（如“博士”“院士”“先生”），以及紧贴作品名前后的类别或形式词（如“影片《X》”“书籍《X》”“同名专辑《X》”“《X》栏目”“X MV”只留纯作品名 X）。
+1. 毕业院校去后缀与日期规范：
+- 仅对“毕业院校”去掉系（如“XX系”）、专业、年级、学历、班及末尾括号注，改为学校主体名（如“青川大学数学系”“青川大学2006级表演系本科”“青川大学（北京）”“青川学院（专）”均改为学校主体名），但保留独立二级学院或分院名（如“青川大学法学院”保持原样不改）。
+- 高校类“所属机构”（如“青川大学数学系”“青川大学生命科学研究院”）保持原文完整工作单位名称，不截短。
+- 具体日期只保留纯年月日，去掉“月份”“底”“初”“中旬”“母亲节”“晚几点”等附加词（如“2008年9月底”改为“2008年9月”，“2008年2月份”改为“2008年2月”）。
+2. 末尾括号处理与名称规范：
+- 仅当实体名末尾带成对括号写着外文名或别称、且括号外是完整名称时才处理（无括号实体不乱拆，正式公司名中间的地域字样如“XX（北京）有限公司”保持完整）：
+  ① 属于八类作品关系（主演、演唱者、音乐创作者、导演、编剧、饰演者、出版机构、作者）且括号内为常规外文名、现代艺名、原名或作品别称时，用单条拆分格式（new_triples 含 2 条）一步拆成括号外与括号内两条独立条目；
+  ② 其余情况（非作品关系，或括号内为古人字号、姓前名后带逗号的倒写外文名、绰号等），只去掉末尾括号保留括号外主名（new_triples 含 1 条，不做拆分）。
+- 去掉最外层成对书名号或引号（保留内部标点）、人名前后附带的现代职衔或敬称（如“博士”“院士”“先生”“教授”“老师”；历史或王室封号如“亲王”“王子”“国王”“女王”保留），以及作品名前后多带的“影片”“书籍”“同名专辑”“栏目”“MV”等词（如“影片《X》”“《X》栏目”“X MV”只留纯作品名 X）。
 3. 方向与关系核对：
-- 修正实体名或关系时，同步按原文核对并翻正主客体方向（如作品指向演员/导演/作者/演唱者，人物指向毕业院校/所属机构/所处时代，机构指向创始人/法人/成立时间，角色指向饰演者）。
+- 修正实体名或关系时，同步按原文核对并翻正主客体方向（如作品指向演员/导演/作者/演唱者，人物指向毕业院校/所属机构/所处时代，机构指向创始人/法人/成立时间，角色指向饰演者）；综艺/选秀参与人错抽为“主要人物”的改为“嘉宾”，电影上映时间错抽为“出版/发行时间”的改为“首播时间”。
 - 官方类型标签仅供参考，以实际语义和原文依据为准。
 4. 输出协议：reason 非空写明原因与依据，before 仅含三键并逐字复制当前编号项，单条修改（new_triples 含 1 条）与单条拆分（new_triples 含 2 条及以上）均支持：
 {&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;规则关系名&quot;,&quot;tail&quot;:&quot;&quot;}],&quot;reason&quot;:&quot;&quot;}]}
-示例 1（去院系后缀 + 去形式词与书名号）：当前第 0 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川大学数学系&quot;}，第 1 条为 {&quot;head&quot;:&quot;影片《听风录》&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}，原文“周明远毕业于青川大学数学系……林晚晴演唱影片《听风录》主题曲”。
-输出：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川大学数学系&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川大学&quot;}],&quot;reason&quot;:&quot;毕业院校只留学校主体名，去掉院系后缀“数学系”&quot;},{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;影片《听风录》&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}],&quot;reason&quot;:&quot;去掉作品名前的“影片”形式词和最外层书名号&quot;}]}
-示例 2（末尾括号外文名一步拆两条）：当前第 0 条为 {&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;晨星组合（Morning Star）&quot;}，原文“晨星组合（Morning Star）演唱歌曲《听风录》”。
-输出：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;晨星组合（Morning Star）&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;晨星组合&quot;},{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;Morning Star&quot;}],&quot;reason&quot;:&quot;末尾括号写着外文原名，拆分为中文名与外文名两条独立条目&quot;}]}
+示例 1（毕业院校去系 + 作品去多余词 + 所属机构只去括号留主名 + 日期去尾巴）：当前第 0 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川大学数学系&quot;}，第 1 条为 {&quot;head&quot;:&quot;影片《听风录》&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}，第 2 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;凌云科技（Lingyun）&quot;}，第 3 条为 {&quot;head&quot;:&quot;凌云科技&quot;,&quot;relation&quot;:&quot;成立时间&quot;,&quot;tail&quot;:&quot;2008年9月底&quot;}，原文“周明远毕业于青川大学数学系，现任凌云科技（Lingyun）首席科学家，公司成立于2008年9月底……林晚晴演唱影片《听风录》主题曲”。
+输出：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川大学数学系&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川大学&quot;}],&quot;reason&quot;:&quot;毕业院校去掉系后缀“数学系”，保留学校主体名&quot;},{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;影片《听风录》&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}],&quot;reason&quot;:&quot;去掉作品名前的“影片”和最外层书名号&quot;},{&quot;index&quot;:2,&quot;before&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;凌云科技（Lingyun）&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;凌云科技&quot;}],&quot;reason&quot;:&quot;所属机构属非作品关系，去掉末尾括号只保留主名，不做拆分&quot;},{&quot;index&quot;:3,&quot;before&quot;:{&quot;head&quot;:&quot;凌云科技&quot;,&quot;relation&quot;:&quot;成立时间&quot;,&quot;tail&quot;:&quot;2008年9月底&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;凌云科技&quot;,&quot;relation&quot;:&quot;成立时间&quot;,&quot;tail&quot;:&quot;2008年9月&quot;}],&quot;reason&quot;:&quot;具体日期去掉末尾“底”字，只留纯年月&quot;}]}
+示例 2（作品系末尾括号一步拆两条 + 综艺主要人物改嘉宾）：当前第 0 条为 {&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;晨星组合（Morning Star）&quot;}，第 1 条为 {&quot;head&quot;:&quot;星光之夜&quot;,&quot;relation&quot;:&quot;主要人物&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}，原文“晨星组合（Morning Star）演唱歌曲《听风录》；林晚晴参加选秀综艺《星光之夜》”。
+输出：{&quot;replace&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;晨星组合（Morning Star）&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;晨星组合&quot;},{&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;Morning Star&quot;}],&quot;reason&quot;:&quot;演唱者属作品关系，末尾括号写着常规外文名，拆分为中文名与外文名两条独立条目&quot;},{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;星光之夜&quot;,&quot;relation&quot;:&quot;主要人物&quot;,&quot;tail&quot;:&quot;林晚晴&quot;},&quot;new_triples&quot;:[{&quot;head&quot;:&quot;星光之夜&quot;,&quot;relation&quot;:&quot;嘉宾&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}],&quot;reason&quot;:&quot;参加选秀综艺节目的人物应为嘉宾，不作主要人物&quot;}]}
 </code></pre>
-<p>User 按 <a href="agent.py#L194">agent.py 第 194 行</a>、<a href="agent.py#L124">输入字段</a> 组装。</p>
+<p>User 按 <a href="agent.py#L209">agent.py 第 209 行</a>、<a href="agent.py#L134">输入字段</a> 组装。</p>
 <pre><code class="language-text">主题规则
 {json.dumps(rules, ensure_ascii=False)}
 
@@ -260,7 +274,7 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 {json.dumps(data[&#39;已执行修改记录&#39;], ensure_ascii=False)}
 </code></pre>
 <h2 id="section-8">remove</h2>
-<p>System 来自 <a href="agent.py#L20">agent.py 第 20 行（角色）</a>、<a href="agent.py#L147">第 147 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L185">TOPIC_RULES</a> 与 <a href="agent.py#L194">messages()</a>。</p>
+<p>System 来自 <a href="agent.py#L20">agent.py 第 20 行（角色）</a>、<a href="agent.py#L161">第 161 行（阶段规则）</a>；条件追加主题细则见 <a href="agent.py#L200">TOPIC_RULES</a> 与 <a href="agent.py#L209">messages()</a>。</p>
 <pre><code class="language-text">你是三元组审核专家，需要根据原文、当前编号三元组、已执行修改记录和对比差异，仅删除无原文依据、关系不成立、范围外或完全重复的条目，只输出 {&quot;remove&quot;:[...]}。
 按本步当前编号审核每条三元组，仅删除无原文依据、关系明显错误、范围外或完全字面重复的条目。
 执行步骤：
@@ -269,32 +283,33 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 3. 独立删除时 keep_index 和 keep_triple 均填 null；重复删除时填写保留条目的 keep_index 和 keep_triple，输出 {&quot;remove&quot;:[...]}（无则 {&quot;remove&quot;:[]}）。
 注意要点：
 1. 默认保留白名单（严禁误删）：
-- 常见同义表达保留：原文写“某校校友/著名校友”支持“毕业院校”保留；“出演/参演某片”“在某剧中饰演某角色”支持“主演”保留；歌手/组合的“代表作/代表作品”支持“演唱者”保留，演员的“代表作/代表作品”支持“主演”保留（“代表作品”不是主观评价）。
+- 常见同义表达保留：
+  ① 院校与演艺：“某校校友/著名校友”支持“毕业院校”保留；“出演/参演某影视剧”“在某剧中饰演某角色”支持“主演”保留；歌手/组合发行、推出、发售个人专辑或单曲，或其“代表作/代表作品”为歌曲或专辑支持“演唱者”保留；演员的“代表作/代表作品”为影视作品支持“主演”保留（“代表作品”不是主观评价）；
+  ② 制作、上映与出版：“监制”支持“制片人”保留；电影“上映/首映”时间支持“首播时间”保留；电视台、卫视、电台、影视或传媒公司为作品的出品、制作、承制、推出或发行方时，“出版机构”保留；
+  ③ 综艺与兼有机构：参加选秀、真人秀或综艺节目（含比赛）支持“嘉宾”保留；同一机构已有“创始人”或“法人”时，原文直接支持的“所属机构”不强删。
 - 同实体不同明确称呼各自保留：原文明确写出的本名、艺名、又称、简称、全称与外文名（如“林晚晴”与“苏浅”、“星海广播公司”与“SBC”）指向同一实体时，各自对应的合法条目全部保留，不要按简称/全称或中英文重复删掉。
-- 成对正反关系各自保留：规则同时包含成对正反关系（如“父亲/母亲”与“儿子/女儿”）时，各自按方向保留，不要互相删重。
-- 明确历史朝代保留：规则含“所处时代”等朝代关系时，明确的历史朝代或时代（如“西汉”“初唐”“明末”“清末”）保留，哪怕同句另有精确年份也不删。
+- 成对正反关系与历史朝代保留：规则同时包含成对正反关系（如“父亲/母亲”与“儿子/女儿”）时，各自按方向保留，不互相删重；规则含“所处时代”等朝代关系时，明确的历史朝代或时代（如“西汉”“初唐”“明末”“清末”）保留，哪怕同句另有精确年份也不删。
 - 合法结构保留：官方类型标签仅供参考，以实际语义和原文依据为准；同主体多客体全部保留；仅剩最后一条时有原文依据即保留。
 2. 独立删除清单：
-- 全文没有具体名字的泛指称谓（如“妈妈”“焦母”“某演员”“小公主”）、代词或数量概括群体直删；剧情简介中虚构角色的虚构单位直删。
-- 以下四类“所属机构”错抽直删：
+- 全文没有具体名字的泛指称谓（如“妈妈”“某演员”“小公主”）、代词或数量概括群体直删；剧情简介中虚构角色的虚构单位直删。
+- 以下三类“所属机构”错抽直删：
   ① 政党或政治面貌（如中国共产党等）；
-  ② 原文明写“曾任”“原任”“前任”“原”的已离开机构；
-  ③ 协会、学会、研究会、联合会、促进会、理事会、委员会及人大、政协等社会兼职团体；
-  ④ 同一实体已有更具体的“创始人”或“法人”覆盖同一机构时，删掉宽泛的“所属机构”。
+  ② 原文明写“曾任”“历任”“原任”“前任”“原”，或履历中已离开、随后转任他处的过往单位（明确写“现任”“现为”或最后在职的单位保留）；
+  ③ 协会、学会、研究会、联合会、理事会、委员会及人大、政协等社会兼职团体（不含商会、工会、促进会）。
 - 以下四类范围外或不成立项直删：
   ① 还没发生、筹备中或已失效的状态（筹拍中、计划中、待定等）；
   ② 空泛的主观评价、荣誉奖项与通用类别词；
-  ③ 音乐组合或乐队的组成成员误抽的“创始人”；
-  ④ 仅用于播映的电视频道/广播频道，原文未表明其为出品或出版方而误抽的“出版机构”；舞台剧公演时间或每周固定播出时段（如“每周五晚20:00”）误抽的“首播时间”；抽作具体日期时间时缺少明确日期的模糊时间（如“后来”“早年”）及伴随精确日期的时代修饰词，以及“所处时代”里的“当代”“现代”等非历史朝代词。
+  ③ 音乐组合或乐队的组成成员误抽的“创始人”；出演歌曲 MV 误抽的“主演”；
+  ④ 原文只写“在某频道播出/登陆某频道”、未表明出品、制作、承制或推出方而误抽的“出版机构”；舞台剧公演时间或每周固定播出时段（如“每周五晚20:00”）误抽的“首播时间”；抽作具体日期时间时缺少明确日期的模糊时间（如“后来”“早年”）及伴随精确日期的时代修饰词，以及“所处时代”里的“当代”“现代”等非历史朝代词。
 3. 重复去重（仅限完全同称呼重复）：
 - 同一实体同一称呼仅差外围书名号或标点的重复，留规范无外围标点一条。
 4. 输出协议：index 和 keep_index 取自本步“当前编号三元组”（非 baseline_index）且互不相同，同一 index 仅操作一次；before/keep_triple 仅含三键并逐字复制；reason 非空；格式 {&quot;remove&quot;:[{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;keep_index&quot;:0,&quot;keep_triple&quot;:{&quot;head&quot;:&quot;&quot;,&quot;relation&quot;:&quot;&quot;,&quot;tail&quot;:&quot;&quot;},&quot;reason&quot;:&quot;&quot;}]}。
-示例 1（独立删除政党、曾任机构、兼职协会与组合误作创始人）：原文“周明远，中国共产党党员，中国影视家协会理事，曾任星海研究院副院长；由陈峰、陆航组成晨星组合。”当前第 0 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国共产党&quot;}，第 1 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;星海研究院&quot;}，第 2 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国影视家协会&quot;}，第 3 条为 {&quot;head&quot;:&quot;晨星组合&quot;,&quot;relation&quot;:&quot;创始人&quot;,&quot;tail&quot;:&quot;陈峰&quot;}。
-输出：{&quot;remove&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国共产党&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;政党不作所属机构&quot;},{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;星海研究院&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;原文明写“曾任”，属已离开的机构&quot;},{&quot;index&quot;:2,&quot;before&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国影视家协会&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;协会属社会兼职团体，不作所属机构&quot;},{&quot;index&quot;:3,&quot;before&quot;:{&quot;head&quot;:&quot;晨星组合&quot;,&quot;relation&quot;:&quot;创始人&quot;,&quot;tail&quot;:&quot;陈峰&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;音乐组合组成成员不作企业/组织的创始人&quot;}]}
-示例 2（白名单保留：著名校友、出演、歌手代表作与同实体双称呼）：原文“林晚晴，艺名苏浅，青川音乐学院著名校友，出演电影《归途》，代表作品有《听风录》。”当前第 0 条为 {&quot;head&quot;:&quot;林晚晴&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川音乐学院&quot;}，第 1 条为 {&quot;head&quot;:&quot;归途&quot;,&quot;relation&quot;:&quot;主演&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}，第 2 条为 {&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}，第 3 条为 {&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;苏浅&quot;}。
+示例 1（独立删除政党、已离开旧单位、兼职协会、组合非创始人与 MV 误作主演）：原文“周明远，中国共产党党员，中国影视家协会理事，毕业后先在东海剧团工作两年，后转任凌云影业演员；由陈峰、陆航组成晨星组合；林晚晴出演歌曲《星光》MV。”当前第 0 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国共产党&quot;}，第 1 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;东海剧团&quot;}，第 2 条为 {&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国影视家协会&quot;}，第 3 条为 {&quot;head&quot;:&quot;晨星组合&quot;,&quot;relation&quot;:&quot;创始人&quot;,&quot;tail&quot;:&quot;陈峰&quot;}，第 4 条为 {&quot;head&quot;:&quot;星光&quot;,&quot;relation&quot;:&quot;主演&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}。
+输出：{&quot;remove&quot;:[{&quot;index&quot;:0,&quot;before&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国共产党&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;政党不作所属机构&quot;},{&quot;index&quot;:1,&quot;before&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;东海剧团&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;履历中仅工作两年且已转任凌云影业，属已离开的过往单位&quot;},{&quot;index&quot;:2,&quot;before&quot;:{&quot;head&quot;:&quot;周明远&quot;,&quot;relation&quot;:&quot;所属机构&quot;,&quot;tail&quot;:&quot;中国影视家协会&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;协会属社会兼职团体，不作所属机构&quot;},{&quot;index&quot;:3,&quot;before&quot;:{&quot;head&quot;:&quot;晨星组合&quot;,&quot;relation&quot;:&quot;创始人&quot;,&quot;tail&quot;:&quot;陈峰&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;音乐组合组成成员不作企业/组织的创始人&quot;},{&quot;index&quot;:4,&quot;before&quot;:{&quot;head&quot;:&quot;星光&quot;,&quot;relation&quot;:&quot;主演&quot;,&quot;tail&quot;:&quot;林晚晴&quot;},&quot;keep_index&quot;:null,&quot;keep_triple&quot;:null,&quot;reason&quot;:&quot;原文为出演歌曲 MV，不作影视剧主演&quot;}]}
+示例 2（白名单保留：著名校友、出演、制作方电视台、监制、电影上映时间与发行专辑双称呼）：原文“林晚晴，艺名苏浅，青川音乐学院著名校友，出演南风卫视制作、陈峰监制的电影《归途》（2018年上映），2016年发行个人专辑《听风录》。”当前第 0 条为 {&quot;head&quot;:&quot;林晚晴&quot;,&quot;relation&quot;:&quot;毕业院校&quot;,&quot;tail&quot;:&quot;青川音乐学院&quot;}，第 1 条为 {&quot;head&quot;:&quot;归途&quot;,&quot;relation&quot;:&quot;主演&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}，第 2 条为 {&quot;head&quot;:&quot;归途&quot;,&quot;relation&quot;:&quot;出版机构&quot;,&quot;tail&quot;:&quot;南风卫视&quot;}，第 3 条为 {&quot;head&quot;:&quot;归途&quot;,&quot;relation&quot;:&quot;制片人&quot;,&quot;tail&quot;:&quot;陈峰&quot;}，第 4 条为 {&quot;head&quot;:&quot;归途&quot;,&quot;relation&quot;:&quot;首播时间&quot;,&quot;tail&quot;:&quot;2018年&quot;}，第 5 条为 {&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;林晚晴&quot;}，第 6 条为 {&quot;head&quot;:&quot;听风录&quot;,&quot;relation&quot;:&quot;演唱者&quot;,&quot;tail&quot;:&quot;苏浅&quot;}。
 输出：{&quot;remove&quot;:[]}
 </code></pre>
-<p>User 按 <a href="agent.py#L194">agent.py 第 194 行</a>、<a href="agent.py#L147">输入字段</a> 组装。</p>
+<p>User 按 <a href="agent.py#L209">agent.py 第 209 行</a>、<a href="agent.py#L161">输入字段</a> 组装。</p>
 <pre><code class="language-text">主题规则
 {json.dumps(rules, ensure_ascii=False)}
 
@@ -314,7 +329,7 @@ footer{font-size:12px;color:var(--muted);margin-top:35px;border-top:1px solid va
 {json.dumps(data[&#39;已执行修改记录&#39;], ensure_ascii=False)}
 </code></pre>
 <h2 id="section-9">条件说明：按主题动态拼接 TOPIC_RULES</h2>
-<p>适用于 <a href="agent.py#L184">TOPIC_RULE_STAGES</a>（compare、revise_entities、add、replace、remove），拼接逻辑见 <a href="agent.py#L194">messages()</a>，规则表见 <a href="agent.py#L185">TOPIC_RULES</a>。当对应主题存在非空规则时，追加到该阶段 System 末尾：</p>
+<p>适用于 <a href="agent.py#L199">TOPIC_RULE_STAGES</a>（compare、revise_entities、add、replace、remove），拼接逻辑见 <a href="agent.py#L209">messages()</a>，规则表见 <a href="agent.py#L200">TOPIC_RULES</a>。当对应主题存在非空规则时，追加到该阶段 System 末尾：</p>
 <pre><code class="language-text">本主题补充细则：
 {TOPIC_RULES[rules[&quot;主题&quot;]]}
 </code></pre>

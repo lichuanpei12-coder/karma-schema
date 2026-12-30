@@ -1,6 +1,6 @@
 # InstructIE 整段模式完整 Prompt
 
-适用于 --task instructie。基线先抽候选，再直接抽三元组。候选初抽的规则块含主题、关系名与候选类型，输出须为一层实体名或原文值字符串数组。修订从重建开始，基线为空时跳过重建并使用空文本。compare 输出完整四类差异并记入 audit.differences；传给 revise_entities、add、replace、remove 的 data['差异'] 仅保留 漏抽 与 错误配对。修订轮的候选复核在对比之后调用；--skip-revise-entities 直接使用冻结候选。--reuse-compare 从同一基线的运行复用重建与诊断，跳过对应调用。--resume 跳过已完成文档，已冻结的初抽也不重复。反馈五阶段（compare、revise_entities、add、replace、remove）按 rules['主题'] 条件拼接 TOPIC_RULES 补充细则（当前 TOPIC_RULES 为空，运行时暂不追加）。以下是源码模板，实际请求在每篇 audit.calls 中。
+适用于 --task instructie。基线先抽候选，再直接抽三元组。候选初抽的规则块含主题、关系名与候选类型，输出须为一层实体名或原文值字符串数组。修订从重建开始，基线为空时跳过重建并使用空文本。compare 输出完整四类差异并记入 audit.differences；传给 revise_entities、add、replace、remove 的 data['差异'] 仅保留 漏抽 与 错误配对。修订轮的候选复核在对比之后调用；--skip-revise-entities 直接使用冻结候选。--reuse-compare 从同一基线的运行复用重建与诊断，跳过对应调用。--resume 跳过已完成文档，已冻结的初抽也不重复。--max-rounds N（默认 1）启用整批多轮反馈大循环，在 round_1..round_N/ 下保存逐轮独立审计快照与 next_baseline.json，顶层输出 _rounds_summary.json；开发集传 --gold（配合 --min-gain，默认 0.01）时，全量严格 P 与全量严格 F1 满足一项涨幅 > 阈值且另一项 > 0 才继续下一轮，不传 --gold 时按固定轮数执行。反馈五阶段（compare、revise_entities、add、replace、remove）按 rules['主题'] 条件拼接 TOPIC_RULES 补充细则（当前 TOPIC_RULES 为空，运行时暂不追加）。以下是源码模板，实际请求在每篇 audit.calls 中。
 
 ## entities
 

@@ -275,13 +275,323 @@ def save_package(path, package):
     return content["sha256"]
 
 
+def _triple_key_set(rows):
+    return {tuple(row[k].strip() for k in FIELDS) for row in rows}
+
+
+def should_continue_feedback(prev_metrics, curr_metrics, min_gain=0.01):
+    """Continue when either full-strict P or F1 gains > min_gain and the other gains > 0."""
+    delta_p = curr_metrics["precision"] - prev_metrics["precision"]
+    delta_f1 = curr_metrics["f1"] - prev_metrics["f1"]
+    eps = 1e-12
+    return (
+        (delta_p > min_gain + eps and delta_f1 > eps)
+        or (delta_f1 > min_gain + eps and delta_p > eps)
+    )
+
+
+def _round_triple_changes(round_dir, manifest):
+    prev_total = curr_total = added = removed = changed_docs = 0
+    for row in manifest["documents"]:
+        saved = read_json(Path(round_dir) / row["file"])
+        prev_set = _triple_key_set(saved["stages"]["baseline"])
+        curr_set = _triple_key_set(saved["stages"]["final"])
+        prev_total += len(prev_set)
+        curr_total += len(curr_set)
+        added += len(curr_set - prev_set)
+        removed += len(prev_set - curr_set)
+        if curr_set != prev_set:
+            changed_docs += 1
+    change_rate = (added + removed) / prev_total if prev_total else (1.0 if curr_total else 0.0)
+    return {
+        "prev_total": prev_total,
+        "curr_total": curr_total,
+        "added": added,
+        "removed": removed,
+        "changed_docs": changed_docs,
+        "total_docs": len(manifest["documents"]),
+        "change_rate": change_rate,
+    }
+
+
+def _build_next_round_package(round_dir, manifest, source_baseline_path, round_idx):
+    source_pkg = read_json(source_baseline_path)
+    next_docs = []
+    for row in manifest["documents"]:
+        saved = read_json(Path(round_dir) / row["file"])
+        doc_entry = {
+            "doc_id": saved["doc_id"],
+            "cate": saved["cate"],
+            "text": saved["text"],
+            "candidates": saved["audit"]["reviewed_entities"],
+            "baseline": saved["stages"]["final"],
+        }
+        if "initial" in saved["stages"]:
+            doc_entry["initial"] = saved["stages"]["initial"]
+        if "initial_rejections" in saved["audit"]:
+            doc_entry["initial_rejections"] = saved["audit"]["initial_rejections"]
+        next_docs.append(doc_entry)
+    return {
+        "format": "instructie_baseline_v1",
+        "config": manifest["config"],
+        "schema": source_pkg["schema"],
+        "integration_threshold": source_pkg["integration_threshold"],
+        "source_round": round_idx,
+        "source_manifest_sha256": fingerprint(manifest),
+        "documents": next_docs,
+    }
+
+
+def _publish_or_verify_package(path, package, *, resume=False):
+    if resume and path.exists():
+        expected = fingerprint(package)
+        if read_json(path) != {**package, "sha256": expected}:
+            raise ValueError(f"Existing next-round baseline does not match resumed round: {path}")
+        return expected
+    return save_package(path, package)
+
+
+def _validate_gold_file(gold_file):
+    seen = set()
+    with Path(gold_file).open(encoding="utf-8-sig") as stream:
+        for row in map(json.loads, stream):
+            doc_id = row.get("doc_id")
+            if not isinstance(doc_id, str) or not doc_id.strip():
+                raise ValueError("Invalid gold row: missing doc_id")
+            if doc_id in seen:
+                raise ValueError("Duplicate gold ID: " + doc_id)
+            seen.add(doc_id)
+            triples = row.get("triples")
+            if not isinstance(triples, list):
+                raise ValueError(f"Invalid gold triples for {doc_id}")
+            for item in triples:
+                if not isinstance(item, dict) or any(not isinstance(item.get(k), str) or not item[k].strip() for k in FIELDS):
+                    raise ValueError(f"Invalid gold triple for {doc_id}")
+    return seen
+
+
+def _score_round(manifest_path, gold_path):
+    import evaluate_instructie
+
+    report = evaluate_instructie.score(manifest_path, gold_path)
+    write_json(Path(manifest_path).with_name("scores.json"), report)
+    return report
+
+
 def run(agent, *, source, output, stage="full", baseline=None, schema_path=None, doc_ids=None, limit=None,
-        threshold=None, resume=False, skip_review=False, compare_manifest=None):
+        threshold=None, resume=False, skip_review=False, compare_manifest=None,
+        max_rounds=1, gold_path=None, min_gain=0.01):
+    if type(max_rounds) is not int or max_rounds < 1:
+        raise ValueError("max_rounds must be a positive integer")
+    if not math.isfinite(min_gain) or min_gain < 0:
+        raise ValueError("min_gain must be a non-negative finite number")
+    if max_rounds > 1:
+        return run_rounds(
+            agent, source=source, output=output, stage=stage, baseline=baseline, schema_path=schema_path,
+            doc_ids=doc_ids, limit=limit, threshold=threshold, resume=resume, skip_review=skip_review,
+            compare_manifest=compare_manifest, max_rounds=max_rounds, gold_path=gold_path, min_gain=min_gain,
+        )
+    if gold_path is not None:
+        raise ValueError("gold_path early stopping requires max_rounds > 1")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     with FileLock(str(output / ".run.lock"), timeout=0):
         return _run(agent, source, output, stage, baseline, schema_path, doc_ids, limit,
                     threshold, resume, skip_review, compare_manifest)
+
+
+def run_rounds(agent, *, source, output, stage="revise", baseline=None, schema_path=None, doc_ids=None, limit=None,
+               threshold=None, resume=False, skip_review=False, compare_manifest=None,
+               max_rounds=3, gold_path=None, min_gain=0.01):
+    """Run batch-level multi-round feedback with independent per-round snapshots and optional score gating."""
+    if type(max_rounds) is not int or max_rounds < 1:
+        raise ValueError("max_rounds must be a positive integer")
+    if stage not in {"full", "revise"}:
+        raise ValueError("Multi-round feedback requires stage 'revise' or 'full'")
+    if not math.isfinite(min_gain) or min_gain < 0:
+        raise ValueError("min_gain must be a non-negative finite number")
+    gold_file = Path(gold_path) if gold_path else None
+    if gold_file is not None:
+        if not gold_file.exists():
+            raise FileNotFoundError(f"Gold file not found: {gold_file}")
+        _validate_gold_file(gold_file)
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(output / ".run.lock"), timeout=0):
+        return _run_rounds(
+            agent, source, output, stage, baseline, schema_path, doc_ids, limit,
+            threshold, resume, skip_review, compare_manifest, max_rounds, gold_file, min_gain,
+        )
+
+
+def _run_rounds(agent, source, output, stage, baseline, schema_path, doc_ids, limit,
+                threshold, resume, skip_review, compare_manifest, max_rounds, gold_file, min_gain):
+    summary_path = output / "_rounds_summary.json"
+    if not resume and any(p.name != ".run.lock" for p in output.iterdir()):
+        raise FileExistsError("Choose an empty InstructIE output directory or use --resume")
+
+    gold_sha256 = hashlib.sha256(gold_file.read_bytes()).hexdigest() if gold_file is not None else None
+    round1_baseline = Path(baseline) if baseline else output / "round_1" / "baseline.json"
+    if stage == "revise":
+        pkg = read_json(round1_baseline)
+        initial_baseline_sha256 = pkg.get("sha256")
+        initial_baseline_path = str(round1_baseline.resolve())
+    else:
+        initial_baseline_sha256 = None
+        initial_baseline_path = str(round1_baseline.resolve())
+
+    summary_config = {
+        "task": "instructie",
+        "model": agent.model_name,
+        "api_mode": agent.api_mode,
+        "prompt_hash": hashlib.sha256(Path(prompt_module.__file__).read_bytes()).hexdigest(),
+        "pipeline_hash": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "skip_revise_entities": skip_review,
+        "max_rounds": max_rounds,
+        "min_gain": min_gain,
+        "gold_sha256": gold_sha256,
+    }
+    summary = {
+        "format": "instructie_rounds_v1",
+        "complete": False,
+        "stage": stage,
+        "max_rounds": max_rounds,
+        "min_gain": min_gain,
+        "gold_path": str(gold_file.resolve()) if gold_file is not None else None,
+        "gold_sha256": gold_sha256,
+        "initial_baseline_sha256": initial_baseline_sha256,
+        "initial_baseline_path": initial_baseline_path,
+        "config": summary_config,
+        "selected_ids": None,
+        "completed_rounds": 0,
+        "stopped_reason": None,
+        "best_round": None,
+        "rounds": [],
+    }
+    if resume:
+        if not summary_path.exists():
+            raise ValueError("Cannot resume multi-round run without _rounds_summary.json")
+        previous = read_json(summary_path)
+        match_keys = ["format", "stage", "max_rounds", "min_gain", "gold_sha256", "config"]
+        match_keys.append("initial_baseline_sha256" if stage == "revise" else "initial_baseline_path")
+        if any(previous.get(k) != summary[k] for k in match_keys):
+            raise ValueError("Resume inputs, baseline or configuration differ from original multi-round run")
+    else:
+        write_json(summary_path, summary)
+
+    current_baseline = round1_baseline
+    best_round = None
+    best_key = None
+
+    for round_idx in range(1, max_rounds + 1):
+        round_dir = output / f"round_{round_idx}"
+        round_stage = stage if round_idx == 1 else "revise"
+        round_resume = resume and (round_dir / "_run_manifest.json").exists()
+        print(f"[InstructIE Round {round_idx}/{max_rounds}] 开始执行（dir={round_dir.name}）")
+        round_info = run(
+            agent,
+            source=source if round_idx == 1 else None,
+            output=round_dir,
+            stage=round_stage,
+            baseline=current_baseline,
+            schema_path=schema_path if round_idx == 1 else None,
+            doc_ids=doc_ids if round_idx == 1 else None,
+            limit=limit if round_idx == 1 else None,
+            threshold=threshold if round_idx == 1 else None,
+            resume=round_resume,
+            skip_review=skip_review,
+            compare_manifest=compare_manifest if round_idx == 1 else None,
+        )
+        if summary["selected_ids"] is None:
+            summary["selected_ids"] = round_info["selected_ids"]
+        if round_idx == 1 and summary["initial_baseline_sha256"] is None:
+            summary["initial_baseline_sha256"] = round_info.get("baseline_sha256")
+
+        round_record = {
+            "round": round_idx,
+            "dir": round_dir.name,
+            "manifest": f"{round_dir.name}/_run_manifest.json",
+            "next_baseline": None,
+            "scores_file": None,
+            "complete": round_info["complete"],
+        }
+        if not round_info["complete"]:
+            round_record["continue_to_next"] = False
+            round_record["decision_reason"] = "round_incomplete"
+            if "error" in round_info:
+                summary["error"] = round_info["error"]
+            summary["rounds"].append(round_record)
+            summary["stopped_reason"] = "round_incomplete"
+            summary["complete"] = False
+            write_json(summary_path, summary)
+            return summary
+
+        round_record["triple_changes"] = _round_triple_changes(round_dir, round_info)
+        next_pkg_path = round_dir / "next_baseline.json"
+        next_pkg = _build_next_round_package(round_dir, round_info, current_baseline, round_idx)
+        _publish_or_verify_package(next_pkg_path, next_pkg, resume=round_resume)
+        round_record["next_baseline"] = f"{round_dir.name}/next_baseline.json"
+
+        continue_next = round_idx < max_rounds
+        decision_reason = "continue_fixed_rounds" if continue_next else "reached_max_rounds"
+
+        if gold_file is not None:
+            report = _score_round(round_dir / "_run_manifest.json", gold_file)
+            round_record["scores_file"] = f"{round_dir.name}/scores.json"
+            before_m = report["stages"]["baseline"]
+            after_m = report["stages"]["final"]
+            delta_p = after_m["precision"] - before_m["precision"]
+            delta_f1 = after_m["f1"] - before_m["f1"]
+            round_record["full_strict_before"] = before_m
+            round_record["full_strict_after"] = after_m
+            round_record["delta_full_strict_p"] = delta_p
+            round_record["delta_full_strict_f1"] = delta_f1
+            round_record["four_angles_final"] = {
+                angle: values["final"]["micro"] for angle, values in report["four_angles"].items()
+            }
+            score_key = (after_m["f1"], after_m["precision"])
+            if best_key is None or score_key > best_key:
+                best_key = score_key
+                best_round = round_idx
+            gain_ok = should_continue_feedback(before_m, after_m, min_gain=min_gain)
+            if not gain_ok:
+                continue_next = False
+                decision_reason = "gain_below_threshold"
+            elif round_idx < max_rounds:
+                continue_next = True
+                decision_reason = "gain_met"
+            else:
+                continue_next = False
+                decision_reason = "reached_max_rounds"
+            print(
+                f"[InstructIE Round {round_idx}/{max_rounds}] 完成："
+                f"全量严格 P={after_m['precision']*100:.2f}% (Δ{delta_p*100:+.2f}pp), "
+                f"F1={after_m['f1']*100:.2f}% (Δ{delta_f1*100:+.2f}pp) -> {decision_reason}"
+            )
+        else:
+            chg = round_record["triple_changes"]
+            print(
+                f"[InstructIE Round {round_idx}/{max_rounds}] 完成："
+                f"变更文档 {chg['changed_docs']}/{chg['total_docs']}，三元组变动率 {chg['change_rate']*100:.2f}% -> {decision_reason}"
+            )
+
+        round_record["continue_to_next"] = continue_next
+        round_record["decision_reason"] = decision_reason
+        summary["rounds"].append(round_record)
+        summary["completed_rounds"] = round_idx
+        summary["best_round"] = best_round
+        if not continue_next:
+            summary["stopped_reason"] = decision_reason
+            summary["complete"] = True
+            write_json(summary_path, summary)
+            return summary
+        write_json(summary_path, summary)
+        current_baseline = next_pkg_path
+
+    summary["stopped_reason"] = "reached_max_rounds"
+    summary["complete"] = True
+    write_json(summary_path, summary)
+    return summary
 
 
 def _run(agent, source, output, stage, baseline, schema_path, doc_ids, limit,

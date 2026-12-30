@@ -196,6 +196,11 @@ Examples:
     parser.add_argument('--schema', help='Chinese InstructIE schema JSON (revise otherwise uses frozen schema)')
     parser.add_argument('--subset', choices=('dev', 'holdout'), help='Select IDs from a prepared InstructIE split')
     parser.add_argument('--splits', help='InstructIE split ID file, defaults to the shipped splits.json')
+    parser.add_argument('--max-rounds', type=int, default=1,
+                        help='Maximum InstructIE feedback rounds (default: 1; >1 writes round_1..round_N/ snapshots)')
+    parser.add_argument('--gold', help='Gold JSONL path for dev-set multi-round early stopping (requires --max-rounds > 1)')
+    parser.add_argument('--min-gain', type=float, default=0.01,
+                        help='Minimum full-strict P or F1 gain to continue another round (default: 0.01 = 1pp)')
     parser.add_argument('--feedback-scope', choices=('sentence', 'document'), help='Feedback request scope')
     parser.add_argument('--enable-triple-splitting', action='store_true', help='Run the optional splitting agent before feedback')
     parser.add_argument('--text-scope', choices=('sentence', 'document'), help='Reconstruction/comparison request scope')
@@ -206,6 +211,10 @@ Examples:
         parser.error('--stage revise requires --baseline')
     if args.limit is not None and args.limit <= 0:
         parser.error('--limit must be positive')
+    if args.max_rounds < 1:
+        parser.error('--max-rounds must be positive')
+    if args.min_gain < 0:
+        parser.error('--min-gain must be non-negative')
     if args.task == 'instructie':
         from openai import OpenAI
         from karma.agents.instructie.agent import InstructIEAgent
@@ -214,6 +223,10 @@ Examples:
             parser.error('InstructIE uses whole documents and skips triple splitting')
         if args.splits and not args.subset:
             parser.error('--splits requires --subset')
+        if args.max_rounds > 1 and args.stage == 'baseline':
+            parser.error('--max-rounds > 1 requires --stage revise or full')
+        if args.gold and args.max_rounds == 1:
+            parser.error('--gold requires --max-rounds > 1')
         if not args.api_key or not active_api['base_url'] or not args.model:
             parser.error('Configure the selected API key, URL and model')
         try:
@@ -233,15 +246,24 @@ Examples:
                 info = run(agent, source=args.input or DATA / 'documents.json', output=args.output_dir,
                            stage=args.stage, baseline=args.baseline, schema_path=args.schema,
                            doc_ids=ids, limit=args.limit, threshold=args.integration_threshold, resume=args.resume,
-                           skip_review=args.skip_revise_entities, compare_manifest=args.reuse_compare)
-            print(f"InstructIE {args.stage}: {len(info['documents'])} documents, complete={info['complete']}")
-            print(Path(args.output_dir) / '_run_manifest.json')
+                           skip_review=args.skip_revise_entities, compare_manifest=args.reuse_compare,
+                           max_rounds=args.max_rounds, gold_path=args.gold, min_gain=args.min_gain)
+            if args.max_rounds > 1:
+                print(
+                    f"InstructIE {args.stage} (multi-round): {info['completed_rounds']}/{args.max_rounds} rounds, "
+                    f"stopped_reason={info['stopped_reason']}, best_round={info['best_round']}, complete={info['complete']}"
+                )
+                print(Path(args.output_dir) / '_rounds_summary.json')
+            else:
+                print(f"InstructIE {args.stage}: {len(info['documents'])} documents, complete={info['complete']}")
+                print(Path(args.output_dir) / '_run_manifest.json')
             return 0 if info['complete'] else 1
         except (ValueError, OSError, KeyError, TypeError) as exc:
             print(f'InstructIE error: {exc}')
             return 1
-    if args.skip_revise_entities or args.reuse_compare or args.resume or args.schema or args.subset or args.splits:
-        parser.error('--schema, --subset and --splits require --task instructie')
+    if (args.skip_revise_entities or args.reuse_compare or args.resume or args.schema or args.subset or args.splits
+            or args.max_rounds != 1 or args.gold):
+        parser.error('--schema, --subset, --splits, --max-rounds and --gold require --task instructie')
     args.input = args.input or 'data/benchie-main/11.13 input/benchie_zh_time_place_80.json'
     args.feedback_scope = args.feedback_scope or 'sentence'
     args.text_scope = args.text_scope or 'sentence'

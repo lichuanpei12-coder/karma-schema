@@ -24,6 +24,7 @@ from karma.core.instructie import (
     rules_for,
     run,
     save_package,
+    should_continue_feedback,
     strip_outer_book_marks,
 )
 
@@ -689,3 +690,244 @@ class ParagraphTaskTest(unittest.TestCase):
         self.assertEqual(len(seen_remove_user), 1)
         self.assertIn("before_triples", seen_remove_user[0])
         self.assertIn("北辰国松石岛", seen_remove_user[0])
+
+    def test_should_continue_feedback_boundary_rules(self):
+        base = {"precision": 0.70, "f1": 0.70}
+        self.assertTrue(should_continue_feedback(base, {"precision": 0.715, "f1": 0.7001}))
+        self.assertTrue(should_continue_feedback(base, {"precision": 0.7001, "f1": 0.715}))
+        # Exact +1.00pp boundary or other metric <= 0 must stop
+        self.assertFalse(should_continue_feedback(base, {"precision": 0.71, "f1": 0.705}))
+        self.assertFalse(should_continue_feedback(base, {"precision": 0.705, "f1": 0.71}))
+        self.assertFalse(should_continue_feedback(base, {"precision": 0.73, "f1": 0.70}))
+        self.assertFalse(should_continue_feedback(base, {"precision": 0.73, "f1": 0.695}))
+        self.assertFalse(should_continue_feedback(base, {"precision": 0.699, "f1": 0.75}))
+        self.assertFalse(should_continue_feedback(base, {"precision": 0.709, "f1": 0.709}))
+        self.assertTrue(should_continue_feedback(base, {"precision": 0.725, "f1": 0.701}, min_gain=0.02))
+        self.assertFalse(should_continue_feedback(base, {"precision": 0.715, "f1": 0.701}, min_gain=0.02))
+
+    def test_multi_round_score_gated_handoff_and_early_stop(self):
+        third = {"head": "甲站", "relation": "途经", "tail": "丙街"}
+        extra2 = {"head": "丙街", "relation": "位于", "tail": "乙区"}
+        baseline_file = self.root / "mr_base.json"
+        save_package(baseline_file, {
+            "format": "instructie_baseline_v1",
+            "schema": read_json(DATA / "schema.json"),
+            "integration_threshold": 0,
+            "documents": [{
+                "doc_id": "a",
+                "cate": "运输",
+                "text": "甲站位于乙区，途经丙街，周一开通。",
+                "candidates": ["甲站", "乙区"],
+                "initial": [FACT, EXTRA, extra2],
+                "baseline": [FACT, EXTRA, extra2],
+                "initial_rejections": [],
+            }],
+        })
+        gold = self.root / "mr_gold.jsonl"
+        gold.write_text(json.dumps({"doc_id": "a", "triples": [FACT, OPENED, third]}, ensure_ascii=False), encoding="utf-8")
+
+        round_calls = []
+
+        def multi_respond(user, *, system_prompt, **kwargs):
+            stage = next(s for s, (inst, _) in TASKS.items() if system_prompt.endswith(inst))
+            chunks = dict(part.split("\n", 1) for part in user.split("\n\n"))
+            data = {k: json.loads(v) for k, v in chunks.items()}
+            round_calls.append((stage, data))
+            if stage == "reconstruct":
+                return json.dumps({"text": f"重建({len(data['三元组'])}条)"}, ensure_ascii=False), 0, 0, 0
+            if stage == "compare":
+                return json.dumps({k: [] for k in DIFFERENCES}, ensure_ascii=False), 0, 0, 0
+            if stage == "revise_entities":
+                base_triples = data["三元组"]
+                if EXTRA in base_triples:
+                    return json.dumps(["甲站", "乙区", "周一"], ensure_ascii=False), 0, 0, 0
+                return json.dumps(["甲站", "乙区", "周一", "丙街"], ensure_ascii=False), 0, 0, 0
+            if stage == "add":
+                cur = [ {k: t[k] for k in ("head", "relation", "tail")} for t in data["当前编号三元组"] ]
+                self.assertEqual(data["已执行修改记录"], [])
+                if OPENED not in cur:
+                    return json.dumps({"add": [dict(OPENED, reason="第1轮补开通时间")]}, ensure_ascii=False), 0, 0, 0
+                if third not in cur:
+                    return json.dumps({"add": [dict(third, reason="第2轮补途经")]}, ensure_ascii=False), 0, 0, 0
+                return json.dumps({"add": []}, ensure_ascii=False), 0, 0, 0
+            if stage == "replace":
+                return json.dumps({"replace": []}, ensure_ascii=False), 0, 0, 0
+            if stage == "remove":
+                cur = data["当前编号三元组"]
+                for row in cur:
+                    triple = {k: row[k] for k in ("head", "relation", "tail")}
+                    if triple == EXTRA:
+                        return json.dumps({"remove": [{"index": row["index"], "before": EXTRA, "keep_index": None, "reason": "第1轮删错1"}]}, ensure_ascii=False), 0, 0, 0
+                    if triple == extra2:
+                        return json.dumps({"remove": [{"index": row["index"], "before": extra2, "keep_index": None, "reason": "第2轮删错2"}]}, ensure_ascii=False), 0, 0, 0
+                return json.dumps({"remove": []}, ensure_ascii=False), 0, 0, 0
+            raise AssertionError(stage)
+
+        out = self.root / "mr_out"
+        with patch.object(self.agent, "_make_llm_call", side_effect=multi_respond):
+            summary = run(
+                self.agent, source=None, output=out, stage="revise", baseline=baseline_file,
+                max_rounds=5, gold_path=gold, min_gain=0.01,
+            )
+        self.assertTrue(summary["complete"], summary)
+        self.assertEqual(summary["completed_rounds"], 3)
+        self.assertEqual(summary["stopped_reason"], "gain_below_threshold")
+        self.assertEqual(summary["best_round"], 2)
+        self.assertFalse((out / "round_4").exists())
+        self.assertEqual([r["decision_reason"] for r in summary["rounds"]], ["gain_met", "gain_met", "gain_below_threshold"])
+
+        # Independent snapshots verified across rounds 1, 2, 3
+        r1_doc = read_json(out / "round_1/documents/0.json")
+        r2_doc = read_json(out / "round_2/documents/0.json")
+        r3_doc = read_json(out / "round_3/documents/0.json")
+        self.assertEqual(r1_doc["stages"]["final"], [FACT, extra2, OPENED])
+        self.assertEqual(r2_doc["stages"]["baseline"], r1_doc["stages"]["final"])
+        self.assertEqual(r2_doc["stages"]["final"], [FACT, OPENED, third])
+        self.assertEqual(r3_doc["stages"]["baseline"], r2_doc["stages"]["final"])
+        self.assertEqual(r3_doc["stages"]["final"], [FACT, OPENED, third])
+        self.assertTrue((out / "round_1/scores.json").exists())
+        self.assertTrue((out / "round_2/scores.json").exists())
+        self.assertTrue((out / "round_3/scores.json").exists())
+
+        # Verify Round 2 received Round 1's reviewed_entities as input candidates
+        revise_entity_calls = [data for stage, data in round_calls if stage == "revise_entities"]
+        self.assertEqual(len(revise_entity_calls), 3)
+        self.assertEqual(revise_entity_calls[0]["候选"], ["甲站", "乙区"])
+        self.assertEqual(revise_entity_calls[1]["候选"], ["甲站", "乙区", "周一"])
+        self.assertEqual(revise_entity_calls[2]["候选"], ["甲站", "乙区", "周一", "丙街"])
+
+    def test_multi_round_stops_on_regression_and_preserves_best_round(self):
+        baseline_file = self.root / "reg_base.json"
+        save_package(baseline_file, {
+            "format": "instructie_baseline_v1",
+            "schema": read_json(DATA / "schema.json"),
+            "integration_threshold": 0,
+            "documents": [{
+                "doc_id": "a",
+                "cate": "运输",
+                "text": TEXT,
+                "candidates": ["甲站", "乙区", "周一"],
+                "initial": [FACT, EXTRA],
+                "baseline": [FACT, EXTRA],
+                "initial_rejections": [],
+            }],
+        })
+        gold = self.root / "reg_gold.jsonl"
+        gold.write_text(json.dumps({"doc_id": "a", "triples": [FACT, OPENED]}, ensure_ascii=False), encoding="utf-8")
+
+        def regress_on_r2(user, *, system_prompt, **kwargs):
+            stage = next(s for s, (inst, _) in TASKS.items() if system_prompt.endswith(inst))
+            chunks = dict(part.split("\n", 1) for part in user.split("\n\n"))
+            data = {k: json.loads(v) for k, v in chunks.items()}
+            if stage == "reconstruct":
+                return json.dumps({"text": "重建。"}, ensure_ascii=False), 0, 0, 0
+            if stage == "compare":
+                return json.dumps({k: [] for k in DIFFERENCES}, ensure_ascii=False), 0, 0, 0
+            if stage == "revise_entities":
+                return json.dumps(["甲站", "乙区", "周一"], ensure_ascii=False), 0, 0, 0
+            if stage == "add":
+                cur = [{k: t[k] for k in ("head", "relation", "tail")} for t in data["当前编号三元组"]]
+                if OPENED not in cur:
+                    return json.dumps({"add": [dict(OPENED, reason="第1轮补对")]}, ensure_ascii=False), 0, 0, 0
+                return json.dumps({"add": [dict(EXTRA, reason="第2轮误补")]}, ensure_ascii=False), 0, 0, 0
+            if stage == "remove":
+                for row in data["当前编号三元组"]:
+                    triple = {k: row[k] for k in ("head", "relation", "tail")}
+                    if triple == EXTRA and len(data["当前编号三元组"]) == 3 and OPENED in [
+                        {k: r[k] for k in ("head", "relation", "tail")} for r in data["当前编号三元组"]
+                    ]:
+                        # Only remove EXTRA during Round 1 (when EXTRA was already in baseline, i.e., index 1)
+                        if row["index"] == 1:
+                            return json.dumps({"remove": [{"index": 1, "before": EXTRA, "keep_index": None, "reason": "第1轮删错"}]}, ensure_ascii=False), 0, 0, 0
+                return json.dumps({"remove": []}, ensure_ascii=False), 0, 0, 0
+            return json.dumps({stage: []}, ensure_ascii=False), 0, 0, 0
+
+        out = self.root / "reg_out"
+        with patch.object(self.agent, "_make_llm_call", side_effect=regress_on_r2):
+            summary = run(
+                self.agent, source=None, output=out, stage="revise", baseline=baseline_file,
+                max_rounds=4, gold_path=gold, min_gain=0.01,
+            )
+        self.assertTrue(summary["complete"])
+        self.assertEqual(summary["completed_rounds"], 2)
+        self.assertEqual(summary["stopped_reason"], "gain_below_threshold")
+        self.assertEqual(summary["best_round"], 1)
+        self.assertFalse((out / "round_3").exists())
+        self.assertEqual(read_json(out / "round_1/documents/0.json")["stages"]["final"], [FACT, OPENED])
+
+    def test_multi_round_fixed_without_gold_resume_and_cli_validation(self):
+        # First create frozen baseline via single-round baseline stage
+        base_dir = self.root / "base_only"
+        with patch.object(self.agent, "_make_llm_call", self.respond):
+            run(self.agent, source=self.source, output=base_dir, stage="baseline")
+        package = base_dir / "baseline.json"
+
+        # Fail doc "b" during Round 2 (doc "a" completes both rounds, doc "b" completes Round 1)
+        seen_r2_fails = {"failed": False}
+        round_doc_calls = []
+
+        def fail_r2_doc_b(user, *, system_prompt, **kwargs):
+            stage = next(s for s, (inst, _) in TASKS.items() if system_prompt.endswith(inst))
+            round_doc_calls.append((self.agent.doc_id, stage))
+            if (
+                not seen_r2_fails["failed"]
+                and self.agent.doc_id == "b"
+                and stage == "compare"
+                and sum(1 for d, s in round_doc_calls if d == "b" and s == "compare") == 2
+            ):
+                seen_r2_fails["failed"] = True
+                raise RuntimeError("transient r2 failure")
+            if stage in ("add", "replace", "remove"):
+                return json.dumps({stage: []}, ensure_ascii=False), 0, 0, 0
+            return self.respond(user, system_prompt=system_prompt, **kwargs)
+
+        out = self.root / "mr_resume"
+        with patch.object(self.agent, "_make_llm_call", side_effect=fail_r2_doc_b):
+            first = run(self.agent, source=None, output=out, stage="revise", baseline=package, max_rounds=2)
+        self.assertFalse(first["complete"])
+        self.assertEqual(first["stopped_reason"], "round_incomplete")
+        self.assertEqual(first["completed_rounds"], 1)
+
+        # Resume must skip all of Round 1 and doc "a" in Round 2, running only doc "b" in Round 2
+        resumed_calls = []
+
+        def resume_respond(user, *, system_prompt, **kwargs):
+            stage = next(s for s, (inst, _) in TASKS.items() if system_prompt.endswith(inst))
+            resumed_calls.append((self.agent.doc_id, stage))
+            if stage in ("add", "replace", "remove"):
+                return json.dumps({stage: []}, ensure_ascii=False), 0, 0, 0
+            return self.respond(user, system_prompt=system_prompt, **kwargs)
+
+        with patch.object(self.agent, "_make_llm_call", side_effect=resume_respond):
+            second = run(self.agent, source=None, output=out, stage="revise", baseline=package, max_rounds=2, resume=True)
+        self.assertTrue(second["complete"], second)
+        self.assertEqual(second["completed_rounds"], 2)
+        self.assertEqual(second["stopped_reason"], "reached_max_rounds")
+        self.assertIsNone(second["best_round"])
+        self.assertFalse((out / "round_1/scores.json").exists())
+        self.assertTrue(resumed_calls)
+        self.assertTrue(all(doc_id == "b" for doc_id, _ in resumed_calls))
+
+        # Re-resuming a completed multi-round run makes 0 LLM calls
+        with patch.object(self.agent, "_make_llm_call", side_effect=AssertionError("already complete")) as model:
+            third = run(self.agent, source=None, output=out, stage="revise", baseline=package, max_rounds=2, resume=True)
+            self.assertTrue(third["complete"])
+            model.assert_not_called()
+
+        # CLI smoke test + argument validation
+        cli_out = self.root / "mr_cli"
+        with patch.object(InstructIEAgent, "_make_llm_call", side_effect=resume_respond), patch("sys.argv", [
+            "main.py", "--task", "instructie", "--stage", "revise", "--baseline", str(package),
+            "--max-rounds", "2", "--api-key", "offline", "--model", "offline", "--output-dir", str(cli_out),
+        ]):
+            self.assertEqual(main.main(), 0)
+        self.assertTrue(read_json(cli_out / "_rounds_summary.json")["complete"])
+
+        for bad_argv in [
+            ["main.py", "--task", "instructie", "--stage", "baseline", "--max-rounds", "2", "--api-key", "x", "--model", "m"],
+            ["main.py", "--task", "instructie", "--stage", "revise", "--baseline", str(package), "--gold", "g.jsonl", "--api-key", "x", "--model", "m"],
+            ["main.py", "--task", "open", "--max-rounds", "2", "--api-key", "x", "--model", "m"],
+        ]:
+            with self.subTest(bad_argv=bad_argv), patch("sys.argv", bad_argv), self.assertRaises(SystemExit) as cm:
+                main.main()
+            self.assertEqual(cm.exception.code, 2)
